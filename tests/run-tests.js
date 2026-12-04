@@ -17,17 +17,17 @@ const rules = new Function(logicText + "; return { " + exportedNames + " };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
 const BLANK_ANSWERS = {
-  state: "CA", householdSize: 1, childrenUnder5: 0, children5to18: 0,
+  state: "CA", householdSize: 1, childrenUnder5: 0, children5to13: 0, children14to18: 0,
   workIncome: 0, otherIncome: 0, savings: 0,
   housingCost: 0, utilityCost: 0, childCareCost: 0, medicalCost: 0,
   noFoodNow: false, isHomeless: false, facingEviction: false, behindOnUtilities: false,
-  isPregnant: false, hasSenior: false, hasDisability: false, isMarried: false,
+  isPregnant: false, hasSenior: false, hasAge65: false, hasDisability: false, isMarried: false,
   lostJob: false, noHealthInsurance: false
 };
 function makeAnswers(overrides) {
   return rules.addDerivedValues({ ...BLANK_ANSWERS, ...overrides });
 }
-const EVERY_BOX = { noFoodNow: true, isHomeless: true, facingEviction: true, behindOnUtilities: true, isPregnant: true, hasSenior: true, hasDisability: true, lostJob: true, noHealthInsurance: true, childrenUnder5: 1, children5to18: 1, householdSize: 3 };
+const EVERY_BOX = { noFoodNow: true, isHomeless: true, facingEviction: true, behindOnUtilities: true, isPregnant: true, hasSenior: true, hasAge65: true, hasDisability: true, lostJob: true, noHealthInsurance: true, childrenUnder5: 1, children5to13: 1, householdSize: 3 };
 
 /* ---------- 3. Example households and what we expect ----------
    expect: { programId: "likely" | "maybe" | "no" }  (programs not listed aren't checked)
@@ -41,6 +41,12 @@ const TEST_CASES = [
     answers: { ...EVERY_BOX, workIncome: 1e6, savings: 1e6 }, onlyMatches: ["unemployment", "schoolMeals"] },
   { name: "Texas single at 130.4% of the poverty line is over SNAP's 130% gross limit",
     answers: { state: "TX", workIncome: 15960 / 12 * 1.304 }, expect: { snap: "maybe" } },
+  // SSI: the checkbox is 60+, but SSI's age rule is 65+, so age alone gives "maybe"; disability gives "likely"
+  { name: "Age 60 to 64 only, no income: no SSI", answers: { hasSenior: true }, expect: { ssi: "no" } },
+  { name: "Age 65+, no income: SSI likely", answers: { hasAge65: true }, expect: { ssi: "likely" } },
+  { name: "Age 65+ still gets SNAP's senior rules (no gross income test)",
+    answers: { state: "TX", otherIncome: 1860, hasAge65: true, housingCost: 1200, utilityCost: 200, medicalCost: 300 }, expect: { snap: "likely" } },
+  { name: "Disability, no income: SSI likely", answers: { hasDisability: true }, expect: { ssi: "likely" } },
   { name: "Zero income single adult in CA",
     answers: {}, expect: { snap: "likely", medicaid: "likely", lifeline: "likely", eitc: "no", ssi: "no" } },
   { name: "Alaska's higher poverty line: $2,000 single is under 130%",
@@ -54,7 +60,7 @@ const TEST_CASES = [
   { name: "Non-expansion state adult at 113%: no Medicaid",
     answers: { state: "TX", workIncome: 1500 }, expect: { medicaid: "no" } },
   { name: "Non-expansion state with a child: child coverage likely",
-    answers: { state: "TX", workIncome: 1500, householdSize: 2, children5to18: 1 }, expect: { medicaid: "likely", schoolMeals: "likely" } },
+    answers: { state: "TX", workIncome: 1500, householdSize: 2, children5to13: 1 }, expect: { medicaid: "likely", schoolMeals: "likely" } },
   { name: "Expansion state adult at 113%: Medicaid likely",
     answers: { workIncome: 1500 }, expect: { medicaid: "likely" } },
   { name: "Senior in TX at 140% with high rent and medical costs: SNAP via net income",
@@ -78,7 +84,7 @@ const TEST_CASES = [
   { name: "Housing crisis still has an income ceiling",
     answers: { facingEviction: true, workIncome: 8000 }, expect: { housing: "no" } },
   { name: "CalEITC for a low-wage worker in California",
-    answers: { workIncome: 1500, householdSize: 2, childrenUnder5: 1 }, expect: { caleitc: "likely", eitc: "likely" } },
+    answers: { workIncome: 1500, householdSize: 2, childrenUnder5: 1 }, expect: { caleitc: "likely", eitc: "maybe" } },   // EITC is an estimate, so "maybe"
   { name: "No CalEITC above California's pay limit",
     answers: { workIncome: 3000 }, expect: { caleitc: "no" } },
   { name: "No CalEITC outside California",
@@ -94,7 +100,7 @@ const NUMBER_CASES = [
   // SNAP, 4 people, $0 income: maximum benefit
   { name: "SNAP max benefit, 4 people", actual: () => rules.calculateSnap(makeAnswers({ householdSize: 4 })).monthlyBenefit, expected: 1023 },
   // EITC, 1 child, $13,020/yr earned (end of phase-in, before phase-out): max credit
-  { name: "EITC max, 1 child", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 13020 / 12, children5to18: 1, householdSize: 2 })), expected: 4427 },
+  { name: "EITC max, 1 child", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 13020 / 12, children5to13: 1, householdSize: 2 })), expected: 4427 },
   // EITC, no children, earning well above the phase-out end: zero
   { name: "EITC zero above phase-out", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 2000 })), expected: 0 },
   // SSI, no income: full individual payment
@@ -149,6 +155,31 @@ const APPEAL_KEEP_CASES = [
     actual: () => rules.buildAppealRequest(rules.getLetterGuidance("reduced", "snap", "CA").appeal, "", "").includes("keep my benefits"), expected: true }
 ];
 
+/* ---------- 4c3. Work rules (H.R. 1) shown with SNAP and Medicaid ---------- */
+const reasonFor = (programId, overrides) => rules.PROGRAMS.find(program => program.id === programId).check(makeAnswers(overrides)).reason || "";
+const WORK_RULE_CASES = [
+  { name: "Single adult sees the SNAP work rule", actual: () => reasonFor("snap", {}).includes("3 months in 3 years"), expected: true },
+  { name: "Disabled adult doesn't see the SNAP work rule", actual: () => reasonFor("snap", { hasDisability: true }).includes("3 months in 3 years"), expected: false },
+  { name: "Parent of a baby doesn't see the SNAP work rule", actual: () => reasonFor("snap", { householdSize: 2, childrenUnder5: 1 }).includes("3 months in 3 years"), expected: false },
+  { name: "Adult with no work pay sees the Medicaid work rule", actual: () => reasonFor("medicaid", {}).includes("80 hours a month"), expected: true },
+  { name: "Adult earning $600/month doesn't see the Medicaid work rule", actual: () => reasonFor("medicaid", { workIncome: 600 }).includes("80 hours a month"), expected: false },
+  { name: "Parent of a 10-year-old doesn't see either work rule",
+    actual: () => reasonFor("snap", { householdSize: 2, children5to13: 1 }).includes("3 months in 3 years") || reasonFor("medicaid", { householdSize: 2, children5to13: 1 }).includes("80 hours a month"), expected: false },
+  { name: "Parent of a 15-year-old sees the SNAP work rule", actual: () => reasonFor("snap", { householdSize: 2, children14to18: 1 }).includes("3 months in 3 years"), expected: true },
+  { name: "Person 65+ living alone doesn't see the SNAP work rule", actual: () => reasonFor("snap", { hasAge65: true }).includes("3 months in 3 years"), expected: false },
+  { name: "Teenagers still count for school meals", actual: () => rules.PROGRAMS.find(program => program.id === "schoolMeals").check(makeAnswers({ state: "TX", householdSize: 2, children14to18: 1 })).status, expected: "likely" },
+  { name: "Non-expansion state: no Medicaid work rule", actual: () => reasonFor("medicaid", { state: "TX", householdSize: 2, children5to13: 1 }).includes("80 hours a month"), expected: false }
+];
+
+/* ---------- 4c4. Privacy: the page loads nothing from another site ---------- */
+const PRIVACY_CASES = [
+  { name: "No outside stylesheets, scripts, fonts or images",
+    actual: () => /<(link|script|img|iframe)\b[^>]*\b(href|src)="https?:|@import|url\(["']?https?:/i.test(pageText.slice(0, pageText.indexOf("<script>"))), expected: false },
+  { name: "No network calls in the script", actual: () => /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(pageText), expected: false },
+  // Photo reading loads its library, engine and language data from this site's vendor folder only
+  { name: "Photo reading loads only from this site", actual: () => /const OCR_FOLDER = new URL\("vendor\/tesseract\/", document\.baseURI\)/.test(pageText) && !/jsdelivr|unpkg|cdnjs/.test(pageText), expected: true }
+];
+
 /* ---------- 4d. Local help ordering ---------- */
 const LOCAL_HELP_CASES = [
   { name: "Homeless: shelter listed first", actual: () => rules.getLocalHelp(makeAnswers({ isHomeless: true }))[0].id, expected: "shelter" },
@@ -176,7 +207,7 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-/* ---------- 4d. Housing notice helper: California deadline counting ----------
+/* ---------- 4e. Housing notice helper: California deadline counting ----------
    Each expected date was counted by hand from the rule named, using the
    California court holiday calendars for 2026 and 2027.                       */
 const deadlineFor = (noticeId, receivedDate) => {
@@ -224,7 +255,7 @@ const HOUSING_CASES = [
   { name: "Photo text: dates found as written", actual: () => rules.findDatesInText("Served Dec. 4, 2026. Due 12/09/2026 or 9 de diciembre de 2026").join(" | "), expected: "Dec. 4, 2026 | 12/09/2026 | 9 de diciembre de 2026" }
 ];
 
-for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...LOCAL_HELP_CASES, ...HOUSING_CASES]) {
+for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...WORK_RULE_CASES, ...PRIVACY_CASES, ...LOCAL_HELP_CASES, ...HOUSING_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
