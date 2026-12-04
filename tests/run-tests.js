@@ -89,6 +89,13 @@ const NUMBER_CASES = [
   { name: "SSI full payment", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 994 }
 ];
 
+/* ---------- 4b. Link checks ---------- */
+const snapProgram = rules.PROGRAMS.find(program => program.id === "snap");
+const LINK_CASES = [
+  // CalFresh applications go to BenefitsCal; GetCalFresh is help-only since June 2025
+  { name: "CalFresh applies through BenefitsCal", actual: () => snapProgram.californiaLink, expected: "https://benefitscal.com" },
+  { name: "GetCalFresh offered as free help", actual: () => snapProgram.californiaHelp.link, expected: "https://www.getcalfresh.org" }
+
 /* ---------- 4c. Letter helper checks ---------- */
 const LETTER_CASES = [
   // Requests for documents can't be appealed; they just need answering
@@ -126,7 +133,7 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-for (const numberCase of [...NUMBER_CASES, ...LETTER_CASES]) {
+for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
