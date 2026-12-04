@@ -39,6 +39,9 @@ const TEST_CASES = [
     answers: { ...EVERY_BOX, workIncome: 1e6, savings: 1e6 }, onlyMatches: ["unemployment", "schoolMeals"] },
   { name: "Texas single at 130.4% of the poverty line is over SNAP's 130% gross limit",
     answers: { state: "TX", workIncome: 15960 / 12 * 1.304 }, expect: { snap: "maybe" } },
+  // SSI: the checkbox is 60+, but SSI's age rule is 65+, so age alone gives "maybe"; disability gives "likely"
+  { name: "Senior only, no income: SSI maybe", answers: { hasSenior: true }, expect: { ssi: "maybe" } },
+  { name: "Disability, no income: SSI likely", answers: { hasDisability: true }, expect: { ssi: "likely" } },
   { name: "Zero income single adult in CA",
     answers: {}, expect: { snap: "likely", medicaid: "likely", lifeline: "likely", eitc: "no", ssi: "no" } },
   { name: "Alaska's higher poverty line: $2,000 single is under 130%",
@@ -76,7 +79,7 @@ const TEST_CASES = [
   { name: "Housing crisis still has an income ceiling",
     answers: { facingEviction: true, workIncome: 8000 }, expect: { housing: "no" } },
   { name: "CalEITC for a low-wage worker in California",
-    answers: { workIncome: 1500, householdSize: 2, childrenUnder5: 1 }, expect: { caleitc: "likely", eitc: "likely" } },
+    answers: { workIncome: 1500, householdSize: 2, childrenUnder5: 1 }, expect: { caleitc: "likely", eitc: "maybe" } },   // EITC is an estimate, so "maybe"
   { name: "No CalEITC above California's pay limit",
     answers: { workIncome: 3000 }, expect: { caleitc: "no" } },
   { name: "No CalEITC outside California",
@@ -147,6 +150,24 @@ const APPEAL_KEEP_CASES = [
     actual: () => rules.buildAppealRequest(rules.getLetterGuidance("reduced", "snap", "CA").appeal, "", "").includes("keep my benefits"), expected: true }
 ];
 
+/* ---------- 4c3. Work rules (H.R. 1) shown with SNAP and Medicaid ---------- */
+const reasonFor = (programId, overrides) => rules.PROGRAMS.find(program => program.id === programId).check(makeAnswers(overrides)).reason || "";
+const WORK_RULE_CASES = [
+  { name: "Single adult sees the SNAP work rule", actual: () => reasonFor("snap", {}).includes("3 months in 3 years"), expected: true },
+  { name: "Disabled adult doesn't see the SNAP work rule", actual: () => reasonFor("snap", { hasDisability: true }).includes("3 months in 3 years"), expected: false },
+  { name: "Parent of a baby doesn't see the SNAP work rule", actual: () => reasonFor("snap", { householdSize: 2, childrenUnder5: 1 }).includes("3 months in 3 years"), expected: false },
+  { name: "Adult with no work pay sees the Medicaid work rule", actual: () => reasonFor("medicaid", {}).includes("80 hours a month"), expected: true },
+  { name: "Adult earning $600/month doesn't see the Medicaid work rule", actual: () => reasonFor("medicaid", { workIncome: 600 }).includes("80 hours a month"), expected: false },
+  { name: "Non-expansion state: no Medicaid work rule", actual: () => reasonFor("medicaid", { state: "TX", householdSize: 2, children5to18: 1 }).includes("80 hours a month"), expected: false }
+];
+
+/* ---------- 4c4. Privacy: the page loads nothing from another site ---------- */
+const PRIVACY_CASES = [
+  { name: "No outside stylesheets, scripts, fonts or images",
+    actual: () => /<(link|script|img|iframe)\b[^>]*\b(href|src)="https?:|@import|url\(["']?https?:/i.test(pageText.slice(0, pageText.indexOf("<script>"))), expected: false },
+  { name: "No network calls in the script", actual: () => /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(pageText), expected: false }
+];
+
 /* ---------- 4d. Local help ordering ---------- */
 const LOCAL_HELP_CASES = [
   { name: "Homeless: shelter listed first", actual: () => rules.getLocalHelp(makeAnswers({ isHomeless: true }))[0].id, expected: "shelter" },
@@ -174,7 +195,7 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...LOCAL_HELP_CASES]) {
+for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...WORK_RULE_CASES, ...PRIVACY_CASES, ...LOCAL_HELP_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);

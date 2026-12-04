@@ -8,7 +8,7 @@ Benefits Finder: a single-page, no-build web app that helps people facing hardsh
 
 ## Build, run, deploy
 
-- There is no build step or package manager. All HTML, CSS and JS are in `index.html`; the only external resource is Google Fonts.
+- There is no build step or package manager. All HTML, CSS and JS are in `index.html`. The only other file the page loads is its font, `fonts/nunito-latin.woff2` (Nunito, OFL license in `fonts/OFL.txt`), served from this site so no outside server sees visitors. Don't load anything from another domain.
 - Run the household tests with `node tests/run-tests.js` (no install). It loads the code between `// ===== LOGIC START` and `// ===== LOGIC END` in `index.html`, so keep all eligibility logic (data, calculators, `PROGRAMS`, `getUrgentActions`) between those markers and free of DOM access. The runner has no filter flag: to focus on one case, temporarily trim `TEST_CASES` or `NUMBER_CASES` locally. Add a test case for every rule change or bug fix. GitHub Actions runs the tests on each push and pull request, and checks all links weekly (`.github/workflows/`).
 - To run it locally, open `index.html` in a browser, or run `python3 -m http.server` and visit `localhost:8000`.
 - To syntax-check the script, extract it and run Node: `python3 -c "import re;s=open('index.html').read();open('/tmp/app.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/app.js`
