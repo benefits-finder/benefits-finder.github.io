@@ -22,5 +22,6 @@ jobs:
         with:
           # Many government sites block automated checkers (403/429), so those count as OK.
           # The bare Google Fonts address is only a "preconnect" hint, not a page.
-          args: --no-progress --accept 200,206,403,429 --timeout 30 --max-retries 3 --exclude '^https://fonts\.googleapis\.com/?$' all-links.txt
+          # csd.ca.gov works in browsers, but its certificate setup fails automated checkers.
+          args: --no-progress --accept 200,206,403,429 --timeout 30 --max-retries 3 --exclude '^https://fonts\.googleapis\.com/?$' --exclude '^https://www\.csd\.ca\.gov' all-links.txt
           fail: true
