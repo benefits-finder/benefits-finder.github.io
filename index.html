@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benefits Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm and plain-spoken, like a kind caseworker; no jargon.
+   IDEA: an intake folder: one quiet form on the left, a growing list of help on the right.
+   PICTURE: the live results panel, with a large count of programs found.
+   COLOUR and TYPE: deep civic blue, white paper, marigold accent; Public Sans + Source Serif 4 titles.
+   LAYOUT: blue band header, then form and results side by side; stacked under 900px. */
+
+/* ---------- Theme colours (light and dark) ---------- */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1720);
+  --ink:light-dark(#1b2a3a,#e8eef5);
+  --soft:light-dark(#5a6878,#9fb0c2);
+  --paper:light-dark(#f3f6fa,#17212d);
+  --line:light-dark(#d9e1ea,#2a3746);
+  --blue:light-dark(#1f4e79,#7fb2e5);
+  --band:light-dark(#1f4e79,#14304d);
+  --gold:#f2b33d;
+  --likely:light-dark(#1f6b45,#7fd3a6);
+  --maybe:light-dark(#8a5a00,#f2c46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- Base page ---------- */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* ---------- Header band ---------- */
+header{background:var(--band);color:#fff}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{max-width:62ch;margin:12px 0 0;color:#dce7f2}
+.privacy{display:inline-block;margin-top:16px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);font-size:14px}
+
+/* ---------- Two-column layout: form + results ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Questionnaire form ---------- */
+form fieldset{border:0;padding:0;margin:0 0 26px}
+legend{font-family:"Source Serif 4",Georgia,serif;font-size:22px;margin-bottom:10px}
+label.field{display:block;font-weight:600;margin:14px 0 6px}
+.hint{display:block;font-weight:400;color:var(--soft);font-size:14px}
+input[type=number],select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--soft)}.money input{padding-left:26px}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.check:has(input:checked){border-color:var(--blue);background:var(--paper)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+button.primary{background:var(--blue);color:var(--bg)}
+
+/* ---------- Results panel ---------- */
+.results{background:var(--paper);border-radius:14px;padding:clamp(18px,3vw,32px)}
+@media(min-width:901px){.results{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.count{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--blue)}
+.summary{font-size:18px;margin:6px 0 18px}
+.group-title{font-size:20px;margin:22px 0 10px}
+.program{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.program summary{cursor:pointer;padding:14px 16px;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.program summary::-webkit-details-marker{display:none}
+.program h3{font-size:19px}
+.tag{font-size:13px;font-weight:700;white-space:nowrap;align-self:start;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.tag.likely{color:var(--likely)}.tag.maybe{color:var(--maybe)}
+.gives{grid-column:1/-1;color:var(--soft);font-size:15px}
+.body{padding:0 16px 16px}
+.why{background:var(--paper);border-radius:8px;padding:10px 12px;font-size:15px}
+.body h4{margin:16px 0 6px;font-size:15px}
+.body ol{padding-left:20px;margin:0}
+.apply{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:8px 16px;border-radius:8px;background:var(--blue);color:var(--bg);font-weight:600;text-decoration:none}
+.docs label{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:15px}
+.docs input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--likely)}
+.empty{color:var(--soft)}
+
+/* ---------- Help-today and footer bands ---------- */
+.today{background:var(--gold);color:#1b2a3a}
+.today h2{font-size:28px}
+.today ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 28px;padding:0;list-style:none;margin:14px 0 0}
+.today a{color:#1b2a3a;font-weight:700}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
+.copied{color:var(--likely);font-size:14px;margin-left:8px}
+@media(prefers-reduced-motion:no-preference){.program[open] .body{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="band"><div class="wrap">
+  <h1>Find help you may qualify for</h1>
+  <p>Answer a few questions about your household. You'll see which programs may help with food, health care, bills, housing and income, what papers to gather, and where to apply.</p>
+  <span class="privacy">Private: your answers stay in this browser and are never sent anywhere.</span>
+</div></header>
+
+<!-- ===== Questionnaire + live results ===== -->
+<main class="band"><div class="wrap grid">
+
+  <form id="questionnaire" autocomplete="off">
+    <fieldset>
+      <legend>Where you live</legend>
+      <label class="field" for="state">State</label>
+      <select id="state" name="state"></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your household</legend>
+      <label class="field" for="householdSize">People in your household
+        <span class="hint">Count yourself and anyone you live with and buy food with.</span></label>
+      <input id="householdSize" name="householdSize" type="number" min="1" max="20" value="1" inputmode="numeric">
+
+      <label class="field" for="monthlyIncome">Total monthly income before taxes
+        <span class="hint">Wages, unemployment, Social Security, child support, everything. Use $0 if none.</span></label>
+      <div class="money"><span>$</span><input id="monthlyIncome" name="monthlyIncome" type="number" min="0" step="1" value="" placeholder="0" inputmode="decimal"></div>
+
+      <label class="field" for="savings">Cash and money in bank accounts
+        <span class="hint">Don't count your home, one car, or retirement accounts.</span></label>
+      <div class="money"><span>$</span><input id="savings" name="savings" type="number" min="0" step="1" value="" placeholder="0" inputmode="decimal"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Check anything that fits</legend>
+      <div id="situationList"></div>
+    </fieldset>
+
+    <button type="button" id="clearButton">Clear my answers</button>
+  </form>
+
+  <section class="results" aria-live="polite">
+    <div class="count" id="programCount">0</div>
+    <p class="summary" id="summaryLine">Fill in the form to see programs.</p>
+    <div id="programList"></div>
+    <div id="combinedDocs"></div>
+  </section>
+
+</div></main>
+
+<!-- ===== Help today ===== -->
+<section class="band today"><div class="wrap">
+  <h2>Need help today?</h2>
+  <ul>
+    <li><strong>Call or text 211</strong> (<a href="https://www.211.org">211.org</a>): local food, shelter, rent and utility help, 24/7.</li>
+    <li><strong>Call or text 988</strong> (<a href="https://988lifeline.org">988lifeline.org</a>): if things feel like too much, free and confidential, 24/7.</li>
+    <li><strong>Emergency:</strong> call 911.</li>
+    <li><strong>Food today:</strong> find a food bank at <a href="https://www.feedingamerica.org/find-your-local-foodbank">feedingamerica.org</a>.</li>
+  </ul>
+</div></section>
+
+<!-- ===== Footer: sources and disclaimer ===== -->
+<footer class="band"><div class="wrap">
+  <h2>These are estimates, not decisions</h2>
+  <p>Only the agency that runs each program can decide if you qualify. Rules change and many vary by state, so apply even if a result says "possibly". Applying is free; never pay anyone to apply for you.</p>
+  <p>Limits used: <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards for Oct 2026 to Sep 2027</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
+</div></footer>
+
+<script>
+{
+/* =====================================================================
+   1. REFERENCE DATA: states, poverty lines, document names
+   ===================================================================== */
+
+// All states + DC, as [code, name]
+const STATE_LIST = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+
+// States that have NOT expanded Medicaid to low-income adults (as of late 2026)
+const NON_EXPANSION_STATES = ["AL","FL","GA","KS","MS","SC","TN","TX","WI","WY"];
+
+// 2026 HHS poverty guidelines: yearly amount for 1 person, plus each extra person
+const POVERTY_LINE = {
+  default: { firstPerson: 15960, eachExtra: 5680 },
+  AK:      { firstPerson: 19950, eachExtra: 7100 },
+  HI:      { firstPerson: 18360, eachExtra: 6530 }
+};
+
+// Situation checkboxes shown in the form: [id, label]
+const SITUATIONS = [
+  ["hasChildUnder5",   "A child under 5 lives with me"],
+  ["hasSchoolChild",   "A child 5 to 18 lives with me"],
+  ["isPregnant",       "Someone is pregnant, or had a baby in the last year"],
+  ["hasSenior",        "Someone is 60 or older"],
+  ["hasDisability",    "Someone has a disability or serious long-term illness"],
+  ["lostJob",          "I recently lost my job or had my hours cut"],
+  ["isWorking",        "Someone in my home works (including part-time or gig work)"],
+  ["behindOnUtilities","I'm behind on, or struggling with, heating, cooling or electric bills"],
+  ["housingTrouble",   "I'm homeless, facing eviction, or can't afford rent"],
+  ["noHealthInsurance","Someone in my home has no health insurance"]
+];
+
+// Every document a program might ask for. Programs refer to these by key,
+// so the combined checklist can list each document only once.
+const DOCUMENTS = {
+  photoId:      "Photo ID (driver's license, state ID or passport)",
+  ssn:          "Social Security numbers for everyone applying",
+  address:      "Proof of address (lease, utility bill or official mail)",
+  incomeProof:  "Proof of income for the last 30 days (pay stubs, benefit letters)",
+  bankStatement:"Recent bank statements",
+  rentProof:    "Rent or mortgage statement",
+  utilityBill:  "Most recent utility bills (heat, electric, water)",
+  childBirth:   "Children's birth certificates",
+  pregnancyProof:"Proof of pregnancy from a clinic or doctor (if pregnant)",
+  immigration:  "Immigration papers, if you are not a U.S. citizen",
+  jobSeparation:"Your last employer's name, address, dates worked and reason you left",
+  medicalRecords:"Medical records, doctors' names and medicines",
+  taxForms:     "W-2s, 1099s and last year's tax return",
+  evictionNotice:"Any eviction notice or late-rent letter",
+  insuranceInfo:"Information about any health insurance offered by a job"
+};
+
+/* =====================================================================
+   2. HELPER FUNCTIONS: income as a percent of the poverty line
+   ===================================================================== */
+
+// Yearly poverty line for this household size and state
+function getYearlyPovertyLine(householdSize, stateCode) {
+  const table = POVERTY_LINE[stateCode] || POVERTY_LINE.default;
+  return table.firstPerson + table.eachExtra * (householdSize - 1);
+}
+
+// Monthly income as a percent of the poverty line (e.g. 125 means 125%)
+function getPercentOfPovertyLine(answers) {
+  const monthlyPovertyLine = getYearlyPovertyLine(answers.householdSize, answers.state) / 12;
+  return Math.round((answers.monthlyIncome / monthlyPovertyLine) * 100);
+}
+
+// Dollar amount per month that equals a given percent of the poverty line
+function getMonthlyLimit(answers, percent) {
+  return Math.round(getYearlyPovertyLine(answers.householdSize, answers.state) / 12 * percent / 100);
+}
+
+// Format a number as dollars, e.g. 1729 -> "$1,729"
+function formatDollars(amount) {
+  return "$" + amount.toLocaleString("en-US");
+}
+
+/* =====================================================================
+   3. PROGRAMS: each has a check() that returns
+      { status: "likely" | "maybe" | "no", reason: "..." }
+   ===================================================================== */
+
+const PROGRAMS = [
+
+  // ----- SNAP (food stamps) -----
+  {
+    id: "snap", name: "SNAP (food benefits)",
+    gives: "Monthly money on an EBT card for groceries. Up to $306 for 1 person, $1,023 for 4.",
+    documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","utilityBill","immigration"],
+    steps: ["Apply online or at your county office; you can submit with just your name, address and signature to lock in your start date.",
+            "Do a phone or in-person interview, usually within 2 weeks.",
+            "Send any missing documents they ask for.",
+            "Get a decision within 30 days, or within 7 days if you have very little money or food."],
+    applyLink: "https://www.fns.usda.gov/snap/state-directory",
+    californiaLink: "https://benefitscal.com",
+    californiaName: "CalFresh",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      const assetLimit = (answers.hasSenior || answers.hasDisability) ? 4750 : 3000;
+      if (answers.state === "CA" && percent <= 200) {
+        return { status: "likely", reason: `California's CalFresh accepts gross income up to 200% of the poverty line (${formatDollars(getMonthlyLimit(answers,200))}/month for your household) and has no savings limit.` };
+      }
+      if (percent <= 130 && answers.savings <= assetLimit) {
+        return { status: "likely", reason: `Your income is under the federal limit of ${formatDollars(getMonthlyLimit(answers,130))}/month for your household size.` };
+      }
+      if (percent <= 200 || answers.hasSenior || answers.hasDisability) {
+        return { status: "maybe", reason: "Your income is above the basic federal limit, but many states allow up to 200% of the poverty line, and households with a senior or disabled member can deduct medical and housing costs." };
+      }
+      return { status: "no" };
+    }
+  },
+
+  // ----- Medicaid / CHIP -----
+  {
+    id: "medicaid", name: "Medicaid and CHIP (free or low-cost health coverage)",
+    gives: "Doctor visits, hospital care, prescriptions and more, usually free or a few dollars.",
+    documents: ["photoId","ssn","address","incomeProof","immigration","pregnancyProof"],
+    steps: ["Apply through your state's Medicaid agency or HealthCare.gov; you can apply any time of year.",
+            "Answer any follow-up requests for proof of income.",
+            "If approved, coverage can start up to 3 months before you applied for unpaid medical bills."],
+    applyLink: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
+    californiaLink: "https://benefitscal.com",
+    californiaName: "Medi-Cal",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      const isExpansionState = !NON_EXPANSION_STATES.includes(answers.state);
+      const hasChild = answers.hasChildUnder5 || answers.hasSchoolChild;
+      if (isExpansionState && percent <= 138) {
+        return { status: "likely", reason: `Your state covers adults with income up to 138% of the poverty line (${formatDollars(getMonthlyLimit(answers,138))}/month for your household).` };
+      }
+      if ((hasChild || answers.isPregnant) && percent <= 200) {
+        return { status: "likely", reason: "Every state covers children and pregnant people at your income level." };
+      }
+      if ((hasChild || answers.isPregnant) && percent <= 300) {
+        return { status: "maybe", reason: "Many states cover children (CHIP) and pregnant people above this income. Limits vary by state." };
+      }
+      if (answers.hasSenior || answers.hasDisability) {
+        return { status: "maybe", reason: "Seniors and people with disabilities can qualify through separate rules, including help paying Medicare costs." };
+      }
+      if (!isExpansionState && percent <= 100) {
+        return { status: "maybe", reason: "Your state has not expanded Medicaid for most adults, but parents with very low income and some others may still qualify." };
+      }
+      return { status: "no" };
+    }
+  },
+
+  // ----- ACA Marketplace -----
+  {
+    id: "marketplace", name: "Marketplace health insurance with tax credits",
+    gives: "Lower monthly premiums for a private health plan, based on your income.",
+    documents: ["ssn","address","taxForms","insuranceInfo","immigration"],
+    steps: ["Go to HealthCare.gov (or your state's site) and enter your expected income for next year.",
+            "Compare plans; the tax credit is applied to your premium right away.",
+            "Open enrollment for 2027 coverage runs through January 15, 2027 in most states. Losing a job or other coverage opens a 60-day special enrollment window."],
+    applyLink: "https://www.healthcare.gov",
+    californiaLink: "https://www.coveredca.com",
+    californiaName: "Covered California",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      if (!answers.noHealthInsurance) return { status: "no" };
+      const isExpansionState = !NON_EXPANSION_STATES.includes(answers.state);
+      if (isExpansionState && percent <= 138) return { status: "no" };   // Medicaid covers this range instead
+      if (percent >= 100 && percent <= 400) {
+        return { status: "likely", reason: "Households between 100% and 400% of the poverty line can get premium tax credits." };
+      }
+      return { status: "maybe", reason: "Tax credits usually stop above 400% of the poverty line, but you can still buy a plan and may get help if your income drops." };
+    }
+  },
+
+  // ----- WIC -----
+  {
+    id: "wic", name: "WIC (food for moms, babies and young kids)",
+    gives: "Healthy foods, formula, breastfeeding support and nutrition help for pregnant people and children under 5.",
+    documents: ["photoId","address","incomeProof","childBirth","pregnancyProof"],
+    steps: ["Call or visit your local WIC office to make an appointment.",
+            "Bring the pregnant person or child to the appointment for a quick health check.",
+            "Get benefits loaded onto a WIC card the same day in most places."],
+    applyLink: "https://www.fns.usda.gov/wic/applicant-participant/eligibility",
+    californiaLink: "https://myfamily.wic.ca.gov",
+    californiaName: "California WIC",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      if (!answers.hasChildUnder5 && !answers.isPregnant) return { status: "no" };
+      if (percent <= 185) {
+        return { status: "likely", reason: `Your income is under WIC's limit of ${formatDollars(getMonthlyLimit(answers,185))}/month. (Pregnant people count each expected baby in household size.)` };
+      }
+      return { status: "maybe", reason: "If anyone gets SNAP, Medicaid or TANF, WIC treats you as income-eligible automatically." };
+    }
+  },
+
+  // ----- School meals -----
+  {
+    id: "schoolMeals", name: "Free or reduced-price school meals",
+    gives: "Free or low-cost breakfast and lunch at school.",
+    documents: ["incomeProof"],
+    steps: ["Ask your child's school office for a meal application, or fill it out on the district website.",
+            "If you get SNAP or Medicaid, your child may already qualify automatically; ask the school."],
+    applyLink: "https://www.fns.usda.gov/cn/applying-free-and-reduced-price-school-meals",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      if (!answers.hasSchoolChild) return { status: "no" };
+      if (percent <= 130) return { status: "likely", reason: "Your income is in the range for free meals (130% of the poverty line or less)." };
+      if (percent <= 185) return { status: "likely", reason: "Your income is in the range for reduced-price meals (up to 185% of the poverty line)." };
+      return { status: "maybe", reason: "Many schools serve free meals to every student; ask your school." };
+    }
+  },
+
+  // ----- LIHEAP (energy bills) -----
+  {
+    id: "liheap", name: "LIHEAP (help with heating, cooling and power bills)",
+    gives: "A payment toward energy bills, emergency help to stop a shut-off, and sometimes free weatherization.",
+    documents: ["photoId","ssn","address","incomeProof","utilityBill"],
+    steps: ["Find your state's LIHEAP office using the link below, or call 211.",
+            "Apply early in the season; funds can run out.",
+            "If you have a shut-off notice, say so; emergency help is usually faster."],
+    applyLink: "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+    californiaLink: "https://www.csd.ca.gov",
+    californiaName: "California LIHEAP (CSD)",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      if (percent <= 150) return { status: "likely", reason: "Your income is within the usual LIHEAP limit of 150% of the poverty line." };
+      if (percent <= 200 || answers.behindOnUtilities) {
+        return { status: "maybe", reason: "Many states allow income up to 60% of the state median income, which can be higher than 150% of the poverty line." };
+      }
+      return { status: "no" };
+    }
+  },
+
+  // ----- Unemployment -----
+  {
+    id: "unemployment", name: "Unemployment insurance",
+    gives: "Weekly payments that replace part of your lost wages while you look for work.",
+    documents: ["photoId","ssn","jobSeparation","taxForms","bankStatement"],
+    steps: ["File a claim with your state's unemployment office in your first week without work; benefits don't go back before you file.",
+            "Certify every week or two that you are able, available and looking for work.",
+            "Keep a log of your job search."],
+    applyLink: "https://www.careeronestop.org/LocalHelp/UnemploymentBenefits/find-unemployment-benefits.aspx",
+    californiaLink: "https://edd.ca.gov/en/unemployment/",
+    californiaName: "California EDD",
+    check(answers) {
+      if (!answers.lostJob) return { status: "no" };
+      return { status: "likely", reason: "If you lost work through no fault of your own (layoff, cut hours, business closed), you can usually get unemployment. Gig workers should apply too." };
+    }
+  },
+
+  // ----- SSI -----
+  {
+    id: "ssi", name: "SSI (monthly income for seniors and people with disabilities)",
+    gives: "Up to $994 a month for one person in 2026 ($1,491 for a couple), and usually Medicaid too.",
+    documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","medicalRecords","childBirth"],
+    steps: ["Start online at ssa.gov or call 1-800-772-1213 to set up an appointment.",
+            "For disability, list every doctor, clinic and medicine; Social Security requests the records.",
+            "Expect a decision in several months; if denied, you have 60 days to appeal."],
+    applyLink: "https://www.ssa.gov/apply/ssi",
+    check(answers) {
+      if (!answers.hasSenior && !answers.hasDisability) return { status: "no" };
+      if (answers.monthlyIncome <= 1500 && answers.savings <= 3000) {
+        return { status: "likely", reason: "SSI is for people 65+, blind or disabled with limited income and under $2,000 in savings ($3,000 for a couple). Your answers fit if that person is 65+ or disabled." };
+      }
+      if (answers.savings <= 6000) {
+        return { status: "maybe", reason: "SSI counts income and savings of the applicant (and spouse) only, not everyone in the house, so you might still qualify." };
+      }
+      return { status: "no" };
+    }
+  },
+
+  // ----- TANF (cash aid) -----
+  {
+    id: "tanf", name: "TANF (cash aid for families with children)",
+    gives: "Monthly cash help for families with children, plus job training and child care support.",
+    documents: ["photoId","ssn","address","incomeProof","childBirth","bankStatement","rentProof"],
+    steps: ["Apply at your county social services office; often the same application as SNAP.",
+            "Attend an interview and a work-program orientation.",
+            "Ask about child care and transportation help."],
+    applyLink: "https://www.acf.hhs.gov/ofa/map/about/help-families",
+    californiaLink: "https://benefitscal.com",
+    californiaName: "CalWORKs",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      const hasChild = answers.hasChildUnder5 || answers.hasSchoolChild || answers.isPregnant;
+      if (!hasChild) return { status: "no" };
+      if (percent <= 100) return { status: "maybe", reason: "Your income is very low and you have a child. Each state sets its own (often low) limit, so it's worth applying." };
+      return { status: "no" };
+    }
+  },
+
+  // ----- Housing -----
+  {
+    id: "housing", name: "Rental help and housing assistance",
+    gives: "Emergency rent help, Section 8 vouchers or public housing that keep rent around 30% of income.",
+    documents: ["photoId","ssn","incomeProof","rentProof","evictionNotice","bankStatement"],
+    steps: ["If you face eviction or are homeless, call 211 today for emergency rent and shelter programs.",
+            "Contact your local public housing agency to join the voucher or public housing waitlist.",
+            "Waitlists can be long; apply to several agencies and keep your contact info up to date."],
+    applyLink: "https://www.hud.gov/topics/rental_assistance",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      if (answers.housingTrouble) return { status: "likely", reason: "Local emergency programs exist for people facing eviction or homelessness. Long-term help usually has a waitlist." };
+      if (percent <= 150) return { status: "maybe", reason: "Housing programs use local income limits (50% of your area's median income), which your income may meet." };
+      return { status: "no" };
+    }
+  },
+
+  // ----- Lifeline (phone/internet) -----
+  {
+    id: "lifeline", name: "Lifeline (discount on phone or internet)",
+    gives: "At least $9.25 a month off phone or internet service.",
+    documents: ["photoId","incomeProof"],
+    steps: ["Check eligibility through the National Verifier at the link below.",
+            "Choose a participating phone or internet company.",
+            "Recertify once a year."],
+    applyLink: "https://www.lifelinesupport.org",
+    check(answers) {
+      const percent = getPercentOfPovertyLine(answers);
+      if (percent <= 135) return { status: "likely", reason: "Your income is under Lifeline's limit of 135% of the poverty line. Getting SNAP, Medicaid or SSI also qualifies you." };
+      return { status: "no" };
+    }
+  },
+
+  // ----- EITC (tax credit) -----
+  {
+    id: "eitc", name: "Earned Income Tax Credit (tax refund for workers)",
+    gives: "A tax refund of up to several thousand dollars for working people, even if you owe no tax.",
+    documents: ["ssn","taxForms","childBirth"],
+    steps: ["File a federal tax return, even if your income is too low to have to file.",
+            "Use free filing help (IRS VITA sites or IRS Free File) at the link below.",
+            "Many states, including California, add their own credit."],
+    applyLink: "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
+    check(answers) {
+      if (!answers.isWorking) return { status: "no" };
+      const yearlyIncome = answers.monthlyIncome * 12;
+      const hasChild = answers.hasChildUnder5 || answers.hasSchoolChild;
+      if (hasChild && yearlyIncome <= 55000) return { status: "likely", reason: "Working families with children and income in this range usually get the credit." };
+      if (hasChild && yearlyIncome <= 70000) return { status: "maybe", reason: "With 2 or more children (and married filing jointly) the limit can be close to $70,000." };
+      if (!hasChild && yearlyIncome <= 19000) return { status: "likely", reason: "Workers without children aged 25 to 64 with income in this range can get a smaller credit." };
+      return { status: "no" };
+    }
+  }
+];
+
+/* =====================================================================
+   4. READING AND SAVING ANSWERS (kept only in this browser)
+   ===================================================================== */
+
+const STORAGE_KEY = "benefitsFinderAnswers";
+const DOCS_KEY = "benefitsFinderDocsChecked";
+const form = document.getElementById("questionnaire");
+
+// Fill the state dropdown and the situation checkboxes
+document.getElementById("state").innerHTML =
+  STATE_LIST.map(([code, name]) => `<option value="${code}"${code === "CA" ? " selected" : ""}>${name}</option>`).join("");
+document.getElementById("situationList").innerHTML =
+  SITUATIONS.map(([id, label]) => `<label class="check"><input type="checkbox" name="${id}" id="${id}"> <span>${label}</span></label>`).join("");
+
+// Turn the form into one plain object of answers
+function readAnswers() {
+  const answers = {
+    state: form.state.value,
+    householdSize: Math.max(1, parseInt(form.householdSize.value) || 1),
+    monthlyIncome: Math.max(0, parseFloat(form.monthlyIncome.value) || 0),
+    savings: Math.max(0, parseFloat(form.savings.value) || 0)
+  };
+  for (const [id] of SITUATIONS) answers[id] = form[id].checked;
+  return answers;
+}
+
+// Save and restore answers with localStorage (silently skip if blocked)
+function saveAnswers() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readAnswers())); } catch (error) {}
+}
+function restoreAnswers() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (error) {}
+  if (!saved) return;
+  form.state.value = saved.state || "CA";
+  form.householdSize.value = saved.householdSize || 1;
+  form.monthlyIncome.value = saved.monthlyIncome || "";
+  form.savings.value = saved.savings || "";
+  for (const [id] of SITUATIONS) form[id].checked = Boolean(saved[id]);
+}
+
+// Remember which documents the person has already gathered
+function loadCheckedDocs() {
+  try { return JSON.parse(localStorage.getItem(DOCS_KEY)) || {}; } catch (error) { return {}; }
+}
+function saveCheckedDocs(checkedDocs) {
+  try { localStorage.setItem(DOCS_KEY, JSON.stringify(checkedDocs)); } catch (error) {}
+}
+
+/* =====================================================================
+   5. DRAWING THE RESULTS
+   ===================================================================== */
+
+// HTML for one document checklist (used inside each program and in the combined list)
+function renderDocChecklist(documentKeys, checkedDocs) {
+  return `<div class="docs">` + documentKeys.map(key =>
+    `<label><input type="checkbox" data-doc="${key}"${checkedDocs[key] ? " checked" : ""}> <span>${DOCUMENTS[key]}</span></label>`
+  ).join("") + `</div>`;
+}
+
+// HTML for one program card
+function renderProgramCard(program, result, answers, checkedDocs) {
+  const inCalifornia = answers.state === "CA" && program.californiaLink;
+  const link = inCalifornia ? program.californiaLink : program.applyLink;
+  const linkText = inCalifornia ? `Apply for ${program.californiaName}` : "Where to apply";
+  const tagText = result.status === "likely" ? "Likely" : "Possibly";
+  return `
+    <details class="program">
+      <summary>
+        <h3>${program.name}</h3>
+        <span class="tag ${result.status}">${tagText}</span>
+        <span class="gives">${program.gives}</span>
+      </summary>
+      <div class="body">
+        <p class="why">${result.reason}</p>
+        <h4>What to gather</h4>
+        ${renderDocChecklist(program.documents, checkedDocs)}
+        <h4>How to apply</h4>
+        <ol>${program.steps.map(step => `<li>${step}</li>`).join("")}</ol>
+        <a class="apply" href="${link}" target="_blank" rel="noopener">${linkText} ↗</a>
+      </div>
+    </details>`;
+}
+
+// Main render: check every program, then draw the two groups and the combined checklist
+function renderResults() {
+  const answers = readAnswers();
+  const checkedDocs = loadCheckedDocs();
+
+  // Check each program against the answers
+  const matches = PROGRAMS
+    .map(program => ({ program, result: program.check(answers) }))
+    .filter(match => match.result.status !== "no");
+  const likelyMatches = matches.filter(match => match.result.status === "likely");
+  const maybeMatches = matches.filter(match => match.result.status === "maybe");
+
+  // Headline count and summary sentence
+  const percent = getPercentOfPovertyLine(answers);
+  document.getElementById("programCount").textContent = matches.length;
+  document.getElementById("summaryLine").textContent = matches.length === 0
+    ? "No programs matched yet. Try checking any situations that fit, or call 211 for local help."
+    : `program${matches.length === 1 ? "" : "s"} you may qualify for. Your income is about ${percent}% of the poverty line for ${answers.householdSize} ${answers.householdSize === 1 ? "person" : "people"}.`;
+
+  // Program cards, grouped
+  const likelyHtml = likelyMatches.length
+    ? `<h2 class="group-title">You likely qualify</h2>` + likelyMatches.map(m => renderProgramCard(m.program, m.result, answers, checkedDocs)).join("") : "";
+  const maybeHtml = maybeMatches.length
+    ? `<h2 class="group-title">Worth applying, you may qualify</h2>` + maybeMatches.map(m => renderProgramCard(m.program, m.result, answers, checkedDocs)).join("") : "";
+  document.getElementById("programList").innerHTML = likelyHtml + maybeHtml;
+
+  // Combined document list across all matched programs, each document once
+  const allDocKeys = [...new Set(matches.flatMap(m => m.program.documents))];
+  document.getElementById("combinedDocs").innerHTML = allDocKeys.length === 0 ? "" : `
+    <h2 class="group-title">All documents to gather</h2>
+    <p class="empty">Gather these once and reuse them for every application. Missing something? Apply anyway; agencies can help you get it.</p>
+    ${renderDocChecklist(allDocKeys, checkedDocs)}
+    <p><button type="button" id="copyDocsButton">Copy checklist</button><span class="copied" id="copiedNote"></span></p>`;
+}
+
+/* =====================================================================
+   6. EVENTS: update live as the person types or checks boxes
+   ===================================================================== */
+
+// Any change in the form: save and redraw
+form.addEventListener("input", () => { saveAnswers(); renderResults(); });
+
+// Clear button: wipe saved answers and reset the form
+document.getElementById("clearButton").addEventListener("click", () => {
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DOCS_KEY); } catch (error) {}
+  form.reset();
+  form.state.value = "CA";
+  renderResults();
+});
+
+// Document checkboxes: remember the tick, and keep matching boxes in sync
+document.getElementById("programList").parentElement.addEventListener("change", event => {
+  const docKey = event.target.dataset.doc;
+  if (!docKey) return;
+  const checkedDocs = loadCheckedDocs();
+  checkedDocs[docKey] = event.target.checked;
+  saveCheckedDocs(checkedDocs);
+  document.querySelectorAll(`[data-doc="${docKey}"]`).forEach(box => { box.checked = event.target.checked; });
+});
+
+// Copy button: copy the combined checklist as plain text
+document.addEventListener("click", async event => {
+  if (event.target.id !== "copyDocsButton") return;
+  const lines = [...document.querySelectorAll("#combinedDocs [data-doc]")]
+    .map(box => `${box.checked ? "[x]" : "[ ]"} ${DOCUMENTS[box.dataset.doc]}`);
+  const note = document.getElementById("copiedNote");
+  try { await navigator.clipboard.writeText("Documents to gather\n" + lines.join("\n")); note.textContent = "Copied"; }
+  catch (error) { note.textContent = "Couldn't copy; select the list and copy it by hand."; }
+});
+
+/* =====================================================================
+   7. START: restore any saved answers and draw
+   ===================================================================== */
+restoreAnswers();
+renderResults();
+}
+</script>
+</body>
+</html>
