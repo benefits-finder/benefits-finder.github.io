@@ -9,10 +9,11 @@ Benefits Finder: a single-page, no-build web app that helps people facing hardsh
 ## Build, run, deploy
 
 - There is no build step or package manager. All HTML, CSS and JS are in `index.html`; the only external resource is Google Fonts.
-- Run the household tests with `node tests/run-tests.js` (no install). It loads the code between `// ===== LOGIC START` and `// ===== LOGIC END` in `index.html`, so keep all eligibility logic (data, calculators, `PROGRAMS`, `getUrgentActions`) between those markers and free of DOM access. Add a test case for every rule change or bug fix. GitHub Actions runs the tests on each push and pull request, and checks all links weekly (`.github/workflows/`).
+- Run the household tests with `node tests/run-tests.js` (no install). It loads the code between `// ===== LOGIC START` and `// ===== LOGIC END` in `index.html`, so keep all eligibility logic (data, calculators, `PROGRAMS`, `getUrgentActions`) between those markers and free of DOM access. The runner has no filter flag: to focus on one case, temporarily trim `TEST_CASES` or `NUMBER_CASES` locally. Add a test case for every rule change or bug fix. GitHub Actions runs the tests on each push and pull request, and checks all links weekly (`.github/workflows/`).
 - To run it locally, open `index.html` in a browser, or run `python3 -m http.server` and visit `localhost:8000`.
 - To syntax-check the script, extract it and run Node: `python3 -c "import re;s=open('index.html').read();open('/tmp/app.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/app.js`
-- Deployment is GitHub Pages from `main` at the repository root. A push to `main` goes live in about a minute, so send changes the owner should review as a pull request instead.
+- Deployment is GitHub Pages from `main` at the repository root. A push to `main` goes live in about a minute, so send changes the owner should review as a pull request instead. Don't add commits to a PR the owner may be merging; open a new PR for anything that lands after a merge. Browsers cache the page for up to 10 minutes, so check the "pages build and deployment" Actions run rather than the live page.
+- To screenshot a screen, use headless Chrome (`google-chrome --headless=new --screenshot=out.png file://...`) on a copy of `index.html` that seeds `localStorage` key `benefitsFinderAnswers.v3` with a `screen` number; add `data-theme="dark"` to `<html>` to check dark mode.
 
 ## Architecture of the script in `index.html`
 
@@ -22,7 +23,7 @@ The whole script sits in one `{ }` block and is split into numbered sections:
 2. **Helpers:** `addDerivedValues()` adds `childCount`, `monthlyIncome` (work plus other income) and a corrected `householdSize`. Income tests use `getPercentOfPovertyLine()` and `getMonthlyLimit()`.
 3. **Calculators:** `calculateSnap()` (net income after deductions, then the benefit amount), `qualifiesForExpeditedSnap()`, `calculateSsi()` and `calculateEitc()`.
 4. **`PROGRAMS` array:** each program's `check(answers)` returns `{status: "likely" | "maybe" | "no", reason, estimate, monthlyValue}`. Each also has `priority` (1 = food, health or income; 2 = bills, housing, taxes; 3 = small extras), `speedRank` (1 = days to 4 = months or years), `timing`, `documents` (keys into `DOCUMENTS`), `steps` and `applyLink`, plus an optional `californiaLink` and `californiaName`. Results are sorted likely first, then `priority`, `speedRank` and `monthlyValue`; the top 3 show as "Your next steps" and the rest fold away.
-5. **`getUrgentActions()`:** the "Do these first" box (expedited SNAP, shelter, eviction, shut-offs, unemployment).
+5. **`getUrgentActions()`:** the "For today" box at the top of the results (expedited SNAP, shelter, eviction, shut-offs, unemployment).
 6. **The page itself (outside the markers):** a step-by-step guide. Screens are `<section class="screen" data-screen="N">` (0 welcome, 1 urgent needs, 2 household, 3 money in, 4 money out (optional), 5 other situations, 6 results), switched by `showScreen()`. Each `SITUATIONS` entry has a group (`urgent` or `about`) that decides which screen shows it. `readAnswers()` reads the form, answers and the current screen persist only in `localStorage`, and `renderResults()` draws the results screen.
 
 To add a program, add one object to `PROGRAMS`. A new question needs a form field plus a `NUMBER_FIELDS` or `SITUATIONS` entry; a new document needs a `DOCUMENTS` key.
@@ -30,6 +31,7 @@ To add a program, add one object to `PROGRAMS`. A new question needs a form fiel
 ## Rules for this project
 
 - **Privacy:** never add network calls, analytics or anything that sends user answers off the device. Results must stay labelled as estimates, not eligibility decisions.
+- **Colours:** light mode is warm white with calm teal. The owner prefers the cool dark-mode palette (`#1a1b1f` ground, light teal accents); a warm brown dark mode was tried and reverted.
 - **Calm, warm tone:** users are likely overwhelmed. Keep one small question group per screen, plain and reassuring wording, and keep secondary detail folded away by default.
 - **Readable code (the owner's standing preference):** use intuitive variable names, a comment on each logical block, and no unnecessary nesting (prefer early returns in `check()`). Keep it as one file with no frameworks or build tools.
 - **Yearly figures:**
