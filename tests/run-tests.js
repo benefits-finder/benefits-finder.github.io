@@ -95,6 +95,7 @@ const LINK_CASES = [
   // CalFresh applications go to BenefitsCal; GetCalFresh is help-only since June 2025
   { name: "CalFresh applies through BenefitsCal", actual: () => snapProgram.californiaLink, expected: "https://benefitscal.com" },
   { name: "GetCalFresh offered as free help", actual: () => snapProgram.californiaHelp.link, expected: "https://www.getcalfresh.org" }
+];
 
 /* ---------- 4c. Letter helper checks ---------- */
 const LETTER_CASES = [
