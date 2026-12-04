@@ -10,21 +10,21 @@
 /* VOICE: a kind friend sitting beside you: short sentences, reassurance, one thing at a time.
    IDEA: a gentle guided conversation, one small card per question, then a short to-do list.
    PICTURE: the single question card itself, large and calm, with a soft progress path.
-   COLOUR and TYPE: warm white + calm teal by day; warm espresso + apricot-sand in dark mode; rounded Nunito.
+   COLOUR and TYPE: warm white, deep calm teal, soft apricot accent; rounded Nunito throughout.
    LAYOUT: one centred column (max 640px) for every screen; nothing beside it, nothing extra. */
 
 /* ---------- Theme colours (light and dark) ---------- */
 :root{color-scheme:light dark;
-  --bg:light-dark(#fffaf6,#1f1a16);
-  --card:light-dark(#ffffff,#2a231e);
-  --ink:light-dark(#2b2d33,#f6ede3);
-  --soft:light-dark(#646873,#c4b6a8);
-  --line:light-dark(#eadfd6,#45392f);
-  --primary:light-dark(#22646c,#f0b98a);        /* calm teal by day, warm apricot-sand at night */
-  --primary-tint:light-dark(#e6f2f2,#3a2d24);
+  --bg:light-dark(#fffaf6,#1a1b1f);
+  --card:light-dark(#ffffff,#24262b);
+  --ink:light-dark(#2b2d33,#f2efe9);
+  --soft:light-dark(#646873,#b4b0a8);
+  --line:light-dark(#eadfd6,#3a3c42);
+  --teal:light-dark(#22646c,#8fd0d4);
+  --teal-tint:light-dark(#e6f2f2,#1f3436);
   --apricot:#f2a46b;
-  --apricot-tint:light-dark(#fdeee2,#3d2a1e);
-  --likely:light-dark(#22646c,#a9d6c6);
+  --apricot-tint:light-dark(#fdeee2,#3a2c22);
+  --likely:light-dark(#22646c,#8fd0d4);
   --maybe:light-dark(#9a5a1f,#f2c08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 
@@ -32,7 +32,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.15;text-wrap:balance;margin:0}
-a{color:var(--primary)}
+a{color:var(--teal)}
 .column{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,40px) 18px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--apricot);outline-offset:3px}
@@ -40,41 +40,41 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}   /* headings get focus only
 
 /* ---------- Top bar: name + privacy promise ---------- */
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:center;font-size:15px;color:var(--soft)}
-.topbar strong{color:var(--primary);font-size:17px}
+.topbar strong{color:var(--teal);font-size:17px}
 
 /* ---------- Progress path ---------- */
 .progress{display:flex;gap:6px;margin:18px 0 8px}
 .progress span{flex:1;height:6px;border-radius:6px;background:var(--line)}
-.progress span.done{background:var(--primary)}
+.progress span.done{background:var(--teal)}
 .step-label{font-size:14px;color:var(--soft);margin:0 0 6px}
 
 /* ---------- Question card ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,36px);box-shadow:0 8px 30px rgba(80,50,20,.06)}
 .card h1,.card h2{font-size:clamp(26px,4.5vw,34px)}
 .lead{color:var(--soft);margin:10px 0 0}
-.reassure{background:var(--primary-tint);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:15px}
+.reassure{background:var(--teal-tint);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:15px}
 
 /* ---------- Form controls ---------- */
 label.field{display:block;font-weight:700;margin:20px 0 6px}
 .hint{display:block;font-weight:400;color:var(--soft);font-size:15px}
 input[type=number],select{width:100%;font:inherit;font-size:17px;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-input[type=number]:focus,select:focus{border-color:var(--primary);outline:none}
+input[type=number]:focus,select:focus{border-color:var(--teal);outline:none}
 .money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft)}.money input{padding-left:30px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 @media(max-width:460px){.pair{grid-template-columns:minmax(0,1fr)}}
 .choices{margin-top:18px}
 .check{display:flex;gap:14px;align-items:center;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer;background:var(--card)}
-.check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--primary)}
-.check:has(input:checked){border-color:var(--primary);background:var(--primary-tint)}
+.check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--teal)}
+.check:has(input:checked){border-color:var(--teal);background:var(--teal-tint)}
 
 /* ---------- Buttons ---------- */
 .nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:26px}
-button{font:inherit;font-weight:700;min-height:50px;padding:10px 22px;border-radius:999px;border:2px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer}
-button.primary{background:var(--primary);color:var(--card);margin-left:auto}
+button{font:inherit;font-weight:700;min-height:50px;padding:10px 22px;border-radius:999px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+button.primary{background:var(--teal);color:var(--card);margin-left:auto}
 button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;font-weight:600}
 
 /* ---------- Results ---------- */
-.results-head .count{font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1;color:var(--primary)}
+.results-head .count{font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1;color:var(--teal)}
 .today-box{background:var(--apricot-tint);border-radius:16px;padding:18px 20px;margin-top:22px}
 .today-box h2{font-size:22px;margin-bottom:4px}
 .today-box ul{margin:8px 0 0;padding-left:20px}.today-box li{margin:10px 0}
@@ -83,24 +83,24 @@ button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;
 .program{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
 .program summary{cursor:pointer;padding:16px 18px;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:start}
 .program summary::-webkit-details-marker{display:none}
-.number{grid-row:1/4;width:34px;height:34px;border-radius:50%;background:var(--primary-tint);color:var(--primary);font-weight:800;display:grid;place-items:center}
+.number{grid-row:1/4;width:34px;height:34px;border-radius:50%;background:var(--teal-tint);color:var(--teal);font-weight:800;display:grid;place-items:center}
 .program h3{font-size:19px}
 .tag{font-size:13px;font-weight:700;white-space:nowrap;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor}
 .tag.likely{color:var(--likely)}.tag.maybe{color:var(--maybe)}
 .estimate{grid-column:2/-1;font-weight:700}
 .timing{grid-column:2/-1;color:var(--soft);font-size:15px}
-.more-hint{grid-column:2/-1;color:var(--primary);font-size:14px;font-weight:700}
+.more-hint{grid-column:2/-1;color:var(--teal);font-size:14px;font-weight:700}
 .program[open] .more-hint{display:none}
 .body{padding:0 18px 18px}
 .body h4{margin:18px 0 6px;font-size:16px}
 .body ol{padding-left:22px;margin:0}
-.why{background:var(--primary-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
-.apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--primary);color:var(--card);font-weight:700;text-decoration:none}
+.why{background:var(--teal-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
+.apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--teal);color:var(--card);font-weight:700;text-decoration:none}
 .fold{margin-top:14px}
-.fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--primary);padding:8px 0}
+.fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--teal);padding:8px 0}
 .docs label{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
-.docs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--primary)}
-.copied{color:var(--primary);font-size:15px;margin-left:10px}
+.docs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--teal)}
+.copied{color:var(--teal);font-size:15px;margin-left:10px}
 
 /* ---------- Footer help ---------- */
 footer{color:var(--soft);font-size:15px}
