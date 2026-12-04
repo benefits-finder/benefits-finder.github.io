@@ -97,6 +97,10 @@ button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;
 .why{background:var(--teal-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
 .apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--teal);color:var(--card);font-weight:700;text-decoration:none}
 .fold{margin-top:14px}
+.help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.help-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.help-card h3{font-size:17px;margin-bottom:4px}.help-card p{margin:0 0 8px;font-size:15px;color:var(--soft)}
+.help-card a{font-weight:700}
 .fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--teal);padding:8px 0}
 .docs label{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
 .docs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--teal)}
@@ -211,6 +215,7 @@ footer ul{padding-left:20px;margin:6px 0}
     <div id="topPrograms"></div>
     <div id="morePrograms"></div>
     <div id="combinedDocs"></div>
+    <div id="localHelp"></div>
     <div class="nav"><button type="button" id="editButton">Change my answers</button><button type="button" class="link" id="clearButton">Start over</button></div>
   </section>
 
@@ -752,6 +757,33 @@ function getUrgentActions(answers) {
   return actions;
 }
 
+/* =====================================================================
+   5c. LOCAL HELP: where to find free help nearby, without sharing location
+   ===================================================================== */
+
+// Each entry links to an official or national locator; the person searches there.
+// We don't embed a map, because map services would receive the person's location.
+const LOCAL_HELP = [
+  { id: "food",    title: "Free food today",                  text: "Food banks and pantries near you, plus 211 for meal programs.",                 link: "https://www.feedingamerica.org/find-your-local-foodbank", linkText: "Find a food bank" },
+  { id: "shelter", title: "Shelter, showers and day centers", text: "Call or text 211 any time. They know which shelters have beds and where to shower or do laundry.", link: "https://www.211.org", linkText: "Reach 211" },
+  { id: "weather", title: "Cooling and warming centers",      text: "During heat waves or cold snaps, 211 and your county list open centers. Libraries are often open as cooling spots too.", link: "https://www.211.org", linkText: "Ask 211 what's open" },
+  { id: "clinic",  title: "Free or low-cost health care",     text: "Community health centers see everyone, with or without insurance, and charge based on income.", link: "https://findahealthcenter.hrsa.gov", linkText: "Find a health center" },
+  { id: "mental",  title: "Mental health and substance use",  text: "Find treatment near you, or call or text 988 any time.",                       link: "https://findtreatment.gov", linkText: "Find treatment" },
+  { id: "housing", title: "Housing and rent help",            text: "HUD's locator lists housing agencies, counselors and shelters by area.",           link: "https://resources.hud.gov", linkText: "Open HUD's resource locator" },
+  { id: "legal",   title: "Free legal help",                  text: "For evictions, benefit denials, debt and more.",                                  link: "https://www.lawhelp.org", linkText: "Find legal aid" }
+];
+
+// Put the most pressing kinds of help first, based on the urgent answers
+function getLocalHelp(answers) {
+  const firstIds = [];
+  if (answers.isHomeless) firstIds.push("shelter", "weather");
+  if (answers.noFoodNow) firstIds.push("food");
+  if (answers.facingEviction) firstIds.push("legal", "housing");
+  const first = firstIds.map(id => LOCAL_HELP.find(help => help.id === id));
+  const rest = LOCAL_HELP.filter(help => !firstIds.includes(help.id));
+  return [...new Set([...first, ...rest])];
+}
+
 // ===== LOGIC END =====
 
 /* =====================================================================
@@ -929,6 +961,15 @@ function renderResults() {
     `<details class="fold"><summary>More help you may qualify for (${otherMatches.length})</summary>` +
     otherMatches.map((m, index) => renderProgramCard(m.program, m.result, answers, checkedDocs, index + 4)).join("") +
     `</details>`;
+
+  // Free help nearby, folded away (open when something urgent was checked)
+  const localHelpCards = getLocalHelp(answers).map(help =>
+    `<div class="help-card"><h3>${help.title}</h3><p>${help.text}</p><a href="${help.link}" target="_blank" rel="noopener">${help.linkText} ↗</a></div>`).join("");
+  document.getElementById("localHelp").innerHTML = `
+    <details class="fold"${urgentActions.length ? " open" : ""}><summary>Free help near you: food, showers, clinics, cooling and warming centers</summary>
+      <p class="section-note">These open trusted directories where you can search by city or ZIP code. We don't use a map here, so your location stays private.</p>
+      <div class="help-grid">${localHelpCards}</div>
+    </details>`;
 
   // One combined document list, folded away
   const allDocKeys = [...new Set(matches.flatMap(m => m.program.documents))];

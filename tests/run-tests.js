@@ -9,7 +9,7 @@ const path = require("path");
 /* ---------- 1. Load the rules out of index.html ---------- */
 const pageText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageText.indexOf("// ===== LOGIC END"));
-const rules = new Function(logicText + "; return { PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions };")();
+const rules = new Function(logicText + "; return { PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLocalHelp };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
 const BLANK_ANSWERS = {
@@ -89,6 +89,13 @@ const NUMBER_CASES = [
   { name: "SSI full payment", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 994 }
 ];
 
+/* ---------- 4d. Local help ordering ---------- */
+const LOCAL_HELP_CASES = [
+  { name: "Homeless: shelter listed first", actual: () => rules.getLocalHelp(makeAnswers({ isHomeless: true }))[0].id, expected: "shelter" },
+  { name: "No food: food listed first", actual: () => rules.getLocalHelp(makeAnswers({ noFoodNow: true }))[0].id, expected: "food" },
+  { name: "Every kind of help still listed once", actual: () => rules.getLocalHelp(makeAnswers({ isHomeless: true, noFoodNow: true, facingEviction: true })).length, expected: 7 }
+];
+
 /* ---------- 5. Run everything and report ---------- */
 let failureCount = 0;
 function fail(message) { failureCount++; console.log("FAIL  " + message); }
@@ -109,7 +116,7 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-for (const numberCase of NUMBER_CASES) {
+for (const numberCase of [...NUMBER_CASES, ...LOCAL_HELP_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
