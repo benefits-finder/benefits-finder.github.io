@@ -71,6 +71,12 @@ const TEST_CASES = [
     answers: { lostJob: true, otherIncome: 3000 }, expect: { unemployment: "likely" } },
   { name: "Housing crisis still has an income ceiling",
     answers: { facingEviction: true, workIncome: 8000 }, expect: { housing: "no" } },
+  { name: "CalEITC for a low-wage worker in California",
+    answers: { workIncome: 1500, householdSize: 2, childrenUnder5: 1 }, expect: { caleitc: "likely", eitc: "likely" } },
+  { name: "No CalEITC above California's pay limit",
+    answers: { workIncome: 3000 }, expect: { caleitc: "no" } },
+  { name: "No CalEITC outside California",
+    answers: { state: "TX", workIncome: 1500 }, expect: { caleitc: "no" } },
   { name: "Housing crisis at low income",
     answers: { facingEviction: true, workIncome: 1500 }, expect: { housing: "likely" } }
 ];

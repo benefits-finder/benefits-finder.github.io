@@ -259,7 +259,7 @@ footer ul{padding-left:20px;margin:6px 0}
     </ul>
     <h2>A gentle note</h2>
     <p>These are estimates, not decisions. Only the agency can say for sure, so if something says "maybe", it's still worth applying. Applying is always free.</p>
-    <p>Based on the <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a> and the <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">IRS 2026 EITC table</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
+    <p>Based on the <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a> and the <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">IRS 2026 EITC table</a>, <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html">FTB CalEITC amounts</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
   </footer>
 </div>
 
@@ -453,6 +453,22 @@ function calculateEitc(answers) {
       priority:  1 = food, health care or income; 2 = bills, housing, taxes; 3 = small extras
       speedRank: 1 = days, 2 = weeks, 3 = a month or more, 4 = months or years
    ===================================================================== */
+
+// Free tax filing guide, shared by the federal and California tax credits.
+// (IRS Direct File was discontinued, so it is not listed.)
+const FREE_TAX_FILING_STEPS = [
+  "File a tax return even if your income is too low to have to. That's the only way to get these credits, and you can claim them for up to 3 past years too.",
+  "Gather your W-2s and 1099s, and Social Security numbers (or ITINs) for everyone on the return.",
+  "File for free online with <a href=\"https://www.getyourrefund.org\" target=\"_blank\" rel=\"noopener\">GetYourRefund</a> (a nonprofit working with the IRS), or get free in-person help at an IRS VITA site (link below).",
+  "Skip paid preparers who charge for \"fast refunds\". The fees come out of your credit, and free help gets you the same refund."
+];
+
+// California's own tax credits, from the Franchise Tax Board (2025 tax year amounts)
+const CALIFORNIA_TAX_CREDITS = {
+  earnedIncomeLimit: 32900,
+  maxCalEitcByChildren: [302, 2016, 3339, 3756],   // 0, 1, 2, 3+ children
+  youngChildCredit: 1189                            // for a child under 6
+};
 
 const PROGRAMS = [
 
@@ -749,9 +765,7 @@ const PROGRAMS = [
     timing: "Paid with your tax refund; refunds with this credit arrive from late February.",
     gives: "A tax refund for working people, even if you owe no tax.",
     documents: ["ssn","taxForms","childBirth"],
-    steps: ["File a federal tax return, even if your income is too low to have to file.",
-            "Use free filing help (IRS VITA sites or IRS Free File) at the link below.",
-            "Many states, including California, add their own credit."],
+    steps: FREE_TAX_FILING_STEPS,
     applyLink: "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
     check(answers) {
       if (answers.workIncome === 0) return { status: "no" };
@@ -761,6 +775,25 @@ const PROGRAMS = [
       const ageNote = answers.childCount === 0 ? " Without children, you must be 25 to 64." : "";
       return { status: "likely", estimate, monthlyValue: yearlyCredit / 12,
         reason: `Based on a full year at your current pay and the 2026 IRS table.${ageNote}` };
+    }
+  },
+
+  // ----- California EITC + Young Child Tax Credit -----
+  {
+    id: "caleitc", name: "California tax credits for workers (CalEITC and Young Child Tax Credit)", priority: 2, speedRank: 4,
+    timing: "Paid with your California tax refund when you file.",
+    gives: "Extra state tax refund for working Californians, plus more for families with a child under 6. ITIN filers qualify too.",
+    documents: ["ssn","taxForms","childBirth"],
+    steps: FREE_TAX_FILING_STEPS,
+    applyLink: "https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html",
+    check(answers) {
+      if (answers.state !== "CA" || answers.workIncome === 0) return { status: "no" };
+      const yearlyEarned = answers.workIncome * 12;
+      if (yearlyEarned > CALIFORNIA_TAX_CREDITS.earnedIncomeLimit) return { status: "no" };
+      const maxCalEitc = CALIFORNIA_TAX_CREDITS.maxCalEitcByChildren[Math.min(answers.childCount, 3)];
+      const youngChildText = answers.childrenUnder5 > 0 ? `, plus up to ${formatDollars(CALIFORNIA_TAX_CREDITS.youngChildCredit)} for your young child` : "";
+      return { status: "likely", estimate: `Up to ${formatDollars(maxCalEitc)} a year${youngChildText}, at tax time`,
+        reason: `Your yearly pay is under California's limit of ${formatDollars(CALIFORNIA_TAX_CREDITS.earnedIncomeLimit)}. The exact amount depends on your pay; these are the 2025 maximums from the Franchise Tax Board.` };
     }
   }
 ];
