@@ -37,6 +37,8 @@ const TEST_CASES = [
     answers: { ...EVERY_BOX, state: "TX", workIncome: 1e6, savings: 1e6 }, onlyMatches: ["unemployment"] },
   { name: "Millionaire with every box ticked in CA: unemployment + universal school meals",
     answers: { ...EVERY_BOX, workIncome: 1e6, savings: 1e6 }, onlyMatches: ["unemployment", "schoolMeals"] },
+  { name: "Texas single at 130.4% of the poverty line is over SNAP's 130% gross limit",
+    answers: { state: "TX", workIncome: 15960 / 12 * 1.304 }, expect: { snap: "maybe" } },
   { name: "Zero income single adult in CA",
     answers: {}, expect: { snap: "likely", medicaid: "likely", lifeline: "likely", eitc: "no", ssi: "no" } },
   { name: "Alaska's higher poverty line: $2,000 single is under 130%",
@@ -122,6 +124,27 @@ const LETTER_CASES = [
     actual: () => rules.buildAppealRequest(rules.getLetterGuidance("denied", "ssi", "TX").appeal, "May 1", "I am disabled.").startsWith("I want reconsideration about the SSI notice dated May 1. I disagree because I am disabled."), expected: true }
 ];
 
+/* ---------- 4c2. "For today" box: no promises a household can't get ---------- */
+const urgentText = overrides => rules.getUrgentActions(makeAnswers(overrides)).join(" ");
+const URGENT_CASES = [
+  // Ticking "no food" with a high income points to food banks, not expedited SNAP
+  { name: "High income + no food: no expedited SNAP", actual: () => urgentText({ noFoodNow: true, workIncome: 1e6, savings: 1e6 }).includes("expedited SNAP"), expected: false },
+  { name: "High income + no food: food bank step instead", actual: () => urgentText({ noFoodNow: true, workIncome: 1e6, savings: 1e6 }).includes("Get food today"), expected: true },
+  // Rent above income triggers expedited SNAP only when SNAP could apply
+  { name: "Texas $5,000/month with $6,000 rent: no expedited SNAP", actual: () => urgentText({ state: "TX", workIncome: 5000, housingCost: 6000 }).includes("expedited SNAP"), expected: false },
+  { name: "Zero income + no food: expedited SNAP", actual: () => urgentText({ noFoodNow: true }).includes("expedited SNAP"), expected: true },
+  // Utility step: LIHEAP only when income could fit
+  { name: "High income behind on bills: no LIHEAP", actual: () => urgentText({ behindOnUtilities: true, workIncome: 1e6 }).includes("LIHEAP"), expected: false },
+  { name: "Low income behind on bills: LIHEAP", actual: () => urgentText({ behindOnUtilities: true }).includes("LIHEAP"), expected: true }
+];
+const APPEAL_KEEP_CASES = [
+  // Asking to keep benefits only makes sense when they're being cut or taken back
+  { name: "Denial request doesn't ask to keep benefits",
+    actual: () => rules.buildAppealRequest(rules.getLetterGuidance("denied", "snap", "CA").appeal, "", "").includes("keep my benefits"), expected: false },
+  { name: "Cut request asks to keep benefits",
+    actual: () => rules.buildAppealRequest(rules.getLetterGuidance("reduced", "snap", "CA").appeal, "", "").includes("keep my benefits"), expected: true }
+];
+
 /* ---------- 4d. Local help ordering ---------- */
 const LOCAL_HELP_CASES = [
   { name: "Homeless: shelter listed first", actual: () => rules.getLocalHelp(makeAnswers({ isHomeless: true }))[0].id, expected: "shelter" },
@@ -149,7 +172,7 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...LOCAL_HELP_CASES]) {
+for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...LOCAL_HELP_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);

@@ -10,8 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Most apply links live inside the script, where an HTML link checker can't see them,
+      # so list every https address in the page and README, one per line
+      - name: List every link
+        run: |
+          grep -ohE 'https://[^"\\ )<>`]+' index.html README.md | sed 's/[.,;:]$//' | sort -u > all-links.txt
+          cat all-links.txt
+
       - uses: lycheeverse/lychee-action@v2
         with:
-          # Many government sites block automated checkers (403/429), so those count as OK
-          args: --no-progress --accept 200,206,403,429 --timeout 30 --max-retries 3 index.html README.md
+          # Many government sites block automated checkers (403/429), so those count as OK.
+          # The bare Google Fonts address is only a "preconnect" hint, not a page.
+          args: --no-progress --accept 200,206,403,429 --timeout 30 --max-retries 3 --exclude '^https://fonts\.googleapis\.com/?$' all-links.txt
           fail: true
