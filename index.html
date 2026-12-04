@@ -165,8 +165,10 @@ footer ul{padding-left:20px;margin:6px 0}
       <div class="pair">
         <div><label class="field" for="childrenUnder5" data-i18n>Children under 5</label>
           <input id="childrenUnder5" name="childrenUnder5" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
-        <div><label class="field" for="children5to18" data-i18n>Children 5 to 18</label>
-          <input id="children5to18" name="children5to18" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
+        <div><label class="field" for="children5to13" data-i18n>Children 5 to 13</label>
+          <input id="children5to13" name="children5to13" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
+        <div><label class="field" for="children14to18" data-i18n>Children 14 to 18</label>
+          <input id="children14to18" name="children14to18" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
       </div>
       <div class="nav"><button type="button" data-back data-i18n>Back</button><button type="button" class="primary" data-next data-i18n>Next</button></div>
     </section>
@@ -326,7 +328,8 @@ const SITUATIONS = [
   ["behindOnUtilities","I'm behind on power, gas or water bills, or got a shut-off notice", "urgent"],
   ["lostJob",          "I recently lost my job or my hours were cut",                 "urgent"],
   ["isPregnant",       "Someone is pregnant, or had a baby this past year",           "about"],
-  ["hasSenior",        "Someone is 60 or older",                                      "about"],
+  ["hasSenior",        "Someone is 60 to 64",                                         "about"],
+  ["hasAge65",         "Someone is 65 or older",                                      "about"],
   ["hasDisability",    "Someone has a disability or long-term illness",               "about"],
   ["noHealthInsurance","Someone doesn't have health insurance",                       "about"],
   ["isMarried",        "I'm married and live with my spouse",                         "about"]
@@ -381,10 +384,13 @@ function formatDollars(amount) {
   return "$" + Math.round(amount).toLocaleString("en-US");
 }
 
-// Add the totals programs use: child count, total income, and a household
-// size that is at least big enough to hold the children listed
+// Add the totals programs use: child counts, total income, a household size
+// that is at least big enough to hold the children listed, and one "60 or older" flag
 function addDerivedValues(answers) {
+  answers.children5to18 = answers.children5to13 + answers.children14to18;     // school-age children
+  answers.childrenUnder14 = answers.childrenUnder5 + answers.children5to13;   // for the work-rule exemptions
   answers.childCount = answers.childrenUnder5 + answers.children5to18;
+  answers.hasSenior = answers.hasSenior || answers.hasAge65;                  // 60 to 64, or 65+
   answers.householdSize = Math.max(1, Math.round(answers.householdSize), answers.childCount + 1);
   answers.monthlyIncome = answers.workIncome + answers.otherIncome;
   return answers;
@@ -410,9 +416,10 @@ function t(englishText, values = {}) {
 }
 
 // SNAP work rule (since late 2025): may apply unless someone is disabled or pregnant,
-// or there's a young child at home (we only know about children under 5 for sure)
+// there's a child under 14 at home, or the only person is 65 or older
 function getSnapWorkRuleNote(answers) {
-  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder5 > 0;
+  const livesAloneAt65 = answers.hasAge65 && answers.householdSize === 1;
+  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder14 > 0 || livesAloneAt65;
   return clearlyExempt ? "" : " " + t("Work rule: adults 18 to 64 without a child under 14 at home can get SNAP for only 3 months in 3 years, unless they work, volunteer or train at least 20 hours a week, or are pregnant or unable to work. Some areas are exempt; ask your county.");
 }
 
@@ -420,7 +427,8 @@ function getSnapWorkRuleNote(answers) {
 // 80 hours at the federal minimum wage ($580/month) already meets it
 const MEDICAID_WORK_RULE_MONTHLY_PAY = 580;
 function getMedicaidWorkRuleNote(answers) {
-  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder5 > 0;
+  const livesAloneAt65 = answers.hasAge65 && answers.householdSize === 1;
+  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder14 > 0 || livesAloneAt65;
   const paidEnough = answers.workIncome >= MEDICAID_WORK_RULE_MONTHLY_PAY;
   return clearlyExempt || paidEnough ? "" : " " + t("New in 2027: most adults 19 to 64 in this group must show 80 hours a month of work, school, job training or volunteering (or earn at least $580 a month) to get and keep coverage. People who are pregnant, disabled, or caring for a child 13 or younger are exempt. Renewals also come every 6 months.");
 }
@@ -734,16 +742,11 @@ const PROGRAMS = [
             "If denied, you have 60 days to appeal. Many approvals happen on appeal."],
     applyLink: "https://www.ssa.gov/apply/ssi",
     check(answers) {
-      if (!answers.hasSenior && !answers.hasDisability) return { status: "no" };
+      if (!answers.hasAge65 && !answers.hasDisability) return { status: "no" };   // SSI: 65+, blind or disabled
       const savingsLimit = answers.isMarried ? SSI_RULES.savingsLimitCouple : SSI_RULES.savingsLimitIndividual;
       const monthlyPayment = calculateSsi(answers);
       if (monthlyPayment === 0) return { status: "no" };
       const estimate = t("Up to about {amount}/month", { amount: formatDollars(monthlyPayment) });
-      // Only age counts here (no disability): our checkbox is 60+, but SSI's age rule is 65+
-      if (!answers.hasDisability && answers.savings <= savingsLimit) {
-        return { status: "maybe", estimate, monthlyValue: monthlyPayment,
-          reason: t("SSI for older adults starts at 65. If that person is 65 or older, your income and savings fit SSI's limits (savings under {savingsLimit}).", { savingsLimit: formatDollars(savingsLimit) }) };
-      }
       if (answers.savings <= savingsLimit) {
         return { status: "likely", estimate, monthlyValue: monthlyPayment,
           reason: t("If that person is 65+, blind or disabled, your income and savings fit SSI's limits (savings under {savingsLimit}). SSI only counts the applicant's and spouse's money, so the amount may be higher.",
@@ -1045,7 +1048,6 @@ function getLocalHelp(answers) {
    ===================================================================== */
 const SPANISH = {
   // ----- Work rules and SSI age (added December 2026) -----
-  "SSI for older adults starts at 65. If that person is 65 or older, your income and savings fit SSI's limits (savings under {savingsLimit}).": "El SSI para personas mayores empieza a los 65 años. Si esa persona tiene 65 años o más, sus ingresos y ahorros están dentro de los límites de SSI (ahorros de menos de {savingsLimit}).",
   "Work rule: adults 18 to 64 without a child under 14 at home can get SNAP for only 3 months in 3 years, unless they work, volunteer or train at least 20 hours a week, or are pregnant or unable to work. Some areas are exempt; ask your county.": "Requisito de trabajo: los adultos de 18 a 64 años sin un hijo menor de 14 años en casa solo pueden recibir SNAP por 3 meses en 3 años, a menos que trabajen, hagan voluntariado o se capaciten al menos 20 horas por semana, o estén embarazadas o no puedan trabajar. Algunas zonas están exentas; pregunte en su condado.",
   "New in 2027: most adults 19 to 64 in this group must show 80 hours a month of work, school, job training or volunteering (or earn at least $580 a month) to get and keep coverage. People who are pregnant, disabled, or caring for a child 13 or younger are exempt. Renewals also come every 6 months.": "Nuevo en 2027: la mayoría de los adultos de 19 a 64 años en este grupo deben demostrar 80 horas al mes de trabajo, estudios, capacitación laboral o voluntariado (o ganar al menos $580 al mes) para obtener y conservar la cobertura. Las personas embarazadas, con una discapacidad o que cuidan a un niño de 13 años o menos están exentas. Además, la renovación será cada 6 meses.",
 
@@ -1178,7 +1180,8 @@ const SPANISH = {
   "How many people live with you, including you?": "¿Cuántas personas viven con usted, contándose a usted?",
   "Count everyone you share food with.": "Cuente a todas las personas con quienes comparte la comida.",
   "Children under 5": "Niños menores de 5 años",
-  "Children 5 to 18": "Niños de 5 a 18 años",
+  "Children 5 to 13": "Niños de 5 a 13 años",
+  "Children 14 to 18": "Niños de 14 a 18 años",
   "Step 3 of 5": "Paso 3 de 5",
   "About how much money comes in each month?": "¿Más o menos cuánto dinero entra cada mes?",
   "For everyone at home, before taxes. A rough guess is fine. If it just changed, use this month.": "De todas las personas en casa, antes de impuestos. Un cálculo aproximado está bien. Si acaba de cambiar, use lo de este mes.",
@@ -1344,7 +1347,8 @@ const SPANISH = {
   "I'm behind on power, gas or water bills, or got a shut-off notice": "Estoy atrasado con las facturas de luz, gas o agua, o recibí un aviso de corte",
   "I recently lost my job or my hours were cut": "Perdí mi trabajo hace poco o me redujeron las horas",
   "Someone is pregnant, or had a baby this past year": "Alguien está embarazada o tuvo un bebé en el último año",
-  "Someone is 60 or older": "Alguien tiene 60 años o más",
+  "Someone is 60 to 64": "Alguien tiene de 60 a 64 años",
+  "Someone is 65 or older": "Alguien tiene 65 años o más",
   "Someone has a disability or long-term illness": "Alguien tiene una discapacidad o una enfermedad de larga duración",
   "Someone doesn't have health insurance": "Alguien no tiene seguro médico",
   "I'm married and live with my spouse": "Estoy casado y vivo con mi cónyuge",
@@ -1442,7 +1446,7 @@ const SPANISH = {
 
 const STORAGE_KEY = "benefitsFinderAnswers.v3";
 const DOCS_KEY = "benefitsFinderDocsChecked";
-const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
+const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to13","children14to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
 const RESULTS_SCREEN = 6;
 const LETTER_SCREEN = 7;
 let screenBeforeLetter = 0;   // where "Back" on the letter screen returns to
@@ -1489,6 +1493,7 @@ function restoreAnswers() {
   if (!saved) return 0;
   form.state.value = saved.state || "CA";
   for (const field of NUMBER_FIELDS) if (saved[field] !== undefined) form[field].value = saved[field];
+  if (saved.children5to18 !== undefined && saved.children5to13 === undefined) form.children5to13.value = saved.children5to18;   // answers saved before the 14+ split
   for (const [id] of SITUATIONS) form[id].checked = Boolean(saved[id]);
   return saved.screen || 0;
 }
