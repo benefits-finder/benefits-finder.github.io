@@ -1,5 +1,7 @@
 # Benefits Finder
 
+**Live site: https://benefits-finder.github.io**
+
 A free, single-page tool that helps people facing hardship find U.S. public benefits they may qualify for (SNAP, Medicaid/CHIP, WIC, LIHEAP, unemployment, SSI, TANF, housing help, Lifeline, EITC and more), with document checklists and links to official applications.
 
 - **Private by design:** answers stay in the visitor's browser (localStorage). Nothing is sent anywhere.
