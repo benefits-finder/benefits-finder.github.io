@@ -9,7 +9,9 @@ const path = require("path");
 /* ---------- 1. Load the rules out of index.html ---------- */
 const pageText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageText.indexOf("// ===== LOGIC END"));
-const rules = new Function(logicText + "; return { PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLetterGuidance, buildAppealRequest, getLocalHelp };")();
+const exportedNames = "PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLetterGuidance, buildAppealRequest, getLocalHelp, " +
+  "setLanguage, missingTranslations, SPANISH, DOCUMENTS, SITUATIONS, NOTICE_TYPES, LOCAL_HELP";
+const rules = new Function(logicText + "; return { " + exportedNames + " };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
 const BLANK_ANSWERS = {
@@ -152,6 +154,57 @@ for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...LO
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
 }
+
+/* ---------- 6. Spanish: every piece of English text has a translation ---------- */
+// Gather every English text the page can show: t("...") calls, data-i18n
+// elements, and the text inside the data tables. Then switch to Spanish and run it all.
+const neededEnglish = new Set();
+
+// t("...") written directly in the code
+for (const match of pageText.matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)) neededEnglish.add(JSON.parse(`"${match[1]}"`));
+
+// data-i18n elements in the page itself (before the script)
+const pageHtml = pageText.slice(0, pageText.indexOf("<script>"));
+for (const match of pageHtml.matchAll(/<(\w+)[^>]*?\sdata-i18n(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g)) neededEnglish.add(match[2].replace(/\s+/g, " ").trim());
+
+// Text inside the data tables, translated when it is shown
+for (const program of rules.PROGRAMS) {
+  [program.name, program.timing, program.gives, ...program.steps].forEach(text => neededEnglish.add(text));
+  if (program.californiaHelp) neededEnglish.add(program.californiaHelp.text);
+}
+Object.values(rules.DOCUMENTS).forEach(text => neededEnglish.add(text));
+rules.SITUATIONS.forEach(([, label]) => neededEnglish.add(label));
+rules.NOTICE_TYPES.forEach(notice => neededEnglish.add(notice.label));
+rules.LOCAL_HELP.forEach(help => [help.title, help.text, help.linkText].forEach(text => neededEnglish.add(text)));
+
+for (const english of neededEnglish) if (rules.SPANISH[english] === undefined) rules.missingTranslations.add(english);
+
+// Run every letter, program and urgent action in Spanish, so text built from pieces is checked too
+rules.setLanguage("es");
+for (const notice of rules.NOTICE_TYPES) {
+  for (const programId of ["snap", "medicaid", "tanf", "ssi", "unemployment", "other"]) {
+    for (const stateCode of ["CA", "TX"]) {
+      const guidance = rules.getLetterGuidance(notice.id, programId, stateCode);
+      if (guidance.appeal) rules.buildAppealRequest(guidance.appeal, "1 de mayo", "mi ingreso bajó");
+    }
+  }
+}
+for (const testCase of TEST_CASES) {
+  const answers = makeAnswers(testCase.answers);
+  rules.PROGRAMS.forEach(program => program.check(answers));
+  rules.getUrgentActions(answers);
+}
+rules.getUrgentActions(makeAnswers(EVERY_BOX));
+rules.setLanguage("en");
+
+if (rules.missingTranslations.size === 0) console.log("ok    Every English text has a Spanish translation");
+else fail("Missing Spanish for:\n" + [...rules.missingTranslations].map(text => "        " + JSON.stringify(text) + ": \"\",").join("\n"));
+
+// Each translation keeps the same {placeholders} as its English
+const placeholdersIn = text => (text.match(/\{\w+\}/g) || []).sort().join(" ");
+const placeholderMismatches = Object.entries(rules.SPANISH).filter(([english, spanish]) => placeholdersIn(english) !== placeholdersIn(spanish));
+if (placeholderMismatches.length === 0) console.log("ok    Spanish placeholders match the English");
+else fail("Placeholders differ for: " + placeholderMismatches.map(([english]) => english).join(" | "));
 
 console.log(failureCount === 0 ? "\nAll tests passed." : `\n${failureCount} test(s) failed.`);
 process.exit(failureCount === 0 ? 0 : 1);
