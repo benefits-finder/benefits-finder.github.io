@@ -1,0 +1,119 @@
+// Household tests for the Benefits Finder.
+// Run with: node tests/run-tests.js   (no install needed)
+// Loads the program rules from index.html (between LOGIC START and LOGIC END)
+// and checks each example household against the answers we expect.
+
+const fs = require("fs");
+const path = require("path");
+
+/* ---------- 1. Load the rules out of index.html ---------- */
+const pageText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageText.indexOf("// ===== LOGIC END"));
+const rules = new Function(logicText + "; return { PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions };")();
+
+/* ---------- 2. Build a full answers object from a short description ---------- */
+const BLANK_ANSWERS = {
+  state: "CA", householdSize: 1, childrenUnder5: 0, children5to18: 0,
+  workIncome: 0, otherIncome: 0, savings: 0,
+  housingCost: 0, utilityCost: 0, childCareCost: 0, medicalCost: 0,
+  noFoodNow: false, isHomeless: false, facingEviction: false, behindOnUtilities: false,
+  isPregnant: false, hasSenior: false, hasDisability: false, isMarried: false,
+  lostJob: false, noHealthInsurance: false
+};
+function makeAnswers(overrides) {
+  return rules.addDerivedValues({ ...BLANK_ANSWERS, ...overrides });
+}
+const EVERY_BOX = { noFoodNow: true, isHomeless: true, facingEviction: true, behindOnUtilities: true, isPregnant: true, hasSenior: true, hasDisability: true, lostJob: true, noHealthInsurance: true, childrenUnder5: 1, children5to18: 1, householdSize: 3 };
+
+/* ---------- 3. Example households and what we expect ----------
+   expect: { programId: "likely" | "maybe" | "no" }  (programs not listed aren't checked)
+   onlyMatches: exact list of programs allowed to show (any status)            */
+const TEST_CASES = [
+  { name: "Millionaire with disability in CA matches nothing",
+    answers: { workIncome: 1e6, savings: 1e6, hasDisability: true }, onlyMatches: [] },
+  { name: "Millionaire with every box ticked in TX: only unemployment",
+    answers: { ...EVERY_BOX, state: "TX", workIncome: 1e6, savings: 1e6 }, onlyMatches: ["unemployment"] },
+  { name: "Millionaire with every box ticked in CA: unemployment + universal school meals",
+    answers: { ...EVERY_BOX, workIncome: 1e6, savings: 1e6 }, onlyMatches: ["unemployment", "schoolMeals"] },
+  { name: "Zero income single adult in CA",
+    answers: {}, expect: { snap: "likely", medicaid: "likely", lifeline: "likely", eitc: "no", ssi: "no" } },
+  { name: "Alaska's higher poverty line: $2,000 single is under 130%",
+    answers: { state: "AK", workIncome: 2000 }, expect: { snap: "likely" } },
+  { name: "Texas $2,000 single: over 130%, under 200% gives possibly",
+    answers: { state: "TX", workIncome: 2000 }, expect: { snap: "maybe" } },
+  { name: "CA CalFresh 200% rule: $2,500 single",
+    answers: { workIncome: 2500 }, expect: { snap: "likely" } },
+  { name: "Above 200% in CA: no SNAP",
+    answers: { workIncome: 2800 }, expect: { snap: "no" } },
+  { name: "Non-expansion state adult at 113%: no Medicaid",
+    answers: { state: "TX", workIncome: 1500 }, expect: { medicaid: "no" } },
+  { name: "Non-expansion state with a child: child coverage likely",
+    answers: { state: "TX", workIncome: 1500, householdSize: 2, children5to18: 1 }, expect: { medicaid: "likely", schoolMeals: "likely" } },
+  { name: "Expansion state adult at 113%: Medicaid likely",
+    answers: { workIncome: 1500 }, expect: { medicaid: "likely" } },
+  { name: "Senior in TX at 140% with high rent and medical costs: SNAP via net income",
+    answers: { state: "TX", otherIncome: 1860, hasSenior: true, housingCost: 1200, utilityCost: 200, medicalCost: 300 }, expect: { snap: "likely" } },
+  { name: "Senior/disabled shortcut stops at 250%",
+    answers: { state: "TX", otherIncome: 4000, hasDisability: true }, expect: { snap: "no", medicaid: "no" } },
+  { name: "Marketplace above 400%: no",
+    answers: { workIncome: 6000, noHealthInsurance: true }, expect: { marketplace: "no" } },
+  { name: "Marketplace at 200%: likely",
+    answers: { workIncome: 2660, noHealthInsurance: true }, expect: { marketplace: "likely", medicaid: "no" } },
+  { name: "WIC needs a young child or pregnancy",
+    answers: { workIncome: 1000 }, expect: { wic: "no" } },
+  { name: "WIC with a toddler at low income",
+    answers: { workIncome: 1500, householdSize: 2, childrenUnder5: 1 }, expect: { wic: "likely" } },
+  { name: "SSI: disabled adult with no income and little savings",
+    answers: { hasDisability: true, savings: 500 }, expect: { ssi: "likely" } },
+  { name: "SSI: savings far over limit",
+    answers: { hasDisability: true, savings: 50000 }, expect: { ssi: "no" } },
+  { name: "Unemployment ignores income",
+    answers: { lostJob: true, otherIncome: 3000 }, expect: { unemployment: "likely" } },
+  { name: "Housing crisis still has an income ceiling",
+    answers: { facingEviction: true, workIncome: 8000 }, expect: { housing: "no" } },
+  { name: "Housing crisis at low income",
+    answers: { facingEviction: true, workIncome: 1500 }, expect: { housing: "likely" } }
+];
+
+/* ---------- 4. Exact-number checks for the calculators ---------- */
+const NUMBER_CASES = [
+  // SNAP, 1 person, $0 income: maximum benefit
+  { name: "SNAP max benefit, 1 person", actual: () => rules.calculateSnap(makeAnswers({})).monthlyBenefit, expected: 306 },
+  // SNAP, 4 people, $0 income: maximum benefit
+  { name: "SNAP max benefit, 4 people", actual: () => rules.calculateSnap(makeAnswers({ householdSize: 4 })).monthlyBenefit, expected: 1023 },
+  // EITC, 1 child, $13,020/yr earned (end of phase-in, before phase-out): max credit
+  { name: "EITC max, 1 child", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 13020 / 12, children5to18: 1, householdSize: 2 })), expected: 4427 },
+  // EITC, no children, earning well above the phase-out end: zero
+  { name: "EITC zero above phase-out", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 2000 })), expected: 0 },
+  // SSI, no income: full individual payment
+  { name: "SSI full payment", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 994 }
+];
+
+/* ---------- 5. Run everything and report ---------- */
+let failureCount = 0;
+function fail(message) { failureCount++; console.log("FAIL  " + message); }
+
+for (const testCase of TEST_CASES) {
+  const answers = makeAnswers(testCase.answers);
+  const statusById = Object.fromEntries(rules.PROGRAMS.map(program => [program.id, program.check(answers).status]));
+  const matchedIds = Object.keys(statusById).filter(id => statusById[id] !== "no");
+  let passed = true;
+
+  for (const [programId, expectedStatus] of Object.entries(testCase.expect || {})) {
+    if (statusById[programId] !== expectedStatus) { passed = false; fail(`${testCase.name}: ${programId} was ${statusById[programId]}, expected ${expectedStatus}`); }
+  }
+  if (testCase.onlyMatches) {
+    const unexpected = matchedIds.filter(id => !testCase.onlyMatches.includes(id));
+    if (unexpected.length) { passed = false; fail(`${testCase.name}: unexpected matches ${unexpected.join(", ")}`); }
+  }
+  if (passed) console.log("ok    " + testCase.name);
+}
+
+for (const numberCase of NUMBER_CASES) {
+  const actual = numberCase.actual();
+  if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
+  else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
+}
+
+console.log(failureCount === 0 ? "\nAll tests passed." : `\n${failureCount} test(s) failed.`);
+process.exit(failureCount === 0 ? 0 : 1);

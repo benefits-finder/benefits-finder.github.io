@@ -90,6 +90,15 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
 .copied{color:var(--likely);font-size:14px;margin-left:8px}
 @media(prefers-reduced-motion:no-preference){.program[open] .body{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(-4px)}}}
+
+/* ---------- Added: number grids, urgent box, estimates ---------- */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:420px){.pair{grid-template-columns:minmax(0,1fr)}}
+.urgent{background:var(--bg);border:2px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.urgent h2{font-size:20px;margin-bottom:6px}
+.urgent ul{margin:0;padding-left:20px}.urgent li{margin:8px 0}
+.start-here{background:var(--bg);border-left:4px solid var(--blue);border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.estimate{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -97,7 +106,7 @@ footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
 <!-- ===== Header ===== -->
 <header class="band"><div class="wrap">
   <h1>Find help you may qualify for</h1>
-  <p>Answer a few questions about your household. You'll see which programs may help with food, health care, bills, housing and income, what papers to gather, and where to apply.</p>
+  <p>Answer a few questions about your household. You'll see which programs may help with food, health care, bills, housing and income, about how much each could be worth, how fast it usually arrives, what papers to gather, and where to apply.</p>
   <span class="privacy">Private: your answers stay in this browser and are never sent anywhere.</span>
 </div></header>
 
@@ -112,18 +121,47 @@ footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
     </fieldset>
 
     <fieldset>
-      <legend>Your household</legend>
+      <legend>Who lives with you</legend>
       <label class="field" for="householdSize">People in your household
-        <span class="hint">Count yourself and anyone you live with and buy food with.</span></label>
+        <span class="hint">Count yourself and everyone you live with and buy food with, including children.</span></label>
       <input id="householdSize" name="householdSize" type="number" min="1" max="20" value="1" inputmode="numeric">
+      <div class="pair">
+        <div><label class="field" for="childrenUnder5">Children under 5</label>
+          <input id="childrenUnder5" name="childrenUnder5" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
+        <div><label class="field" for="children5to18">Children 5 to 18</label>
+          <input id="children5to18" name="children5to18" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
+      </div>
+    </fieldset>
 
-      <label class="field" for="monthlyIncome">Total monthly income before taxes
-        <span class="hint">Wages, unemployment, Social Security, child support, everything. Use $0 if none.</span></label>
-      <div class="money"><span>$</span><input id="monthlyIncome" name="monthlyIncome" type="number" min="0" step="1" value="" placeholder="0" inputmode="decimal"></div>
-
+    <fieldset>
+      <legend>Money coming in each month</legend>
+      <span class="hint">Before taxes, for everyone in the household. If your income just changed, use what you expect this month.</span>
+      <label class="field" for="workIncome">Pay from work
+        <span class="hint">Jobs, self-employment and gig work.</span></label>
+      <div class="money"><span>$</span><input id="workIncome" name="workIncome" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
+      <label class="field" for="otherIncome">Other income
+        <span class="hint">Unemployment, Social Security, disability, child support, pensions.</span></label>
+      <div class="money"><span>$</span><input id="otherIncome" name="otherIncome" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
       <label class="field" for="savings">Cash and money in bank accounts
         <span class="hint">Don't count your home, one car, or retirement accounts.</span></label>
-      <div class="money"><span>$</span><input id="savings" name="savings" type="number" min="0" step="1" value="" placeholder="0" inputmode="decimal"></div>
+      <div class="money"><span>$</span><input id="savings" name="savings" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Money going out each month</legend>
+      <span class="hint">These lower the income SNAP counts, so more people qualify than the income alone suggests.</span>
+      <div class="pair">
+        <div><label class="field" for="housingCost">Rent or mortgage</label>
+          <div class="money"><span>$</span><input id="housingCost" name="housingCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
+        <div><label class="field" for="utilityCost">Utilities
+          <span class="hint">Heat, power, water, phone.</span></label>
+          <div class="money"><span>$</span><input id="utilityCost" name="utilityCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
+        <div><label class="field" for="childCareCost">Child or adult care</label>
+          <div class="money"><span>$</span><input id="childCareCost" name="childCareCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
+        <div><label class="field" for="medicalCost">Medical costs
+          <span class="hint">Counts for people 60+ or disabled.</span></label>
+          <div class="money"><span>$</span><input id="medicalCost" name="medicalCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
+      </div>
     </fieldset>
 
     <fieldset>
@@ -137,6 +175,8 @@ footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
   <section class="results" aria-live="polite">
     <div class="count" id="programCount">0</div>
     <p class="summary" id="summaryLine">Fill in the form to see programs.</p>
+    <div id="urgentBox"></div>
+    <div id="startHere"></div>
     <div id="programList"></div>
     <div id="combinedDocs"></div>
   </section>
@@ -151,20 +191,23 @@ footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
     <li><strong>Call or text 988</strong> (<a href="https://988lifeline.org">988lifeline.org</a>): if things feel like too much, free and confidential, 24/7.</li>
     <li><strong>Emergency:</strong> call 911.</li>
     <li><strong>Food today:</strong> find a food bank at <a href="https://www.feedingamerica.org/find-your-local-foodbank">feedingamerica.org</a>.</li>
+    <li><strong>Free legal help</strong> with evictions and benefit denials: <a href="https://www.lawhelp.org">lawhelp.org</a>.</li>
   </ul>
 </div></section>
 
 <!-- ===== Footer: sources and disclaimer ===== -->
 <footer class="band"><div class="wrap">
   <h2>These are estimates, not decisions</h2>
-  <p>Only the agency that runs each program can decide if you qualify. Rules change and many vary by state, so apply even if a result says "possibly". Applying is free; never pay anyone to apply for you.</p>
-  <p>Limits used: <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards for Oct 2026 to Sep 2027</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
+  <p>Only the agency that runs each program can decide if you qualify, and how much you get. Rules change and many vary by state, so apply even if a result says "possibly". Applying is free; never pay anyone to apply for you.</p>
+  <p>Limits used: <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards for Oct 2026 to Sep 2027</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">IRS 2026 EITC table</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
 </div></footer>
 
 <script>
 {
+// ===== LOGIC START (tests/run-tests.js loads everything up to LOGIC END) =====
+
 /* =====================================================================
-   1. REFERENCE DATA: states, poverty lines, document names
+   1. REFERENCE DATA: states, poverty lines, program amounts, documents
    ===================================================================== */
 
 // All states + DC, as [code, name]
@@ -180,17 +223,41 @@ const POVERTY_LINE = {
   HI:      { firstPerson: 18360, eachExtra: 6530 }
 };
 
+// SNAP numbers for Oct 2026 to Sep 2027 (48 states + DC), from USDA
+const SNAP_RULES = {
+  maxBenefitBySize: [306, 562, 808, 1023, 1217, 1463, 1616, 1841],  // index 0 = 1 person
+  maxBenefitEachExtra: 225,
+  standardDeductionBySize: [217, 217, 217, 229, 268, 308],           // 6+ people use the last value
+  earnedIncomeDeduction: 0.20,      // 20% of pay from work is not counted
+  medicalCostsNotCounted: 35,       // seniors/disabled deduct medical costs above $35
+  shelterDeductionCap: 769,         // cap does not apply to senior/disabled households
+  minimumBenefitSmallHousehold: 25, // 1-2 person households
+  assetLimit: 3000,
+  assetLimitSeniorOrDisabled: 4750
+};
+
+// SSI 2026 monthly federal payment
+const SSI_RULES = { individual: 994, couple: 1491, savingsLimitIndividual: 2000, savingsLimitCouple: 3000 };
+
+// EITC tax year 2026, by number of children (0, 1, 2, 3+), from IRS Rev. Proc. 2025-32
+const EITC_TABLE = [
+  { earnedIncomeAmount: 8680,  maxCredit: 664,  phaseInRate: 0.0765, phaseOutRate: 0.0765, phaseOutStartSingle: 10860, phaseOutStartMarried: 18140 },
+  { earnedIncomeAmount: 13020, maxCredit: 4427, phaseInRate: 0.34,   phaseOutRate: 0.1598, phaseOutStartSingle: 23890, phaseOutStartMarried: 31160 },
+  { earnedIncomeAmount: 18290, maxCredit: 7316, phaseInRate: 0.40,   phaseOutRate: 0.2106, phaseOutStartSingle: 23890, phaseOutStartMarried: 31160 },
+  { earnedIncomeAmount: 18290, maxCredit: 8231, phaseInRate: 0.45,   phaseOutRate: 0.2106, phaseOutStartSingle: 23890, phaseOutStartMarried: 31160 }
+];
+
 // Situation checkboxes shown in the form: [id, label]
 const SITUATIONS = [
-  ["hasChildUnder5",   "A child under 5 lives with me"],
-  ["hasSchoolChild",   "A child 5 to 18 lives with me"],
+  ["noFoodNow",        "I have little or no food right now"],
+  ["isHomeless",       "I'm homeless or about to lose my housing"],
+  ["facingEviction",   "I have an eviction notice, court date, or I'm behind on rent"],
+  ["behindOnUtilities","I'm behind on utility bills or got a shut-off notice"],
   ["isPregnant",       "Someone is pregnant, or had a baby in the last year"],
   ["hasSenior",        "Someone is 60 or older"],
   ["hasDisability",    "Someone has a disability or serious long-term illness"],
+  ["isMarried",        "I'm married and live with my spouse"],
   ["lostJob",          "I recently lost my job or had my hours cut"],
-  ["isWorking",        "Someone in my home works (including part-time or gig work)"],
-  ["behindOnUtilities","I'm behind on, or struggling with, heating, cooling or electric bills"],
-  ["housingTrouble",   "I'm homeless, facing eviction, or can't afford rent"],
   ["noHealthInsurance","Someone in my home has no health insurance"]
 ];
 
@@ -204,18 +271,20 @@ const DOCUMENTS = {
   bankStatement:"Recent bank statements",
   rentProof:    "Rent or mortgage statement",
   utilityBill:  "Most recent utility bills (heat, electric, water)",
+  expenseProof: "Receipts for child care and medical costs",
   childBirth:   "Children's birth certificates",
   pregnancyProof:"Proof of pregnancy from a clinic or doctor (if pregnant)",
   immigration:  "Immigration papers, if you are not a U.S. citizen",
   jobSeparation:"Your last employer's name, address, dates worked and reason you left",
   medicalRecords:"Medical records, doctors' names and medicines",
   taxForms:     "W-2s, 1099s and last year's tax return",
-  evictionNotice:"Any eviction notice or late-rent letter",
+  evictionNotice:"Any eviction notice, court papers or late-rent letter",
+  shutoffNotice:"Any utility shut-off notice",
   insuranceInfo:"Information about any health insurance offered by a job"
 };
 
 /* =====================================================================
-   2. HELPER FUNCTIONS: income as a percent of the poverty line
+   2. HELPER FUNCTIONS: poverty line percent, money formatting
    ===================================================================== */
 
 // Yearly poverty line for this household size and state
@@ -224,7 +293,7 @@ function getYearlyPovertyLine(householdSize, stateCode) {
   return table.firstPerson + table.eachExtra * (householdSize - 1);
 }
 
-// Monthly income as a percent of the poverty line (e.g. 125 means 125%)
+// Monthly gross income as a percent of the poverty line (e.g. 125 means 125%)
 function getPercentOfPovertyLine(answers) {
   const monthlyPovertyLine = getYearlyPovertyLine(answers.householdSize, answers.state) / 12;
   return Math.round((answers.monthlyIncome / monthlyPovertyLine) * 100);
@@ -237,40 +306,136 @@ function getMonthlyLimit(answers, percent) {
 
 // Format a number as dollars, e.g. 1729 -> "$1,729"
 function formatDollars(amount) {
-  return "$" + amount.toLocaleString("en-US");
+  return "$" + Math.round(amount).toLocaleString("en-US");
+}
+
+// Add the totals programs use: child count, total income, and a household
+// size that is at least big enough to hold the children listed
+function addDerivedValues(answers) {
+  answers.childCount = answers.childrenUnder5 + answers.children5to18;
+  answers.householdSize = Math.max(1, Math.round(answers.householdSize), answers.childCount + 1);
+  answers.monthlyIncome = answers.workIncome + answers.otherIncome;
+  return answers;
+}
+
+// Programs that use the 48-state SNAP numbers (Alaska and Hawaii have their own)
+function usesMainlandSnapNumbers(stateCode) {
+  return stateCode !== "AK" && stateCode !== "HI";
 }
 
 /* =====================================================================
-   3. PROGRAMS: each has a check() that returns
-      { status: "likely" | "maybe" | "no", reason: "..." }
+   3. CALCULATORS: SNAP net income and benefit, SSI, EITC
+   ===================================================================== */
+
+// SNAP: work out net income after deductions, then the monthly benefit.
+// Returns { netIncome, netPercent, monthlyBenefit }
+function calculateSnap(answers) {
+  const isSeniorOrDisabled = answers.hasSenior || answers.hasDisability;
+  const sizeIndex = Math.min(answers.householdSize, 6) - 1;
+
+  // Step 1: subtract the earned income, standard, care and medical deductions
+  let netIncome = answers.monthlyIncome
+    - answers.workIncome * SNAP_RULES.earnedIncomeDeduction
+    - SNAP_RULES.standardDeductionBySize[sizeIndex]
+    - answers.childCareCost;
+  if (isSeniorOrDisabled) netIncome -= Math.max(0, answers.medicalCost - SNAP_RULES.medicalCostsNotCounted);
+  netIncome = Math.max(0, netIncome);
+
+  // Step 2: shelter costs above half of that income are also deducted
+  let shelterDeduction = Math.max(0, answers.housingCost + answers.utilityCost - netIncome / 2);
+  if (!isSeniorOrDisabled) shelterDeduction = Math.min(shelterDeduction, SNAP_RULES.shelterDeductionCap);
+  netIncome = Math.max(0, netIncome - shelterDeduction);
+
+  // Step 3: benefit = maximum for household size minus 30% of net income
+  const extraPeople = Math.max(0, answers.householdSize - 8);
+  const maxBenefit = SNAP_RULES.maxBenefitBySize[Math.min(answers.householdSize, 8) - 1] + extraPeople * SNAP_RULES.maxBenefitEachExtra;
+  let monthlyBenefit = Math.max(0, maxBenefit - 0.3 * netIncome);
+
+  // Step 4: eligible 1-2 person households always get at least the minimum
+  if (answers.householdSize <= 2) monthlyBenefit = Math.max(monthlyBenefit, SNAP_RULES.minimumBenefitSmallHousehold);
+
+  const monthlyPovertyLine = getYearlyPovertyLine(answers.householdSize, answers.state) / 12;
+  return { netIncome, netPercent: Math.round(netIncome / monthlyPovertyLine * 100), monthlyBenefit: Math.round(monthlyBenefit) };
+}
+
+// SNAP "expedited" service: benefits within 7 days for households in crisis
+function qualifiesForExpeditedSnap(answers) {
+  const veryLowIncomeAndCash = answers.monthlyIncome < 150 && answers.savings <= 100;
+  const shelterMoreThanMoney = answers.housingCost + answers.utilityCost > answers.monthlyIncome + answers.savings;
+  return veryLowIncomeAndCash || shelterMoreThanMoney;
+}
+
+// SSI: rough monthly payment after counting income the SSA way
+function calculateSsi(answers) {
+  const fullPayment = answers.isMarried ? SSI_RULES.couple : SSI_RULES.individual;
+  const unearnedCounted = Math.max(0, answers.otherIncome - 20);
+  const unusedGeneralExclusion = Math.max(0, 20 - answers.otherIncome);
+  const earnedCounted = Math.max(0, (answers.workIncome - 65 - unusedGeneralExclusion) / 2);
+  return Math.round(Math.max(0, fullPayment - unearnedCounted - earnedCounted));
+}
+
+// EITC: yearly credit from the 2026 IRS table
+function calculateEitc(answers) {
+  const childCount = Math.min(answers.childCount, 3);
+  const row = EITC_TABLE[childCount];
+  const yearlyEarned = answers.workIncome * 12;
+  const yearlyTotal = answers.monthlyIncome * 12;
+  const phaseOutStart = answers.isMarried ? row.phaseOutStartMarried : row.phaseOutStartSingle;
+  const creditBeforePhaseOut = Math.min(row.maxCredit, row.phaseInRate * Math.min(yearlyEarned, row.earnedIncomeAmount));
+  const phaseOutAmount = row.phaseOutRate * Math.max(0, Math.max(yearlyEarned, yearlyTotal) - phaseOutStart);
+  return Math.round(Math.max(0, creditBeforePhaseOut - phaseOutAmount));
+}
+
+/* =====================================================================
+   4. PROGRAMS: each has a check() that returns
+      { status: "likely" | "maybe" | "no", reason, estimate, monthlyValue }
+      speedRank: 1 = days, 2 = weeks, 3 = a month or more, 4 = months or years
    ===================================================================== */
 
 const PROGRAMS = [
 
-  // ----- SNAP (food stamps) -----
+  // ----- SNAP (food benefits) -----
   {
-    id: "snap", name: "SNAP (food benefits)",
-    gives: "Monthly money on an EBT card for groceries. Up to $306 for 1 person, $1,023 for 4.",
-    documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","utilityBill","immigration"],
-    steps: ["Apply online or at your county office; you can submit with just your name, address and signature to lock in your start date.",
+    id: "snap", name: "SNAP (food benefits)", speedRank: 1,
+    timing: "Usually within 30 days; within 7 days if you're in crisis.",
+    gives: "Monthly money on an EBT card for groceries.",
+    documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","utilityBill","expenseProof","immigration"],
+    steps: ["Apply online or at your county office. You can submit with just your name, address and signature to lock in your start date.",
             "Do a phone or in-person interview, usually within 2 weeks.",
-            "Send any missing documents they ask for.",
-            "Get a decision within 30 days, or within 7 days if you have very little money or food."],
+            "Report your rent, utilities, child care and medical costs; they raise your benefit.",
+            "Send any missing documents they ask for."],
     applyLink: "https://www.fns.usda.gov/snap/state-directory",
     californiaLink: "https://benefitscal.com",
     californiaName: "CalFresh",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      const assetLimit = (answers.hasSenior || answers.hasDisability) ? 4750 : 3000;
+      const snap = calculateSnap(answers);
+      const isSeniorOrDisabled = answers.hasSenior || answers.hasDisability;
+      const assetLimit = isSeniorOrDisabled ? SNAP_RULES.assetLimitSeniorOrDisabled : SNAP_RULES.assetLimit;
+      const showAmount = usesMainlandSnapNumbers(answers.state);
+      const estimate = showAmount ? `About ${formatDollars(snap.monthlyBenefit)}/month` : "Amount varies";
+
+      // Larger households whose formula comes out to $0 get nothing
+      if (snap.monthlyBenefit === 0) return { status: "no" };
+
+      // California: gross income up to 200% and no savings limit
       if (answers.state === "CA" && percent <= 200) {
-        return { status: "likely", reason: `California's CalFresh accepts gross income up to 200% of the poverty line (${formatDollars(getMonthlyLimit(answers,200))}/month for your household) and has no savings limit.` };
+        return { status: "likely", estimate, monthlyValue: snap.monthlyBenefit,
+          reason: `CalFresh accepts gross income up to ${formatDollars(getMonthlyLimit(answers,200))}/month for your household, with no savings limit. After your deductions, your counted income is about ${formatDollars(snap.netIncome)}/month.` };
       }
-      if (percent <= 130 && answers.savings <= assetLimit) {
-        return { status: "likely", reason: `Your income is under the federal limit of ${formatDollars(getMonthlyLimit(answers,130))}/month for your household size.` };
+
+      // Federal rules: gross test (skipped for seniors/disabled), net test, savings test
+      const passesGross = percent <= 130 || isSeniorOrDisabled;
+      const passesNet = snap.netPercent <= 100;
+      if (passesGross && passesNet && answers.savings <= assetLimit) {
+        return { status: "likely", estimate, monthlyValue: snap.monthlyBenefit,
+          reason: `After deductions for housing, care and other costs, your counted income is about ${formatDollars(snap.netIncome)}/month, under the limit of ${formatDollars(getMonthlyLimit(answers,100))}.` };
       }
-      const hasSeniorOrDisabled = answers.hasSenior || answers.hasDisability;
-      if (percent <= 200 || (hasSeniorOrDisabled && percent <= 250)) {
-        return { status: "maybe", reason: "Your income is above the basic federal limit, but many states allow up to 200% of the poverty line, and households with a senior or disabled member can deduct medical and housing costs." };
+
+      // Many states raise the gross limit to 200% and drop the savings test
+      if (percent <= 200) {
+        return { status: "maybe", estimate, monthlyValue: snap.monthlyBenefit,
+          reason: "Your income is above the basic federal limit, but most states allow up to 200% of the poverty line and don't count savings." };
       }
       return { status: "no" };
     }
@@ -278,33 +443,35 @@ const PROGRAMS = [
 
   // ----- Medicaid / CHIP -----
   {
-    id: "medicaid", name: "Medicaid and CHIP (free or low-cost health coverage)",
+    id: "medicaid", name: "Medicaid and CHIP (free or low-cost health coverage)", speedRank: 3,
+    timing: "Decision within 45 days (90 for disability). Can cover bills from up to 3 months before you applied.",
     gives: "Doctor visits, hospital care, prescriptions and more, usually free or a few dollars.",
     documents: ["photoId","ssn","address","incomeProof","immigration","pregnancyProof"],
     steps: ["Apply through your state's Medicaid agency or HealthCare.gov; you can apply any time of year.",
             "Answer any follow-up requests for proof of income.",
-            "If approved, coverage can start up to 3 months before you applied for unpaid medical bills."],
+            "Ask for retroactive coverage if you have unpaid medical bills from the last 3 months."],
     applyLink: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
     californiaLink: "https://benefitscal.com",
     californiaName: "Medi-Cal",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       const isExpansionState = !NON_EXPANSION_STATES.includes(answers.state);
-      const hasChild = answers.hasChildUnder5 || answers.hasSchoolChild;
+      const hasChild = answers.childCount > 0;
+      const estimate = "Free or low-cost coverage";
       if (isExpansionState && percent <= 138) {
-        return { status: "likely", reason: `Your state covers adults with income up to 138% of the poverty line (${formatDollars(getMonthlyLimit(answers,138))}/month for your household).` };
+        return { status: "likely", estimate, reason: `Your state covers adults with income up to 138% of the poverty line (${formatDollars(getMonthlyLimit(answers,138))}/month for your household).` };
       }
       if ((hasChild || answers.isPregnant) && percent <= 200) {
-        return { status: "likely", reason: "Every state covers children and pregnant people at your income level." };
+        return { status: "likely", estimate, reason: "Every state covers children and pregnant people at your income level. Parents may not qualify themselves." };
       }
       if ((hasChild || answers.isPregnant) && percent <= 300) {
-        return { status: "maybe", reason: "Many states cover children (CHIP) and pregnant people above this income. Limits vary by state." };
+        return { status: "maybe", estimate, reason: "Many states cover children (CHIP) and pregnant people above this income. Limits vary by state." };
       }
       if ((answers.hasSenior || answers.hasDisability) && percent <= 250) {
-        return { status: "maybe", reason: "Seniors and people with disabilities can qualify through separate rules, including help paying Medicare costs." };
+        return { status: "maybe", estimate, reason: "Seniors and people with disabilities can qualify through separate rules, including help paying Medicare costs." };
       }
       if (!isExpansionState && percent <= 100) {
-        return { status: "maybe", reason: "Your state has not expanded Medicaid for most adults, but parents with very low income and some others may still qualify." };
+        return { status: "maybe", estimate, reason: "Your state has not expanded Medicaid for most adults, but parents with very low income and some others may still qualify." };
       }
       return { status: "no" };
     }
@@ -312,10 +479,11 @@ const PROGRAMS = [
 
   // ----- ACA Marketplace -----
   {
-    id: "marketplace", name: "Marketplace health insurance with tax credits",
+    id: "marketplace", name: "Marketplace health insurance with tax credits", speedRank: 2,
+    timing: "Coverage usually starts the 1st of the next month after you enroll.",
     gives: "Lower monthly premiums for a private health plan, based on your income.",
     documents: ["ssn","address","taxForms","insuranceInfo","immigration"],
-    steps: ["Go to HealthCare.gov (or your state's site) and enter your expected income for next year.",
+    steps: ["Go to HealthCare.gov (or your state's site) and enter your expected income for the year.",
             "Compare plans; the tax credit is applied to your premium right away.",
             "Open enrollment for 2027 coverage runs through January 15, 2027 in most states. Losing a job or other coverage opens a 60-day special enrollment window."],
     applyLink: "https://www.healthcare.gov",
@@ -326,11 +494,12 @@ const PROGRAMS = [
       if (!answers.noHealthInsurance) return { status: "no" };
       const isExpansionState = !NON_EXPANSION_STATES.includes(answers.state);
       if (isExpansionState && percent <= 138) return { status: "no" };   // Medicaid covers this range instead
+      const estimate = "Lower premiums";
       if (percent >= 100 && percent <= 400) {
-        return { status: "likely", reason: "Households between 100% and 400% of the poverty line can get premium tax credits." };
+        return { status: "likely", estimate, reason: "Households between 100% and 400% of the poverty line can get premium tax credits." };
       }
       if (percent < 100) {
-        return { status: "maybe", reason: "Below 100% of the poverty line, tax credits usually aren't available, but in states that haven't expanded Medicaid some people still qualify. Apply to see." };
+        return { status: "maybe", estimate, reason: "Below 100% of the poverty line, tax credits usually aren't available, but in states that haven't expanded Medicaid some people still qualify. Apply to see." };
       }
       return { status: "no" };   // above 400%: no premium tax credits
     }
@@ -338,23 +507,25 @@ const PROGRAMS = [
 
   // ----- WIC -----
   {
-    id: "wic", name: "WIC (food for moms, babies and young kids)",
+    id: "wic", name: "WIC (food for moms, babies and young kids)", speedRank: 2,
+    timing: "Appointment usually within 2 to 3 weeks; benefits often start that day.",
     gives: "Healthy foods, formula, breastfeeding support and nutrition help for pregnant people and children under 5.",
     documents: ["photoId","address","incomeProof","childBirth","pregnancyProof"],
     steps: ["Call or visit your local WIC office to make an appointment.",
             "Bring the pregnant person or child to the appointment for a quick health check.",
-            "Get benefits loaded onto a WIC card the same day in most places."],
+            "Get benefits loaded onto a WIC card, often the same day."],
     applyLink: "https://www.fns.usda.gov/wic/applicant-participant/eligibility",
     californiaLink: "https://myfamily.wic.ca.gov",
     californiaName: "California WIC",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      if (!answers.hasChildUnder5 && !answers.isPregnant) return { status: "no" };
+      if (answers.childrenUnder5 === 0 && !answers.isPregnant) return { status: "no" };
+      const estimate = "Monthly food package and formula";
       if (percent <= 185) {
-        return { status: "likely", reason: `Your income is under WIC's limit of ${formatDollars(getMonthlyLimit(answers,185))}/month. (Pregnant people count each expected baby in household size.)` };
+        return { status: "likely", estimate, reason: `Your income is under WIC's limit of ${formatDollars(getMonthlyLimit(answers,185))}/month. (Pregnant people count each expected baby in household size.)` };
       }
       if (percent <= 300) {
-        return { status: "maybe", reason: "If anyone gets SNAP, Medicaid or TANF, WIC treats you as income-eligible automatically." };
+        return { status: "maybe", estimate, reason: "If anyone gets SNAP, Medicaid or TANF, WIC treats you as income-eligible automatically." };
       }
       return { status: "no" };
     }
@@ -362,7 +533,8 @@ const PROGRAMS = [
 
   // ----- School meals -----
   {
-    id: "schoolMeals", name: "Free or reduced-price school meals",
+    id: "schoolMeals", name: "Free or reduced-price school meals", speedRank: 2,
+    timing: "Usually approved within about 10 days.",
     gives: "Free or low-cost breakfast and lunch at school.",
     documents: ["incomeProof"],
     steps: ["Ask your child's school office for a meal application, or fill it out on the district website.",
@@ -370,32 +542,35 @@ const PROGRAMS = [
     applyLink: "https://www.fns.usda.gov/cn/applying-free-and-reduced-price-school-meals",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      if (!answers.hasSchoolChild) return { status: "no" };
-      if (percent <= 130) return { status: "likely", reason: "Your income is in the range for free meals (130% of the poverty line or less)." };
-      if (percent <= 185) return { status: "likely", reason: "Your income is in the range for reduced-price meals (up to 185% of the poverty line)." };
-      if (answers.state === "CA") return { status: "likely", reason: "California public schools serve free breakfast and lunch to every student, whatever your income." };
-      if (percent <= 250) return { status: "maybe", reason: "Many schools serve free meals to every student; ask your school." };
+      if (answers.children5to18 === 0) return { status: "no" };
+      const estimate = "Free or low-cost meals each school day";
+      if (answers.state === "CA") return { status: "likely", estimate, reason: "California public schools serve free breakfast and lunch to every student, whatever your income." };
+      if (percent <= 130) return { status: "likely", estimate, reason: "Your income is in the range for free meals (130% of the poverty line or less)." };
+      if (percent <= 185) return { status: "likely", estimate, reason: "Your income is in the range for reduced-price meals (up to 185% of the poverty line)." };
+      if (percent <= 250) return { status: "maybe", estimate, reason: "Many schools serve free meals to every student; ask your school." };
       return { status: "no" };
     }
   },
 
   // ----- LIHEAP (energy bills) -----
   {
-    id: "liheap", name: "LIHEAP (help with heating, cooling and power bills)",
+    id: "liheap", name: "LIHEAP (help with heating, cooling and power bills)", speedRank: 2,
+    timing: "Crisis help (shut-off notice) within 48 hours by law; regular help takes weeks.",
     gives: "A payment toward energy bills, emergency help to stop a shut-off, and sometimes free weatherization.",
-    documents: ["photoId","ssn","address","incomeProof","utilityBill"],
+    documents: ["photoId","ssn","address","incomeProof","utilityBill","shutoffNotice"],
     steps: ["Find your state's LIHEAP office using the link below, or call 211.",
             "Apply early in the season; funds can run out.",
-            "If you have a shut-off notice, say so; emergency help is usually faster."],
+            "If you have a shut-off notice, say so; emergency help must be given within 48 hours."],
     applyLink: "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
     californiaLink: "https://www.csd.ca.gov",
     californiaName: "California LIHEAP (CSD)",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      if (percent <= 150) return { status: "likely", reason: "Your income is within the usual LIHEAP limit of 150% of the poverty line." };
+      const estimate = "One-time payment toward bills";
+      if (percent <= 150) return { status: "likely", estimate, reason: "Your income is within the usual LIHEAP limit of 150% of the poverty line." };
       const incomeCeiling = answers.behindOnUtilities ? 250 : 200;   // emergency programs stretch a little further
       if (percent <= incomeCeiling) {
-        return { status: "maybe", reason: "Many states allow income up to 60% of the state median income, which can be higher than 150% of the poverty line." };
+        return { status: "maybe", estimate, reason: "Many states allow income up to 60% of the state median income, which can be higher than 150% of the poverty line." };
       }
       return { status: "no" };
     }
@@ -403,7 +578,8 @@ const PROGRAMS = [
 
   // ----- Unemployment -----
   {
-    id: "unemployment", name: "Unemployment insurance",
+    id: "unemployment", name: "Unemployment insurance", speedRank: 2,
+    timing: "First payment usually 2 to 3 weeks after you file.",
     gives: "Weekly payments that replace part of your lost wages while you look for work.",
     documents: ["photoId","ssn","jobSeparation","taxForms","bankStatement"],
     steps: ["File a claim with your state's unemployment office in your first week without work; benefits don't go back before you file.",
@@ -414,26 +590,34 @@ const PROGRAMS = [
     californiaName: "California EDD",
     check(answers) {
       if (!answers.lostJob) return { status: "no" };
-      return { status: "likely", reason: "If you lost work through no fault of your own (layoff, cut hours, business closed), you can usually get unemployment. Gig workers should apply too." };
+      const estimate = answers.state === "CA" ? "About half your old pay, up to $450/week" : "About half your old pay, up to a state maximum";
+      return { status: "likely", estimate, reason: "If you lost work through no fault of your own (layoff, cut hours, business closed), you can usually get unemployment. It doesn't depend on your savings. Gig workers should apply too." };
     }
   },
 
   // ----- SSI -----
   {
-    id: "ssi", name: "SSI (monthly income for seniors and people with disabilities)",
-    gives: "Up to $994 a month for one person in 2026 ($1,491 for a couple), and usually Medicaid too.",
-    documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","medicalRecords","childBirth"],
+    id: "ssi", name: "SSI (monthly income for seniors and people with disabilities)", speedRank: 4,
+    timing: "Usually several months for disability; apply now because payments can count from your application month.",
+    gives: "Monthly cash for people 65+, blind or disabled with little income and savings, and usually Medicaid too.",
+    documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","medicalRecords"],
     steps: ["Start online at ssa.gov or call 1-800-772-1213 to set up an appointment.",
             "For disability, list every doctor, clinic and medicine; Social Security requests the records.",
-            "Expect a decision in several months; if denied, you have 60 days to appeal."],
+            "If denied, you have 60 days to appeal. Many approvals happen on appeal."],
     applyLink: "https://www.ssa.gov/apply/ssi",
     check(answers) {
       if (!answers.hasSenior && !answers.hasDisability) return { status: "no" };
-      if (answers.monthlyIncome <= 1500 && answers.savings <= 3000) {
-        return { status: "likely", reason: "SSI is for people 65+, blind or disabled with limited income and under $2,000 in savings ($3,000 for a couple). Your answers fit if that person is 65+ or disabled." };
+      const savingsLimit = answers.isMarried ? SSI_RULES.savingsLimitCouple : SSI_RULES.savingsLimitIndividual;
+      const monthlyPayment = calculateSsi(answers);
+      if (monthlyPayment === 0) return { status: "no" };
+      const estimate = `Up to about ${formatDollars(monthlyPayment)}/month`;
+      if (answers.savings <= savingsLimit) {
+        return { status: "likely", estimate, monthlyValue: monthlyPayment,
+          reason: `If that person is 65+, blind or disabled, your income and savings fit SSI's limits (savings under ${formatDollars(savingsLimit)}). SSI only counts the applicant's and spouse's money, so the amount may be higher.` };
       }
-      if (answers.monthlyIncome <= 2500 && answers.savings <= 6000) {
-        return { status: "maybe", reason: "SSI counts income and savings of the applicant (and spouse) only, not everyone in the house, so you might still qualify." };
+      if (answers.savings <= savingsLimit * 3) {
+        return { status: "maybe", estimate, monthlyValue: monthlyPayment,
+          reason: "SSI only counts the applicant's and spouse's savings, not everyone in the house, so you might still qualify." };
       }
       return { status: "no" };
     }
@@ -441,7 +625,8 @@ const PROGRAMS = [
 
   // ----- TANF (cash aid) -----
   {
-    id: "tanf", name: "TANF (cash aid for families with children)",
+    id: "tanf", name: "TANF (cash aid for families with children)", speedRank: 3,
+    timing: "Decision usually within 30 to 45 days.",
     gives: "Monthly cash help for families with children, plus job training and child care support.",
     documents: ["photoId","ssn","address","incomeProof","childBirth","bankStatement","rentProof"],
     steps: ["Apply at your county social services office; often the same application as SNAP.",
@@ -452,16 +637,16 @@ const PROGRAMS = [
     californiaName: "CalWORKs",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      const hasChild = answers.hasChildUnder5 || answers.hasSchoolChild || answers.isPregnant;
-      if (!hasChild) return { status: "no" };
-      if (percent <= 100) return { status: "maybe", reason: "Your income is very low and you have a child. Each state sets its own (often low) limit, so it's worth applying." };
+      if (answers.childCount === 0 && !answers.isPregnant) return { status: "no" };
+      if (percent <= 100) return { status: "maybe", estimate: "Monthly cash; amount set by your state", reason: "Your income is very low and you have a child. Each state sets its own (often low) limit, so it's worth applying." };
       return { status: "no" };
     }
   },
 
   // ----- Housing -----
   {
-    id: "housing", name: "Rental help and housing assistance",
+    id: "housing", name: "Rental help and housing assistance", speedRank: 4,
+    timing: "Emergency rent help can take days to weeks; Section 8 waitlists often take years.",
     gives: "Emergency rent help, Section 8 vouchers or public housing that keep rent around 30% of income.",
     documents: ["photoId","ssn","incomeProof","rentProof","evictionNotice","bankStatement"],
     steps: ["If you face eviction or are homeless, call 211 today for emergency rent and shelter programs.",
@@ -470,16 +655,18 @@ const PROGRAMS = [
     applyLink: "https://www.hud.gov/topics/rental_assistance",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      if (answers.housingTrouble && percent <= 250) return { status: "likely", reason: "Local emergency programs exist for people facing eviction or homelessness. Long-term help usually has a waitlist." };
-      if (percent <= 150) return { status: "maybe", reason: "Housing programs use local income limits (50% of your area's median income), which your income may meet." };
+      const inHousingCrisis = answers.facingEviction || answers.isHomeless;
+      if (inHousingCrisis && percent <= 250) return { status: "likely", estimate: "Emergency rent or shelter help", reason: "Local emergency programs exist for people facing eviction or homelessness. Long-term help usually has a waitlist." };
+      if (percent <= 150) return { status: "maybe", estimate: "Rent around 30% of income, after a waitlist", reason: "Housing programs use local income limits (50% of your area's median income), which your income may meet." };
       return { status: "no" };
     }
   },
 
   // ----- Lifeline (phone/internet) -----
   {
-    id: "lifeline", name: "Lifeline (discount on phone or internet)",
-    gives: "At least $9.25 a month off phone or internet service.",
+    id: "lifeline", name: "Lifeline (discount on phone or internet)", speedRank: 1,
+    timing: "Often approved within days.",
+    gives: "A monthly discount on phone or internet service.",
     documents: ["photoId","incomeProof"],
     steps: ["Check eligibility through the National Verifier at the link below.",
             "Choose a participating phone or internet company.",
@@ -487,38 +674,65 @@ const PROGRAMS = [
     applyLink: "https://www.lifelinesupport.org",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      if (percent <= 135) return { status: "likely", reason: "Your income is under Lifeline's limit of 135% of the poverty line. Getting SNAP, Medicaid or SSI also qualifies you." };
+      if (percent <= 135) return { status: "likely", estimate: "At least $9.25/month off", monthlyValue: 9.25, reason: "Your income is under Lifeline's limit of 135% of the poverty line. Getting SNAP, Medicaid or SSI also qualifies you." };
       return { status: "no" };
     }
   },
 
   // ----- EITC (tax credit) -----
   {
-    id: "eitc", name: "Earned Income Tax Credit (tax refund for workers)",
-    gives: "A tax refund of up to several thousand dollars for working people, even if you owe no tax.",
+    id: "eitc", name: "Earned Income Tax Credit (tax refund for workers)", speedRank: 4,
+    timing: "Paid with your tax refund; refunds with this credit arrive from late February.",
+    gives: "A tax refund for working people, even if you owe no tax.",
     documents: ["ssn","taxForms","childBirth"],
     steps: ["File a federal tax return, even if your income is too low to have to file.",
             "Use free filing help (IRS VITA sites or IRS Free File) at the link below.",
             "Many states, including California, add their own credit."],
     applyLink: "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
     check(answers) {
-      if (!answers.isWorking) return { status: "no" };
-      const yearlyIncome = answers.monthlyIncome * 12;
-      const hasChild = answers.hasChildUnder5 || answers.hasSchoolChild;
-      if (hasChild && yearlyIncome <= 55000) return { status: "likely", reason: "Working families with children and income in this range usually get the credit." };
-      if (hasChild && yearlyIncome <= 70000) return { status: "maybe", reason: "With 2 or more children (and married filing jointly) the limit can be close to $70,000." };
-      if (!hasChild && yearlyIncome <= 19000) return { status: "likely", reason: "Workers without children aged 25 to 64 with income in this range can get a smaller credit." };
-      return { status: "no" };
+      if (answers.workIncome === 0) return { status: "no" };
+      const yearlyCredit = calculateEitc(answers);
+      if (yearlyCredit === 0) return { status: "no" };
+      const estimate = `About ${formatDollars(yearlyCredit)} a year, at tax time`;
+      const ageNote = answers.childCount === 0 ? " Without children, you must be 25 to 64." : "";
+      return { status: "likely", estimate, monthlyValue: yearlyCredit / 12,
+        reason: `Based on a full year at your current pay and the 2026 IRS table.${ageNote}` };
     }
   }
 ];
 
 /* =====================================================================
-   4. READING AND SAVING ANSWERS (kept only in this browser)
+   5. URGENT ACTIONS: what to do today, shown above the program list
+   ===================================================================== */
+function getUrgentActions(answers) {
+  const actions = [];
+  if (answers.noFoodNow || qualifiesForExpeditedSnap(answers)) {
+    actions.push("<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within 7 days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank.");
+  }
+  if (answers.isHomeless) {
+    actions.push("<strong>Call 211 for shelter tonight.</strong> Ask to be connected to your area's coordinated entry program; it's the front door to most housing help.");
+  }
+  if (answers.facingEviction) {
+    actions.push("<strong>Get free legal help before your court date.</strong> Tenants with a lawyer are far more likely to stay housed. Find one at <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a>, and call 211 for emergency rent help. Don't skip the court date.");
+  }
+  if (answers.behindOnUtilities) {
+    actions.push("<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition. Then apply for LIHEAP crisis help, which must be decided within 48 hours.");
+  }
+  if (answers.lostJob) {
+    actions.push("<strong>File for unemployment this week.</strong> Payments only count from the week you file.");
+  }
+  return actions;
+}
+
+// ===== LOGIC END =====
+
+/* =====================================================================
+   6. READING AND SAVING ANSWERS (kept only in this browser)
    ===================================================================== */
 
-const STORAGE_KEY = "benefitsFinderAnswers";
+const STORAGE_KEY = "benefitsFinderAnswers.v2";
 const DOCS_KEY = "benefitsFinderDocsChecked";
+const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
 const form = document.getElementById("questionnaire");
 
 // Fill the state dropdown and the situation checkboxes
@@ -527,30 +741,33 @@ document.getElementById("state").innerHTML =
 document.getElementById("situationList").innerHTML =
   SITUATIONS.map(([id, label]) => `<label class="check"><input type="checkbox" name="${id}" id="${id}"> <span>${label}</span></label>`).join("");
 
-// Turn the form into one plain object of answers
+// Read a number field; blank or invalid counts as 0
+function readNumber(fieldName) {
+  return Math.max(0, parseFloat(form[fieldName].value) || 0);
+}
+
+// Turn the form into one plain object of answers (plus a few totals)
 function readAnswers() {
-  const answers = {
-    state: form.state.value,
-    householdSize: Math.max(1, parseInt(form.householdSize.value) || 1),
-    monthlyIncome: Math.max(0, parseFloat(form.monthlyIncome.value) || 0),
-    savings: Math.max(0, parseFloat(form.savings.value) || 0)
-  };
+  const answers = { state: form.state.value };
+  for (const field of NUMBER_FIELDS) answers[field] = readNumber(field);
   for (const [id] of SITUATIONS) answers[id] = form[id].checked;
-  return answers;
+
+  return addDerivedValues(answers);
 }
 
 // Save and restore answers with localStorage (silently skip if blocked)
 function saveAnswers() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readAnswers())); } catch (error) {}
+  const rawValues = { state: form.state.value };
+  for (const field of NUMBER_FIELDS) rawValues[field] = form[field].value;
+  for (const [id] of SITUATIONS) rawValues[id] = form[id].checked;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rawValues)); } catch (error) {}
 }
 function restoreAnswers() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (error) {}
   if (!saved) return;
   form.state.value = saved.state || "CA";
-  form.householdSize.value = saved.householdSize || 1;
-  form.monthlyIncome.value = saved.monthlyIncome || "";
-  form.savings.value = saved.savings || "";
+  for (const field of NUMBER_FIELDS) if (saved[field] !== undefined) form[field].value = saved[field];
   for (const [id] of SITUATIONS) form[id].checked = Boolean(saved[id]);
 }
 
@@ -563,7 +780,7 @@ function saveCheckedDocs(checkedDocs) {
 }
 
 /* =====================================================================
-   5. DRAWING THE RESULTS
+   7. DRAWING THE RESULTS
    ===================================================================== */
 
 // HTML for one document checklist (used inside each program and in the combined list)
@@ -584,10 +801,13 @@ function renderProgramCard(program, result, answers, checkedDocs) {
       <summary>
         <h3>${program.name}</h3>
         <span class="tag ${result.status}">${tagText}</span>
+        <span class="estimate">${result.estimate || ""}</span>
         <span class="gives">${program.gives}</span>
       </summary>
       <div class="body">
         <p class="why">${result.reason}</p>
+        <h4>How fast</h4>
+        <p>${program.timing}</p>
         <h4>What to gather</h4>
         ${renderDocChecklist(program.documents, checkedDocs)}
         <h4>How to apply</h4>
@@ -597,15 +817,30 @@ function renderProgramCard(program, result, answers, checkedDocs) {
     </details>`;
 }
 
-// Main render: check every program, then draw the two groups and the combined checklist
+// Order: likely before possibly, then fastest help, then biggest dollar value
+function compareMatches(first, second) {
+  if (first.result.status !== second.result.status) return first.result.status === "likely" ? -1 : 1;
+  if (first.program.speedRank !== second.program.speedRank) return first.program.speedRank - second.program.speedRank;
+  return (second.result.monthlyValue || 0) - (first.result.monthlyValue || 0);
+}
+
+// "Start here" tip: one application or one approval that unlocks others
+function renderStartHere(answers, matchedIds) {
+  if (!matchedIds.includes("snap")) return "";
+  const californiaTip = answers.state === "CA" ? " In California, one application at BenefitsCal covers CalFresh, Medi-Cal and CalWORKs together." : "";
+  return `<p class="start-here"><strong>Start with SNAP.</strong> Getting it automatically qualifies you for free school meals and Lifeline, and meets WIC's income rule.${californiaTip}</p>`;
+}
+
+// Main render: check every program, then draw urgent steps, groups and the combined checklist
 function renderResults() {
   const answers = readAnswers();
   const checkedDocs = loadCheckedDocs();
 
-  // Check each program against the answers
+  // Check each program against the answers, then sort
   const matches = PROGRAMS
     .map(program => ({ program, result: program.check(answers) }))
-    .filter(match => match.result.status !== "no");
+    .filter(match => match.result.status !== "no")
+    .sort(compareMatches);
   const likelyMatches = matches.filter(match => match.result.status === "likely");
   const maybeMatches = matches.filter(match => match.result.status === "maybe");
 
@@ -614,7 +849,15 @@ function renderResults() {
   document.getElementById("programCount").textContent = matches.length;
   document.getElementById("summaryLine").textContent = matches.length === 0
     ? "No programs matched yet. Try checking any situations that fit, or call 211 for local help."
-    : `program${matches.length === 1 ? "" : "s"} you may qualify for. Your income is about ${percent}% of the poverty line for ${answers.householdSize} ${answers.householdSize === 1 ? "person" : "people"}.`;
+    : `program${matches.length === 1 ? "" : "s"} you may qualify for, fastest and biggest help first. Your income is about ${percent}% of the poverty line for ${answers.householdSize} ${answers.householdSize === 1 ? "person" : "people"}.`;
+
+  // Urgent steps for today
+  const urgentActions = getUrgentActions(answers);
+  document.getElementById("urgentBox").innerHTML = urgentActions.length === 0 ? "" :
+    `<div class="urgent"><h2>Do these first</h2><ul>${urgentActions.map(action => `<li>${action}</li>`).join("")}</ul></div>`;
+
+  // Start-here tip
+  document.getElementById("startHere").innerHTML = renderStartHere(answers, matches.map(m => m.program.id));
 
   // Program cards, grouped
   const likelyHtml = likelyMatches.length
@@ -633,7 +876,7 @@ function renderResults() {
 }
 
 /* =====================================================================
-   6. EVENTS: update live as the person types or checks boxes
+   8. EVENTS: update live as the person types or checks boxes
    ===================================================================== */
 
 // Any change in the form: save and redraw
@@ -648,7 +891,7 @@ document.getElementById("clearButton").addEventListener("click", () => {
 });
 
 // Document checkboxes: remember the tick, and keep matching boxes in sync
-document.getElementById("programList").parentElement.addEventListener("change", event => {
+document.querySelector(".results").addEventListener("change", event => {
   const docKey = event.target.dataset.doc;
   if (!docKey) return;
   const checkedDocs = loadCheckedDocs();
@@ -668,7 +911,7 @@ document.addEventListener("click", async event => {
 });
 
 /* =====================================================================
-   7. START: restore any saved answers and draw
+   9. START: restore any saved answers and draw
    ===================================================================== */
 restoreAnswers();
 renderResults();
