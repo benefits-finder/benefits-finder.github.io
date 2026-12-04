@@ -21,15 +21,16 @@ The whole script sits in one `{ }` block and is split into numbered sections:
 1. **Reference data:** `POVERTY_LINE` (HHS, with Alaska and Hawaii rows), `SNAP_RULES`, `SSI_RULES`, `EITC_TABLE`, `NON_EXPANSION_STATES`, `SITUATIONS` (the form's checkboxes) and `DOCUMENTS` (a shared dictionary of documents, keyed by name).
 2. **Helpers:** `addDerivedValues()` adds `childCount`, `monthlyIncome` (work plus other income) and a corrected `householdSize`. Income tests use `getPercentOfPovertyLine()` and `getMonthlyLimit()`.
 3. **Calculators:** `calculateSnap()` (net income after deductions, then the benefit amount), `qualifiesForExpeditedSnap()`, `calculateSsi()` and `calculateEitc()`.
-4. **`PROGRAMS` array:** each program's `check(answers)` returns `{status: "likely" | "maybe" | "no", reason, estimate, monthlyValue}`. Each also has `speedRank` (1 = days to 4 = months or years), `timing`, `documents` (keys into `DOCUMENTS`), `steps` and `applyLink`, plus an optional `californiaLink` and `californiaName`. Results are sorted likely first, then by `speedRank`, then by `monthlyValue`.
+4. **`PROGRAMS` array:** each program's `check(answers)` returns `{status: "likely" | "maybe" | "no", reason, estimate, monthlyValue}`. Each also has `priority` (1 = food, health or income; 2 = bills, housing, taxes; 3 = small extras), `speedRank` (1 = days to 4 = months or years), `timing`, `documents` (keys into `DOCUMENTS`), `steps` and `applyLink`, plus an optional `californiaLink` and `californiaName`. Results are sorted likely first, then `priority`, `speedRank` and `monthlyValue`; the top 3 show as "Your next steps" and the rest fold away.
 5. **`getUrgentActions()`:** the "Do these first" box (expedited SNAP, shelter, eviction, shut-offs, unemployment).
-6. **The page itself (outside the markers):** `readAnswers()` reads the form, answers persist only in `localStorage`, `renderResults()` redraws on every input, and the event handlers.
+6. **The page itself (outside the markers):** a step-by-step guide. Screens are `<section class="screen" data-screen="N">` (0 welcome, 1 urgent needs, 2 household, 3 money in, 4 money out (optional), 5 other situations, 6 results), switched by `showScreen()`. Each `SITUATIONS` entry has a group (`urgent` or `about`) that decides which screen shows it. `readAnswers()` reads the form, answers and the current screen persist only in `localStorage`, and `renderResults()` draws the results screen.
 
 To add a program, add one object to `PROGRAMS`. A new question needs a form field plus a `NUMBER_FIELDS` or `SITUATIONS` entry; a new document needs a `DOCUMENTS` key.
 
 ## Rules for this project
 
 - **Privacy:** never add network calls, analytics or anything that sends user answers off the device. Results must stay labelled as estimates, not eligibility decisions.
+- **Calm, warm tone:** users are likely overwhelmed. Keep one small question group per screen, plain and reassuring wording, and keep secondary detail folded away by default.
 - **Readable code (the owner's standing preference):** use intuitive variable names, a comment on each logical block, and no unnecessary nesting (prefer early returns in `check()`). Keep it as one file with no frameworks or build tools.
 - **Yearly figures:**
   - Each January, update `POVERTY_LINE` from the HHS poverty guidelines and `SSI_RULES` from SSA.

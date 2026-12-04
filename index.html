@@ -5,125 +5,145 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benefits Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, warm and plain-spoken, like a kind caseworker; no jargon.
-   IDEA: an intake folder: one quiet form on the left, a growing list of help on the right.
-   PICTURE: the live results panel, with a large count of programs found.
-   COLOUR and TYPE: deep civic blue, white paper, marigold accent; Public Sans + Source Serif 4 titles.
-   LAYOUT: blue band header, then form and results side by side; stacked under 900px. */
+/* VOICE: a kind friend sitting beside you: short sentences, reassurance, one thing at a time.
+   IDEA: a gentle guided conversation, one small card per question, then a short to-do list.
+   PICTURE: the single question card itself, large and calm, with a soft progress path.
+   COLOUR and TYPE: warm white, deep calm teal, soft apricot accent; rounded Nunito throughout.
+   LAYOUT: one centred column (max 640px) for every screen; nothing beside it, nothing extra. */
 
 /* ---------- Theme colours (light and dark) ---------- */
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0f1720);
-  --ink:light-dark(#1b2a3a,#e8eef5);
-  --soft:light-dark(#5a6878,#9fb0c2);
-  --paper:light-dark(#f3f6fa,#17212d);
-  --line:light-dark(#d9e1ea,#2a3746);
-  --blue:light-dark(#1f4e79,#7fb2e5);
-  --band:light-dark(#1f4e79,#14304d);
-  --gold:#f2b33d;
-  --likely:light-dark(#1f6b45,#7fd3a6);
-  --maybe:light-dark(#8a5a00,#f2c46b)}
+  --bg:light-dark(#fffaf6,#1a1b1f);
+  --card:light-dark(#ffffff,#24262b);
+  --ink:light-dark(#2b2d33,#f2efe9);
+  --soft:light-dark(#646873,#b4b0a8);
+  --line:light-dark(#eadfd6,#3a3c42);
+  --teal:light-dark(#22646c,#8fd0d4);
+  --teal-tint:light-dark(#e6f2f2,#1f3436);
+  --apricot:#f2a46b;
+  --apricot-tint:light-dark(#fdeee2,#3a2c22);
+  --likely:light-dark(#22646c,#8fd0d4);
+  --maybe:light-dark(#9a5a1f,#f2c08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 
 /* ---------- Base page ---------- */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
-a{color:var(--blue)}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--teal)}
+.column{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,40px) 18px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--apricot);outline-offset:3px}
+h1[tabindex]:focus,h2[tabindex]:focus{outline:none}   /* headings get focus only to guide screen readers */
 
-/* ---------- Header band ---------- */
-header{background:var(--band);color:#fff}
-header h1{font-size:clamp(32px,5vw,48px)}
-header p{max-width:62ch;margin:12px 0 0;color:#dce7f2}
-.privacy{display:inline-block;margin-top:16px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);font-size:14px}
+/* ---------- Top bar: name + privacy promise ---------- */
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:center;font-size:15px;color:var(--soft)}
+.topbar strong{color:var(--teal);font-size:17px}
 
-/* ---------- Two-column layout: form + results ---------- */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* ---------- Progress path ---------- */
+.progress{display:flex;gap:6px;margin:18px 0 8px}
+.progress span{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.progress span.done{background:var(--teal)}
+.step-label{font-size:14px;color:var(--soft);margin:0 0 6px}
 
-/* ---------- Questionnaire form ---------- */
-form fieldset{border:0;padding:0;margin:0 0 26px}
-legend{font-family:"Source Serif 4",Georgia,serif;font-size:22px;margin-bottom:10px}
-label.field{display:block;font-weight:600;margin:14px 0 6px}
-.hint{display:block;font-weight:400;color:var(--soft);font-size:14px}
-input[type=number],select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--soft)}.money input{padding-left:26px}
-.check{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
-.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--blue)}
-.check:has(input:checked){border-color:var(--blue);background:var(--paper)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
-button.primary{background:var(--blue);color:var(--bg)}
+/* ---------- Question card ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,36px);box-shadow:0 8px 30px rgba(80,50,20,.06)}
+.card h1,.card h2{font-size:clamp(26px,4.5vw,34px)}
+.lead{color:var(--soft);margin:10px 0 0}
+.reassure{background:var(--teal-tint);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:15px}
 
-/* ---------- Results panel ---------- */
-.results{background:var(--paper);border-radius:14px;padding:clamp(18px,3vw,32px)}
-@media(min-width:901px){.results{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
-.count{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--blue)}
-.summary{font-size:18px;margin:6px 0 18px}
-.group-title{font-size:20px;margin:22px 0 10px}
-.program{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
-.program summary{cursor:pointer;padding:14px 16px;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
-.program summary::-webkit-details-marker{display:none}
-.program h3{font-size:19px}
-.tag{font-size:13px;font-weight:700;white-space:nowrap;align-self:start;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
-.tag.likely{color:var(--likely)}.tag.maybe{color:var(--maybe)}
-.gives{grid-column:1/-1;color:var(--soft);font-size:15px}
-.body{padding:0 16px 16px}
-.why{background:var(--paper);border-radius:8px;padding:10px 12px;font-size:15px}
-.body h4{margin:16px 0 6px;font-size:15px}
-.body ol{padding-left:20px;margin:0}
-.apply{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:8px 16px;border-radius:8px;background:var(--blue);color:var(--bg);font-weight:600;text-decoration:none}
-.docs label{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:15px}
-.docs input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--likely)}
-.empty{color:var(--soft)}
-
-/* ---------- Help-today and footer bands ---------- */
-.today{background:var(--gold);color:#1b2a3a}
-.today h2{font-size:28px}
-.today ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 28px;padding:0;list-style:none;margin:14px 0 0}
-.today a{color:#1b2a3a;font-weight:700}
-footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
-footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
-.copied{color:var(--likely);font-size:14px;margin-left:8px}
-@media(prefers-reduced-motion:no-preference){.program[open] .body{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(-4px)}}}
-
-/* ---------- Added: number grids, urgent box, estimates ---------- */
+/* ---------- Form controls ---------- */
+label.field{display:block;font-weight:700;margin:20px 0 6px}
+.hint{display:block;font-weight:400;color:var(--soft);font-size:15px}
+input[type=number],select{width:100%;font:inherit;font-size:17px;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=number]:focus,select:focus{border-color:var(--teal);outline:none}
+.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--soft)}.money input{padding-left:30px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
-@media(max-width:420px){.pair{grid-template-columns:minmax(0,1fr)}}
-.urgent{background:var(--bg);border:2px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:18px}
-.urgent h2{font-size:20px;margin-bottom:6px}
-.urgent ul{margin:0;padding-left:20px}.urgent li{margin:8px 0}
-.start-here{background:var(--bg);border-left:4px solid var(--blue);border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:15px}
-.estimate{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--ink)}
+@media(max-width:460px){.pair{grid-template-columns:minmax(0,1fr)}}
+.choices{margin-top:18px}
+.check{display:flex;gap:14px;align-items:center;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer;background:var(--card)}
+.check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--teal)}
+.check:has(input:checked){border-color:var(--teal);background:var(--teal-tint)}
+
+/* ---------- Buttons ---------- */
+.nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:26px}
+button{font:inherit;font-weight:700;min-height:50px;padding:10px 22px;border-radius:999px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+button.primary{background:var(--teal);color:var(--card);margin-left:auto}
+button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;font-weight:600}
+
+/* ---------- Results ---------- */
+.results-head .count{font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1;color:var(--teal)}
+.today-box{background:var(--apricot-tint);border-radius:16px;padding:18px 20px;margin-top:22px}
+.today-box h2{font-size:22px;margin-bottom:4px}
+.today-box ul{margin:8px 0 0;padding-left:20px}.today-box li{margin:10px 0}
+.section-title{font-size:22px;margin:30px 0 4px}
+.section-note{color:var(--soft);margin:0 0 14px;font-size:15px}
+.program{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+.program summary{cursor:pointer;padding:16px 18px;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:start}
+.program summary::-webkit-details-marker{display:none}
+.number{grid-row:1/4;width:34px;height:34px;border-radius:50%;background:var(--teal-tint);color:var(--teal);font-weight:800;display:grid;place-items:center}
+.program h3{font-size:19px}
+.tag{font-size:13px;font-weight:700;white-space:nowrap;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor}
+.tag.likely{color:var(--likely)}.tag.maybe{color:var(--maybe)}
+.estimate{grid-column:2/-1;font-weight:700}
+.timing{grid-column:2/-1;color:var(--soft);font-size:15px}
+.more-hint{grid-column:2/-1;color:var(--teal);font-size:14px;font-weight:700}
+.program[open] .more-hint{display:none}
+.body{padding:0 18px 18px}
+.body h4{margin:18px 0 6px;font-size:16px}
+.body ol{padding-left:22px;margin:0}
+.why{background:var(--teal-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
+.apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--teal);color:var(--card);font-weight:700;text-decoration:none}
+.fold{margin-top:14px}
+.fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--teal);padding:8px 0}
+.docs label{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.docs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--teal)}
+.copied{color:var(--teal);font-size:15px;margin-left:10px}
+
+/* ---------- Footer help ---------- */
+footer{color:var(--soft);font-size:15px}
+footer h2{font-size:18px;color:var(--ink);margin:22px 0 6px}
+footer ul{padding-left:20px;margin:6px 0}
+
+@media(prefers-reduced-motion:no-preference){.screen{animation:rise .3s ease}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
 <body>
+<div class="column">
 
-<!-- ===== Header ===== -->
-<header class="band"><div class="wrap">
-  <h1>Find help you may qualify for</h1>
-  <p>Answer a few questions about your household. You'll see which programs may help with food, health care, bills, housing and income, about how much each could be worth, how fast it usually arrives, what papers to gather, and where to apply.</p>
-  <span class="privacy">Private: your answers stay in this browser and are never sent anywhere.</span>
-</div></header>
+  <!-- ===== Top bar ===== -->
+  <div class="topbar"><strong>Benefits Finder</strong><span>Private: your answers never leave this device.</span></div>
+  <div class="progress" id="progressBar" aria-hidden="true"></div>
 
-<!-- ===== Questionnaire + live results ===== -->
-<main class="band"><div class="wrap grid">
+  <form id="questionnaire" autocomplete="off" novalidate>
 
-  <form id="questionnaire" autocomplete="off">
-    <fieldset>
-      <legend>Where you live</legend>
-      <label class="field" for="state">State</label>
+    <!-- ===== Screen 0: welcome ===== -->
+    <section class="screen card" data-screen="0">
+      <h1 tabindex="-1">You don't have to figure this out alone.</h1>
+      <p class="lead">Answer a few simple questions and we'll show you which help you can likely get, what to bring, and where to apply. It takes about 3 minutes.</p>
+      <div class="reassure">Nothing you type is saved anywhere but this device. You can skip anything you're not sure about.</div>
+      <div class="nav"><button type="button" class="primary" data-next>Let's start</button></div>
+    </section>
+
+    <!-- ===== Screen 1: urgent needs ===== -->
+    <section class="screen card" data-screen="1" hidden>
+      <p class="step-label">Step 1 of 5</p>
+      <h2 tabindex="-1">First, is anything urgent today?</h2>
+      <p class="lead">Check any that fit. We'll put help for these at the top.</p>
+      <div class="choices" data-situation-group="urgent"></div>
+      <div class="nav"><button type="button" data-back>Back</button><button type="button" class="primary" data-next>Next</button></div>
+    </section>
+
+    <!-- ===== Screen 2: household ===== -->
+    <section class="screen card" data-screen="2" hidden>
+      <p class="step-label">Step 2 of 5</p>
+      <h2 tabindex="-1">Who lives with you?</h2>
+      <label class="field" for="state">Your state</label>
       <select id="state" name="state"></select>
-    </fieldset>
-
-    <fieldset>
-      <legend>Who lives with you</legend>
-      <label class="field" for="householdSize">People in your household
-        <span class="hint">Count yourself and everyone you live with and buy food with, including children.</span></label>
+      <label class="field" for="householdSize">How many people live with you, including you?
+        <span class="hint">Count everyone you share food with.</span></label>
       <input id="householdSize" name="householdSize" type="number" min="1" max="20" value="1" inputmode="numeric">
       <div class="pair">
         <div><label class="field" for="childrenUnder5">Children under 5</label>
@@ -131,76 +151,83 @@ footer h2{font-size:20px;color:var(--ink);margin-bottom:8px}
         <div><label class="field" for="children5to18">Children 5 to 18</label>
           <input id="children5to18" name="children5to18" type="number" min="0" max="15" value="0" inputmode="numeric"></div>
       </div>
-    </fieldset>
+      <div class="nav"><button type="button" data-back>Back</button><button type="button" class="primary" data-next>Next</button></div>
+    </section>
 
-    <fieldset>
-      <legend>Money coming in each month</legend>
-      <span class="hint">Before taxes, for everyone in the household. If your income just changed, use what you expect this month.</span>
-      <label class="field" for="workIncome">Pay from work
-        <span class="hint">Jobs, self-employment and gig work.</span></label>
+    <!-- ===== Screen 3: money in ===== -->
+    <section class="screen card" data-screen="3" hidden>
+      <p class="step-label">Step 3 of 5</p>
+      <h2 tabindex="-1">About how much money comes in each month?</h2>
+      <p class="lead">For everyone at home, before taxes. A rough guess is fine. If it just changed, use this month.</p>
+      <label class="field" for="workIncome">From work
+        <span class="hint">Jobs, self-employment, gig work.</span></label>
       <div class="money"><span>$</span><input id="workIncome" name="workIncome" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
-      <label class="field" for="otherIncome">Other income
-        <span class="hint">Unemployment, Social Security, disability, child support, pensions.</span></label>
+      <label class="field" for="otherIncome">From anything else
+        <span class="hint">Unemployment, Social Security, disability, child support.</span></label>
       <div class="money"><span>$</span><input id="otherIncome" name="otherIncome" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
-      <label class="field" for="savings">Cash and money in bank accounts
-        <span class="hint">Don't count your home, one car, or retirement accounts.</span></label>
+      <label class="field" for="savings">Money in the bank or cash
+        <span class="hint">Not your home, car, or retirement savings.</span></label>
       <div class="money"><span>$</span><input id="savings" name="savings" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
-    </fieldset>
+      <div class="nav"><button type="button" data-back>Back</button><button type="button" class="primary" data-next>Next</button></div>
+    </section>
 
-    <fieldset>
-      <legend>Money going out each month</legend>
-      <span class="hint">These lower the income SNAP counts, so more people qualify than the income alone suggests.</span>
+    <!-- ===== Screen 4: money out (optional) ===== -->
+    <section class="screen card" data-screen="4" hidden>
+      <p class="step-label">Step 4 of 5 · optional</p>
+      <h2 tabindex="-1">What do you spend on the basics each month?</h2>
+      <p class="lead">This helps us estimate food benefits more accurately, often in your favor. Skip it if you'd like.</p>
       <div class="pair">
         <div><label class="field" for="housingCost">Rent or mortgage</label>
           <div class="money"><span>$</span><input id="housingCost" name="housingCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
-        <div><label class="field" for="utilityCost">Utilities
-          <span class="hint">Heat, power, water, phone.</span></label>
+        <div><label class="field" for="utilityCost">Utilities and phone</label>
           <div class="money"><span>$</span><input id="utilityCost" name="utilityCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
         <div><label class="field" for="childCareCost">Child or adult care</label>
           <div class="money"><span>$</span><input id="childCareCost" name="childCareCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
         <div><label class="field" for="medicalCost">Medical costs
-          <span class="hint">Counts for people 60+ or disabled.</span></label>
+          <span class="hint">If someone is 60+ or disabled.</span></label>
           <div class="money"><span>$</span><input id="medicalCost" name="medicalCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
       </div>
-    </fieldset>
+      <div class="nav"><button type="button" data-back>Back</button><button type="button" class="link" data-next>Skip</button><button type="button" class="primary" data-next>Next</button></div>
+    </section>
 
-    <fieldset>
-      <legend>Check anything that fits</legend>
-      <div id="situationList"></div>
-    </fieldset>
-
-    <button type="button" id="clearButton">Clear my answers</button>
+    <!-- ===== Screen 5: other situations ===== -->
+    <section class="screen card" data-screen="5" hidden>
+      <p class="step-label">Step 5 of 5</p>
+      <h2 tabindex="-1">Last one. Do any of these fit?</h2>
+      <p class="lead">Some help is set aside for these situations.</p>
+      <div class="choices" data-situation-group="about"></div>
+      <div class="nav"><button type="button" data-back>Back</button><button type="button" class="primary" data-next>Show my results</button></div>
+    </section>
   </form>
 
-  <section class="results" aria-live="polite">
-    <div class="count" id="programCount">0</div>
-    <p class="summary" id="summaryLine">Fill in the form to see programs.</p>
+  <!-- ===== Screen 6: results ===== -->
+  <section class="screen" data-screen="6" hidden aria-live="polite">
+    <div class="card results-head">
+      <div class="count" id="programCount">0</div>
+      <h2 tabindex="-1" id="resultsTitle">kinds of help you may get</h2>
+      <p class="lead" id="summaryLine"></p>
+    </div>
     <div id="urgentBox"></div>
-    <div id="startHere"></div>
-    <div id="programList"></div>
+    <div id="topPrograms"></div>
+    <div id="morePrograms"></div>
     <div id="combinedDocs"></div>
+    <div class="nav"><button type="button" id="editButton">Change my answers</button><button type="button" class="link" id="clearButton">Start over</button></div>
   </section>
 
-</div></main>
-
-<!-- ===== Help today ===== -->
-<section class="band today"><div class="wrap">
-  <h2>Need help today?</h2>
-  <ul>
-    <li><strong>Call or text 211</strong> (<a href="https://www.211.org">211.org</a>): local food, shelter, rent and utility help, 24/7.</li>
-    <li><strong>Call or text 988</strong> (<a href="https://988lifeline.org">988lifeline.org</a>): if things feel like too much, free and confidential, 24/7.</li>
-    <li><strong>Emergency:</strong> call 911.</li>
-    <li><strong>Food today:</strong> find a food bank at <a href="https://www.feedingamerica.org/find-your-local-foodbank">feedingamerica.org</a>.</li>
-    <li><strong>Free legal help</strong> with evictions and benefit denials: <a href="https://www.lawhelp.org">lawhelp.org</a>.</li>
-  </ul>
-</div></section>
-
-<!-- ===== Footer: sources and disclaimer ===== -->
-<footer class="band"><div class="wrap">
-  <h2>These are estimates, not decisions</h2>
-  <p>Only the agency that runs each program can decide if you qualify, and how much you get. Rules change and many vary by state, so apply even if a result says "possibly". Applying is free; never pay anyone to apply for you.</p>
-  <p>Limits used: <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards for Oct 2026 to Sep 2027</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">IRS 2026 EITC table</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
-</div></footer>
+  <!-- ===== Footer: help today, honesty note, sources ===== -->
+  <footer>
+    <h2>If you need help right now</h2>
+    <ul>
+      <li><strong>Call or text 211</strong> for local food, shelter, rent and bill help, any time (<a href="https://www.211.org">211.org</a>).</li>
+      <li><strong>Call or text 988</strong> if things feel like too much. It's free and private (<a href="https://988lifeline.org">988lifeline.org</a>).</li>
+      <li>In an emergency, call 911.</li>
+      <li>Food today: <a href="https://www.feedingamerica.org/find-your-local-foodbank">find a food bank</a>. Free legal help: <a href="https://www.lawhelp.org">lawhelp.org</a>.</li>
+    </ul>
+    <h2>A gentle note</h2>
+    <p>These are estimates, not decisions. Only the agency can say for sure, so if something says "maybe", it's still worth applying. Applying is always free.</p>
+    <p>Based on the <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf">USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html">SSA 2026 SSI amounts</a> and the <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">IRS 2026 EITC table</a>. Last checked December 2026. More programs: <a href="https://www.usa.gov/benefit-finder">USA.gov Benefit Finder</a>.</p>
+  </footer>
+</div>
 
 <script>
 {
@@ -247,18 +274,18 @@ const EITC_TABLE = [
   { earnedIncomeAmount: 18290, maxCredit: 8231, phaseInRate: 0.45,   phaseOutRate: 0.2106, phaseOutStartSingle: 23890, phaseOutStartMarried: 31160 }
 ];
 
-// Situation checkboxes shown in the form: [id, label]
+// Situation checkboxes: [id, label, group]. "urgent" shows on step 1, "about" on step 5.
 const SITUATIONS = [
-  ["noFoodNow",        "I have little or no food right now"],
-  ["isHomeless",       "I'm homeless or about to lose my housing"],
-  ["facingEviction",   "I have an eviction notice, court date, or I'm behind on rent"],
-  ["behindOnUtilities","I'm behind on utility bills or got a shut-off notice"],
-  ["isPregnant",       "Someone is pregnant, or had a baby in the last year"],
-  ["hasSenior",        "Someone is 60 or older"],
-  ["hasDisability",    "Someone has a disability or serious long-term illness"],
-  ["isMarried",        "I'm married and live with my spouse"],
-  ["lostJob",          "I recently lost my job or had my hours cut"],
-  ["noHealthInsurance","Someone in my home has no health insurance"]
+  ["noFoodNow",        "I have little or no food right now",                          "urgent"],
+  ["isHomeless",       "I don't have a safe place to sleep, or I'm about to lose it", "urgent"],
+  ["facingEviction",   "I got an eviction notice, or I'm behind on rent",             "urgent"],
+  ["behindOnUtilities","I'm behind on power, gas or water bills, or got a shut-off notice", "urgent"],
+  ["lostJob",          "I recently lost my job or my hours were cut",                 "urgent"],
+  ["isPregnant",       "Someone is pregnant, or had a baby this past year",           "about"],
+  ["hasSenior",        "Someone is 60 or older",                                      "about"],
+  ["hasDisability",    "Someone has a disability or long-term illness",               "about"],
+  ["noHealthInsurance","Someone doesn't have health insurance",                       "about"],
+  ["isMarried",        "I'm married and live with my spouse",                         "about"]
 ];
 
 // Every document a program might ask for. Programs refer to these by key,
@@ -389,6 +416,7 @@ function calculateEitc(answers) {
 /* =====================================================================
    4. PROGRAMS: each has a check() that returns
       { status: "likely" | "maybe" | "no", reason, estimate, monthlyValue }
+      priority:  1 = food, health care or income; 2 = bills, housing, taxes; 3 = small extras
       speedRank: 1 = days, 2 = weeks, 3 = a month or more, 4 = months or years
    ===================================================================== */
 
@@ -396,7 +424,7 @@ const PROGRAMS = [
 
   // ----- SNAP (food benefits) -----
   {
-    id: "snap", name: "SNAP (food benefits)", speedRank: 1,
+    id: "snap", name: "SNAP (food benefits)", priority: 1, speedRank: 1,
     timing: "Usually within 30 days; within 7 days if you're in crisis.",
     gives: "Monthly money on an EBT card for groceries.",
     documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","utilityBill","expenseProof","immigration"],
@@ -443,7 +471,7 @@ const PROGRAMS = [
 
   // ----- Medicaid / CHIP -----
   {
-    id: "medicaid", name: "Medicaid and CHIP (free or low-cost health coverage)", speedRank: 3,
+    id: "medicaid", name: "Medicaid and CHIP (free or low-cost health coverage)", priority: 1, speedRank: 3,
     timing: "Decision within 45 days (90 for disability). Can cover bills from up to 3 months before you applied.",
     gives: "Doctor visits, hospital care, prescriptions and more, usually free or a few dollars.",
     documents: ["photoId","ssn","address","incomeProof","immigration","pregnancyProof"],
@@ -479,7 +507,7 @@ const PROGRAMS = [
 
   // ----- ACA Marketplace -----
   {
-    id: "marketplace", name: "Marketplace health insurance with tax credits", speedRank: 2,
+    id: "marketplace", name: "Marketplace health insurance with tax credits", priority: 2, speedRank: 2,
     timing: "Coverage usually starts the 1st of the next month after you enroll.",
     gives: "Lower monthly premiums for a private health plan, based on your income.",
     documents: ["ssn","address","taxForms","insuranceInfo","immigration"],
@@ -507,7 +535,7 @@ const PROGRAMS = [
 
   // ----- WIC -----
   {
-    id: "wic", name: "WIC (food for moms, babies and young kids)", speedRank: 2,
+    id: "wic", name: "WIC (food for moms, babies and young kids)", priority: 1, speedRank: 2,
     timing: "Appointment usually within 2 to 3 weeks; benefits often start that day.",
     gives: "Healthy foods, formula, breastfeeding support and nutrition help for pregnant people and children under 5.",
     documents: ["photoId","address","incomeProof","childBirth","pregnancyProof"],
@@ -533,7 +561,7 @@ const PROGRAMS = [
 
   // ----- School meals -----
   {
-    id: "schoolMeals", name: "Free or reduced-price school meals", speedRank: 2,
+    id: "schoolMeals", name: "Free or reduced-price school meals", priority: 3, speedRank: 2,
     timing: "Usually approved within about 10 days.",
     gives: "Free or low-cost breakfast and lunch at school.",
     documents: ["incomeProof"],
@@ -554,7 +582,7 @@ const PROGRAMS = [
 
   // ----- LIHEAP (energy bills) -----
   {
-    id: "liheap", name: "LIHEAP (help with heating, cooling and power bills)", speedRank: 2,
+    id: "liheap", name: "LIHEAP (help with heating, cooling and power bills)", priority: 2, speedRank: 2,
     timing: "Crisis help (shut-off notice) within 48 hours by law; regular help takes weeks.",
     gives: "A payment toward energy bills, emergency help to stop a shut-off, and sometimes free weatherization.",
     documents: ["photoId","ssn","address","incomeProof","utilityBill","shutoffNotice"],
@@ -578,7 +606,7 @@ const PROGRAMS = [
 
   // ----- Unemployment -----
   {
-    id: "unemployment", name: "Unemployment insurance", speedRank: 2,
+    id: "unemployment", name: "Unemployment insurance", priority: 1, speedRank: 2,
     timing: "First payment usually 2 to 3 weeks after you file.",
     gives: "Weekly payments that replace part of your lost wages while you look for work.",
     documents: ["photoId","ssn","jobSeparation","taxForms","bankStatement"],
@@ -597,7 +625,7 @@ const PROGRAMS = [
 
   // ----- SSI -----
   {
-    id: "ssi", name: "SSI (monthly income for seniors and people with disabilities)", speedRank: 4,
+    id: "ssi", name: "SSI (monthly income for seniors and people with disabilities)", priority: 1, speedRank: 4,
     timing: "Usually several months for disability; apply now because payments can count from your application month.",
     gives: "Monthly cash for people 65+, blind or disabled with little income and savings, and usually Medicaid too.",
     documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","medicalRecords"],
@@ -625,7 +653,7 @@ const PROGRAMS = [
 
   // ----- TANF (cash aid) -----
   {
-    id: "tanf", name: "TANF (cash aid for families with children)", speedRank: 3,
+    id: "tanf", name: "TANF (cash aid for families with children)", priority: 2, speedRank: 3,
     timing: "Decision usually within 30 to 45 days.",
     gives: "Monthly cash help for families with children, plus job training and child care support.",
     documents: ["photoId","ssn","address","incomeProof","childBirth","bankStatement","rentProof"],
@@ -645,7 +673,7 @@ const PROGRAMS = [
 
   // ----- Housing -----
   {
-    id: "housing", name: "Rental help and housing assistance", speedRank: 4,
+    id: "housing", name: "Rental help and housing assistance", priority: 2, speedRank: 4,
     timing: "Emergency rent help can take days to weeks; Section 8 waitlists often take years.",
     gives: "Emergency rent help, Section 8 vouchers or public housing that keep rent around 30% of income.",
     documents: ["photoId","ssn","incomeProof","rentProof","evictionNotice","bankStatement"],
@@ -664,7 +692,7 @@ const PROGRAMS = [
 
   // ----- Lifeline (phone/internet) -----
   {
-    id: "lifeline", name: "Lifeline (discount on phone or internet)", speedRank: 1,
+    id: "lifeline", name: "Lifeline (discount on phone or internet)", priority: 3, speedRank: 1,
     timing: "Often approved within days.",
     gives: "A monthly discount on phone or internet service.",
     documents: ["photoId","incomeProof"],
@@ -681,7 +709,7 @@ const PROGRAMS = [
 
   // ----- EITC (tax credit) -----
   {
-    id: "eitc", name: "Earned Income Tax Credit (tax refund for workers)", speedRank: 4,
+    id: "eitc", name: "Earned Income Tax Credit (tax refund for workers)", priority: 2, speedRank: 4,
     timing: "Paid with your tax refund; refunds with this credit arrive from late February.",
     gives: "A tax refund for working people, even if you owe no tax.",
     documents: ["ssn","taxForms","childBirth"],
@@ -730,34 +758,43 @@ function getUrgentActions(answers) {
    6. READING AND SAVING ANSWERS (kept only in this browser)
    ===================================================================== */
 
-const STORAGE_KEY = "benefitsFinderAnswers.v2";
+const STORAGE_KEY = "benefitsFinderAnswers.v3";
 const DOCS_KEY = "benefitsFinderDocsChecked";
 const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
+const RESULTS_SCREEN = 6;
 const form = document.getElementById("questionnaire");
+const screens = [...document.querySelectorAll(".screen")];
+let currentScreen = 0;
 
-// Fill the state dropdown and the situation checkboxes
+// Fill the state dropdown
 document.getElementById("state").innerHTML =
   STATE_LIST.map(([code, name]) => `<option value="${code}"${code === "CA" ? " selected" : ""}>${name}</option>`).join("");
-document.getElementById("situationList").innerHTML =
-  SITUATIONS.map(([id, label]) => `<label class="check"><input type="checkbox" name="${id}" id="${id}"> <span>${label}</span></label>`).join("");
+
+// Fill each checkbox group (urgent needs on step 1, other situations on step 5)
+for (const groupBox of document.querySelectorAll("[data-situation-group]")) {
+  const groupName = groupBox.dataset.situationGroup;
+  groupBox.innerHTML = SITUATIONS
+    .filter(([, , group]) => group === groupName)
+    .map(([id, label]) => `<label class="check"><input type="checkbox" name="${id}" id="${id}"> <span>${label}</span></label>`)
+    .join("");
+}
 
 // Read a number field; blank or invalid counts as 0
 function readNumber(fieldName) {
   return Math.max(0, parseFloat(form[fieldName].value) || 0);
 }
 
-// Turn the form into one plain object of answers (plus a few totals)
+// Turn the form into one plain object of answers (plus totals)
 function readAnswers() {
   const answers = { state: form.state.value };
   for (const field of NUMBER_FIELDS) answers[field] = readNumber(field);
   for (const [id] of SITUATIONS) answers[id] = form[id].checked;
-
   return addDerivedValues(answers);
 }
 
-// Save and restore answers with localStorage (silently skip if blocked)
+// Save and restore answers and the current screen (silently skip if storage is blocked)
 function saveAnswers() {
-  const rawValues = { state: form.state.value };
+  const rawValues = { state: form.state.value, screen: currentScreen };
   for (const field of NUMBER_FIELDS) rawValues[field] = form[field].value;
   for (const [id] of SITUATIONS) rawValues[id] = form[id].checked;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rawValues)); } catch (error) {}
@@ -765,10 +802,11 @@ function saveAnswers() {
 function restoreAnswers() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (error) {}
-  if (!saved) return;
+  if (!saved) return 0;
   form.state.value = saved.state || "CA";
   for (const field of NUMBER_FIELDS) if (saved[field] !== undefined) form[field].value = saved[field];
   for (const [id] of SITUATIONS) form[id].checked = Boolean(saved[id]);
+  return saved.screen || 0;
 }
 
 // Remember which documents the person has already gathered
@@ -780,7 +818,29 @@ function saveCheckedDocs(checkedDocs) {
 }
 
 /* =====================================================================
-   7. DRAWING THE RESULTS
+   7. MOVING BETWEEN SCREENS
+   ===================================================================== */
+
+// Show one screen, update the progress path, and move focus to its heading
+function showScreen(screenNumber) {
+  currentScreen = Math.max(0, Math.min(screenNumber, RESULTS_SCREEN));
+  screens.forEach(screen => { screen.hidden = Number(screen.dataset.screen) !== currentScreen; });
+  form.hidden = currentScreen === RESULTS_SCREEN;
+
+  // Progress path: 5 segments for the 5 question steps
+  const stepsDone = Math.min(currentScreen, 5);
+  document.getElementById("progressBar").innerHTML =
+    [1,2,3,4,5].map(step => `<span class="${step <= stepsDone ? "done" : ""}"></span>`).join("");
+
+  if (currentScreen === RESULTS_SCREEN) renderResults();
+  saveAnswers();
+  const heading = screens[currentScreen].querySelector("h1, h2");
+  if (heading) heading.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+
+/* =====================================================================
+   8. DRAWING THE RESULTS
    ===================================================================== */
 
 // HTML for one document checklist (used inside each program and in the combined list)
@@ -790,108 +850,126 @@ function renderDocChecklist(documentKeys, checkedDocs) {
   ).join("") + `</div>`;
 }
 
-// HTML for one program card
-function renderProgramCard(program, result, answers, checkedDocs) {
+// HTML for one program card (closed by default; details open on tap)
+function renderProgramCard(program, result, answers, checkedDocs, position) {
   const inCalifornia = answers.state === "CA" && program.californiaLink;
   const link = inCalifornia ? program.californiaLink : program.applyLink;
   const linkText = inCalifornia ? `Apply for ${program.californiaName}` : "Where to apply";
-  const tagText = result.status === "likely" ? "Likely" : "Possibly";
+  const tagText = result.status === "likely" ? "Likely" : "Maybe";
   return `
     <details class="program">
       <summary>
+        <span class="number">${position}</span>
         <h3>${program.name}</h3>
         <span class="tag ${result.status}">${tagText}</span>
-        <span class="estimate">${result.estimate || ""}</span>
-        <span class="gives">${program.gives}</span>
+        <span class="estimate">${result.estimate || program.gives}</span>
+        <span class="timing">${program.timing}</span>
+        <span class="more-hint">See how to apply</span>
       </summary>
       <div class="body">
         <p class="why">${result.reason}</p>
-        <h4>How fast</h4>
-        <p>${program.timing}</p>
-        <h4>What to gather</h4>
-        ${renderDocChecklist(program.documents, checkedDocs)}
+        <h4>What it gives</h4>
+        <p>${program.gives}</p>
         <h4>How to apply</h4>
         <ol>${program.steps.map(step => `<li>${step}</li>`).join("")}</ol>
+        <h4>What to bring</h4>
+        ${renderDocChecklist(program.documents, checkedDocs)}
         <a class="apply" href="${link}" target="_blank" rel="noopener">${linkText} ↗</a>
       </div>
     </details>`;
 }
 
-// Order: likely before possibly, then fastest help, then biggest dollar value
+// Order: likely before maybe, then most important, then fastest, then biggest dollar value
 function compareMatches(first, second) {
   if (first.result.status !== second.result.status) return first.result.status === "likely" ? -1 : 1;
+  if (first.program.priority !== second.program.priority) return first.program.priority - second.program.priority;
   if (first.program.speedRank !== second.program.speedRank) return first.program.speedRank - second.program.speedRank;
   return (second.result.monthlyValue || 0) - (first.result.monthlyValue || 0);
 }
 
-// "Start here" tip: one application or one approval that unlocks others
-function renderStartHere(answers, matchedIds) {
+// One-line tip: one application or approval that unlocks others
+function getStartHereTip(answers, matchedIds) {
   if (!matchedIds.includes("snap")) return "";
-  const californiaTip = answers.state === "CA" ? " In California, one application at BenefitsCal covers CalFresh, Medi-Cal and CalWORKs together." : "";
-  return `<p class="start-here"><strong>Start with SNAP.</strong> Getting it automatically qualifies you for free school meals and Lifeline, and meets WIC's income rule.${californiaTip}</p>`;
+  const californiaTip = answers.state === "CA" ? " In California, one BenefitsCal application covers CalFresh, Medi-Cal and CalWORKs." : "";
+  return ` Tip: getting SNAP also qualifies you for free school meals and Lifeline.${californiaTip}`;
 }
 
-// Main render: check every program, then draw urgent steps, groups and the combined checklist
+// Main render: check every program, then draw today's steps, the top 3, the rest, and documents
 function renderResults() {
   const answers = readAnswers();
   const checkedDocs = loadCheckedDocs();
 
-  // Check each program against the answers, then sort
+  // Check and sort every program
   const matches = PROGRAMS
     .map(program => ({ program, result: program.check(answers) }))
     .filter(match => match.result.status !== "no")
     .sort(compareMatches);
-  const likelyMatches = matches.filter(match => match.result.status === "likely");
-  const maybeMatches = matches.filter(match => match.result.status === "maybe");
+  const topMatches = matches.slice(0, 3);
+  const otherMatches = matches.slice(3);
 
-  // Headline count and summary sentence
-  const percent = getPercentOfPovertyLine(answers);
+  // Headline
   document.getElementById("programCount").textContent = matches.length;
+  document.getElementById("resultsTitle").textContent = matches.length === 1 ? "kind of help you may get" : "kinds of help you may get";
   document.getElementById("summaryLine").textContent = matches.length === 0
-    ? "No programs matched yet. Try checking any situations that fit, or call 211 for local help."
-    : `program${matches.length === 1 ? "" : "s"} you may qualify for, fastest and biggest help first. Your income is about ${percent}% of the poverty line for ${answers.householdSize} ${answers.householdSize === 1 ? "person" : "people"}.`;
+    ? "We didn't find a match from your answers, but help may still be out there. Call or text 211 and someone local will look with you."
+    : "You don't need to do everything at once. Start with number 1; it's usually the fastest." + getStartHereTip(answers, matches.map(m => m.program.id));
 
-  // Urgent steps for today
+  // Today's steps, only if something urgent was checked
   const urgentActions = getUrgentActions(answers);
   document.getElementById("urgentBox").innerHTML = urgentActions.length === 0 ? "" :
-    `<div class="urgent"><h2>Do these first</h2><ul>${urgentActions.map(action => `<li>${action}</li>`).join("")}</ul></div>`;
+    `<div class="today-box"><h2>For today</h2><ul>${urgentActions.map(action => `<li>${action}</li>`).join("")}</ul></div>`;
 
-  // Start-here tip
-  document.getElementById("startHere").innerHTML = renderStartHere(answers, matches.map(m => m.program.id));
+  // Top 3 next steps
+  document.getElementById("topPrograms").innerHTML = topMatches.length === 0 ? "" :
+    `<h2 class="section-title">Your next steps</h2><p class="section-note">Tap one to see how to apply and what to bring.</p>` +
+    topMatches.map((m, index) => renderProgramCard(m.program, m.result, answers, checkedDocs, index + 1)).join("");
 
-  // Program cards, grouped
-  const likelyHtml = likelyMatches.length
-    ? `<h2 class="group-title">You likely qualify</h2>` + likelyMatches.map(m => renderProgramCard(m.program, m.result, answers, checkedDocs)).join("") : "";
-  const maybeHtml = maybeMatches.length
-    ? `<h2 class="group-title">Worth applying, you may qualify</h2>` + maybeMatches.map(m => renderProgramCard(m.program, m.result, answers, checkedDocs)).join("") : "";
-  document.getElementById("programList").innerHTML = likelyHtml + maybeHtml;
+  // Everything else, folded away
+  document.getElementById("morePrograms").innerHTML = otherMatches.length === 0 ? "" :
+    `<details class="fold"><summary>More help you may qualify for (${otherMatches.length})</summary>` +
+    otherMatches.map((m, index) => renderProgramCard(m.program, m.result, answers, checkedDocs, index + 4)).join("") +
+    `</details>`;
 
-  // Combined document list across all matched programs, each document once
+  // One combined document list, folded away
   const allDocKeys = [...new Set(matches.flatMap(m => m.program.documents))];
   document.getElementById("combinedDocs").innerHTML = allDocKeys.length === 0 ? "" : `
-    <h2 class="group-title">All documents to gather</h2>
-    <p class="empty">Gather these once and reuse them for every application. Missing something? Apply anyway; agencies can help you get it.</p>
-    ${renderDocChecklist(allDocKeys, checkedDocs)}
-    <p><button type="button" id="copyDocsButton">Copy checklist</button><span class="copied" id="copiedNote"></span></p>`;
+    <details class="fold"><summary>All papers to gather in one list (${allDocKeys.length})</summary>
+      <p class="section-note">Missing something? Apply anyway. Agencies can help you get it.</p>
+      ${renderDocChecklist(allDocKeys, checkedDocs)}
+      <p><button type="button" id="copyDocsButton">Copy this list</button><span class="copied" id="copiedNote"></span></p>
+    </details>`;
 }
 
 /* =====================================================================
-   8. EVENTS: update live as the person types or checks boxes
+   9. EVENTS
    ===================================================================== */
 
-// Any change in the form: save and redraw
-form.addEventListener("input", () => { saveAnswers(); renderResults(); });
+// Next / Back / Skip buttons on each question screen
+form.addEventListener("click", event => {
+  if (event.target.closest("[data-next]")) showScreen(currentScreen + 1);
+  if (event.target.closest("[data-back]")) showScreen(currentScreen - 1);
+});
 
-// Clear button: wipe saved answers and reset the form
+// Pressing Enter in a field moves to the next screen instead of submitting
+form.addEventListener("submit", event => { event.preventDefault(); showScreen(currentScreen + 1); });
+form.addEventListener("keydown", event => {
+  if (event.key === "Enter" && event.target.matches("input[type=number], select")) { event.preventDefault(); showScreen(currentScreen + 1); }
+});
+
+// Any change: save answers
+form.addEventListener("input", saveAnswers);
+
+// Results buttons: go back to edit, or clear everything
+document.getElementById("editButton").addEventListener("click", () => showScreen(1));
 document.getElementById("clearButton").addEventListener("click", () => {
   try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DOCS_KEY); } catch (error) {}
   form.reset();
   form.state.value = "CA";
-  renderResults();
+  showScreen(0);
 });
 
 // Document checkboxes: remember the tick, and keep matching boxes in sync
-document.querySelector(".results").addEventListener("change", event => {
+document.querySelector('[data-screen="6"]').addEventListener("change", event => {
   const docKey = event.target.dataset.doc;
   if (!docKey) return;
   const checkedDocs = loadCheckedDocs();
@@ -906,15 +984,14 @@ document.addEventListener("click", async event => {
   const lines = [...document.querySelectorAll("#combinedDocs [data-doc]")]
     .map(box => `${box.checked ? "[x]" : "[ ]"} ${DOCUMENTS[box.dataset.doc]}`);
   const note = document.getElementById("copiedNote");
-  try { await navigator.clipboard.writeText("Documents to gather\n" + lines.join("\n")); note.textContent = "Copied"; }
+  try { await navigator.clipboard.writeText("Papers to gather\n" + lines.join("\n")); note.textContent = "Copied"; }
   catch (error) { note.textContent = "Couldn't copy; select the list and copy it by hand."; }
 });
 
 /* =====================================================================
-   9. START: restore any saved answers and draw
+   10. START: restore answers and return to where the person left off
    ===================================================================== */
-restoreAnswers();
-renderResults();
+showScreen(restoreAnswers());
 }
 </script>
 </body>
