@@ -96,6 +96,7 @@ button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;
 .body ol{padding-left:22px;margin:0}
 .why{background:var(--teal-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
 .apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--teal);color:var(--card);font-weight:700;text-decoration:none}
+.help-line{font-size:15px;color:var(--soft);margin:12px 0 0}
 .fold{margin-top:14px}
 .fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--teal);padding:8px 0}
 .docs label{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
@@ -435,6 +436,8 @@ const PROGRAMS = [
     applyLink: "https://www.fns.usda.gov/snap/state-directory",
     californiaLink: "https://benefitscal.com",
     californiaName: "CalFresh",
+    // GetCalFresh no longer sends applications (since June 2025) but still answers questions for free
+    californiaHelp: { text: "Questions about CalFresh? GetCalFresh answers for free by text, email or chat.", link: "https://www.getcalfresh.org" },
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       const snap = calculateSnap(answers);
@@ -850,6 +853,12 @@ function renderDocChecklist(documentKeys, checkedDocs) {
   ).join("") + `</div>`;
 }
 
+// Optional free-help line under the apply button (e.g. GetCalFresh in California)
+function renderHelpLink(program, answers) {
+  if (answers.state !== "CA" || !program.californiaHelp) return "";
+  return `<p class="help-line">${program.californiaHelp.text} <a href="${program.californiaHelp.link}" target="_blank" rel="noopener">GetCalFresh ↗</a></p>`;
+}
+
 // HTML for one program card (closed by default; details open on tap)
 function renderProgramCard(program, result, answers, checkedDocs, position) {
   const inCalifornia = answers.state === "CA" && program.californiaLink;
@@ -875,6 +884,7 @@ function renderProgramCard(program, result, answers, checkedDocs, position) {
         <h4>What to bring</h4>
         ${renderDocChecklist(program.documents, checkedDocs)}
         <a class="apply" href="${link}" target="_blank" rel="noopener">${linkText} ↗</a>
+        ${renderHelpLink(program, answers)}
       </div>
     </details>`;
 }
