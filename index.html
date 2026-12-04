@@ -361,10 +361,11 @@ function getYearlyPovertyLine(householdSize, stateCode) {
   return table.firstPerson + table.eachExtra * (householdSize - 1);
 }
 
-// Monthly gross income as a percent of the poverty line (e.g. 125 means 125%)
+// Monthly gross income as a percent of the poverty line (e.g. 125 means 125%).
+// Not rounded, so an income just over a limit (like 130.4%) doesn't pass a 130% test.
 function getPercentOfPovertyLine(answers) {
   const monthlyPovertyLine = getYearlyPovertyLine(answers.householdSize, answers.state) / 12;
-  return Math.round((answers.monthlyIncome / monthlyPovertyLine) * 100);
+  return (answers.monthlyIncome / monthlyPovertyLine) * 100;
 }
 
 // Dollar amount per month that equals a given percent of the poverty line
@@ -442,7 +443,7 @@ function calculateSnap(answers) {
   if (answers.householdSize <= 2) monthlyBenefit = Math.max(monthlyBenefit, SNAP_RULES.minimumBenefitSmallHousehold);
 
   const monthlyPovertyLine = getYearlyPovertyLine(answers.householdSize, answers.state) / 12;
-  return { netIncome, netPercent: Math.round(netIncome / monthlyPovertyLine * 100), monthlyBenefit: Math.round(monthlyBenefit) };
+  return { netIncome, netPercent: netIncome / monthlyPovertyLine * 100, monthlyBenefit: Math.round(monthlyBenefit) };
 }
 
 // SNAP "expedited" service: benefits within 7 days for households in crisis
@@ -552,12 +553,12 @@ const PROGRAMS = [
   // ----- Medicaid / CHIP -----
   {
     id: "medicaid", name: "Medicaid and CHIP (free or low-cost health coverage)", priority: 1, speedRank: 3,
-    timing: "Decision within 45 days (90 for disability). Can cover bills from up to 3 months before you applied.",
+    timing: "Decision within 45 days (90 for disability). Can also pay some medical bills from before you applied: up to 3 months back if you apply by December 31, 2026, and 1 to 2 months back after that.",
     gives: "Doctor visits, hospital care, prescriptions and more, usually free or a few dollars.",
     documents: ["photoId","ssn","address","incomeProof","immigration","pregnancyProof"],
     steps: ["Apply through your state's Medicaid agency or HealthCare.gov; you can apply any time of year.",
             "Answer any follow-up requests for proof of income.",
-            "Ask for retroactive coverage if you have unpaid medical bills from the last 3 months."],
+            "Ask for retroactive coverage if you have unpaid medical bills from before you applied."],
     applyLink: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
     californiaLink: "https://benefitscal.com",
     californiaName: "Medi-Cal",
@@ -669,7 +670,7 @@ const PROGRAMS = [
     steps: ["Find your state's LIHEAP office using the link below, or call 211.",
             "Apply early in the season; funds can run out.",
             "If you have a shut-off notice, say so; emergency help must be given within 48 hours."],
-    applyLink: "https://www.acf.hhs.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
+    applyLink: "https://acf.gov/ocs/map/liheap-map-state-and-territory-contact-listing",
     californiaLink: "https://www.csd.ca.gov",
     californiaName: "California LIHEAP (CSD)",
     check(answers) {
@@ -741,7 +742,7 @@ const PROGRAMS = [
     steps: ["Apply at your county social services office; often the same application as SNAP.",
             "Attend an interview and a work-program orientation.",
             "Ask about child care and transportation help."],
-    applyLink: "https://www.acf.hhs.gov/ofa/map/about/help-families",
+    applyLink: "https://acf.gov/ofa/map/about/help-families",
     californiaLink: "https://benefitscal.com",
     californiaName: "CalWORKs",
     check(answers) {
@@ -836,8 +837,13 @@ const PROGRAMS = [
    ===================================================================== */
 function getUrgentActions(answers) {
   const actions = [];
-  if (answers.noFoodNow || qualifiesForExpeditedSnap(answers)) {
+
+  // Food: expedited SNAP only if SNAP itself could apply; otherwise point to free food
+  const snapCouldApply = PROGRAMS.find(program => program.id === "snap").check(answers).status !== "no";
+  if (snapCouldApply && (answers.noFoodNow || qualifiesForExpeditedSnap(answers))) {
     actions.push(t("<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within 7 days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank."));
+  } else if (answers.noFoodNow) {
+    actions.push(t("<strong>Get food today.</strong> Call or text 211, or find a food bank or pantry near you (see \"Free help near you\" below)."));
   }
   if (answers.isHomeless) {
     actions.push(t("<strong>Call 211 for shelter tonight.</strong> Ask to be connected to your area's coordinated entry program; it's the front door to most housing help."));
@@ -845,8 +851,11 @@ function getUrgentActions(answers) {
   if (answers.facingEviction) {
     actions.push(t("<strong>Get free legal help before your court date.</strong> Tenants with a lawyer are far more likely to stay housed. Find one at <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a>, and call 211 for emergency rent help. Don't skip the court date."));
   }
+  // Utilities: everyone can ask for a payment plan; LIHEAP only if income could fit
   if (answers.behindOnUtilities) {
-    actions.push(t("<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition. Then apply for LIHEAP crisis help, which must be decided within 48 hours."));
+    const liheapCouldApply = PROGRAMS.find(program => program.id === "liheap").check(answers).status !== "no";
+    const liheapText = liheapCouldApply ? " " + t("Then apply for LIHEAP crisis help, which must be decided within 48 hours.") : "";
+    actions.push(t("<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition.") + liheapText);
   }
   if (answers.lostJob) {
     actions.push(t("<strong>File for unemployment this week.</strong> Payments only count from the week you file."));
@@ -960,8 +969,10 @@ function getLetterGuidance(noticeId, programId, stateCode) {
 
   // Program names like CalFresh stay as they are; everything else is translated
   const programName = inCalifornia && rule.californiaName ? rule.californiaName : t(rule.name);
+  // Keeping benefits during an appeal only matters when they are being cut or taken back
+  const askToKeepBenefits = noticeId === "reduced" || noticeId === "overpaid";
   guidance.appeal = { programName, requestWords: t(rule.requestWords), deadline: t(rule.deadline), keepBenefits: t(rule.keepBenefits),
-    howTo, link, linkText: t(linkText) };
+    askToKeepBenefits, howTo, link, linkText: t(linkText) };
   return guidance;
 }
 
@@ -969,9 +980,9 @@ function getLetterGuidance(noticeId, programId, stateCode) {
 function buildAppealRequest(appeal, letterDate, reason) {
   const dateText = letterDate ? t(" dated {date}", { date: letterDate }) : "";
   const reasonText = reason ? " " + t("I disagree because {reason}.", { reason: reason.trim().replace(/\.$/, "") }) : "";
+  const keepText = appeal.askToKeepBenefits ? " " + t("Please keep my benefits the same while I wait for a decision.") : "";
   return t("I want {request} about the {program} notice{date}.", { request: appeal.requestWords, program: appeal.programName, date: dateText }) +
-    reasonText + " " +
-    t("Please keep my benefits the same while I wait for the hearing.") + " " +
+    reasonText + keepText + " " +
     t("Please send me a copy of my case file and the rules used to make this decision.");
 }
 
@@ -1059,7 +1070,9 @@ const SPANISH = {
   "<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within 7 days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank.": "<strong>Pida SNAP acelerado (expedited).</strong> Con sus ingresos y gastos, podría recibir beneficios de comida en 7 días. Presente la solicitud hoy y diga que necesita servicio acelerado. Para comer esta noche, llame al 211 o busque un banco de comida.",
   "<strong>Call 211 for shelter tonight.</strong> Ask to be connected to your area's coordinated entry program; it's the front door to most housing help.": "<strong>Llame al 211 para un refugio esta noche.</strong> Pida que le conecten con el programa de entrada coordinada (coordinated entry) de su zona; es la puerta de entrada a la mayoría de la ayuda de vivienda.",
   "<strong>Get free legal help before your court date.</strong> Tenants with a lawyer are far more likely to stay housed. Find one at <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a>, and call 211 for emergency rent help. Don't skip the court date.": "<strong>Busque ayuda legal gratis antes de su cita en la corte.</strong> Los inquilinos con abogado tienen muchas más probabilidades de conservar su vivienda. Busque uno en <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a> y llame al 211 para ayuda de emergencia con la renta. No falte a su cita en la corte.",
-  "<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition. Then apply for LIHEAP crisis help, which must be decided within 48 hours.": "<strong>Llame hoy a su compañía de servicios.</strong> Pida un plan de pagos y diga si alguien tiene una condición médica. Luego solicite la ayuda de crisis de LIHEAP, que se debe decidir en 48 horas.",
+  "<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition.": "<strong>Llame hoy a su compañía de servicios.</strong> Pida un plan de pagos y diga si alguien tiene una condición médica.",
+  "Then apply for LIHEAP crisis help, which must be decided within 48 hours.": "Luego solicite la ayuda de crisis de LIHEAP, que se debe decidir en 48 horas.",
+  "<strong>Get food today.</strong> Call or text 211, or find a food bank or pantry near you (see \"Free help near you\" below).": "<strong>Consiga comida hoy.</strong> Llame o envíe un texto al 211, o busque un banco de comida o una despensa cerca de usted (vea \"Ayuda gratis cerca de usted\" más abajo).",
   "<strong>File for unemployment this week.</strong> Payments only count from the week you file.": "<strong>Solicite el desempleo esta semana.</strong> Los pagos solo cuentan desde la semana en que lo solicita.",
 
   // ----- Appeal helper: built-up text -----
@@ -1068,7 +1081,7 @@ const SPANISH = {
   " dated {date}": " con fecha del {date}",
   "I disagree because {reason}.": "No estoy de acuerdo porque {reason}.",
   "I want {request} about the {program} notice{date}.": "Solicito {request} sobre el aviso de {program}{date}.",
-  "Please keep my benefits the same while I wait for the hearing.": "Por favor, mantengan mis beneficios igual mientras espero la audiencia.",
+  "Please keep my benefits the same while I wait for a decision.": "Por favor, mantengan mis beneficios igual mientras espero una decisión.",
   "Please send me a copy of my case file and the rules used to make this decision.": "Por favor, envíenme una copia de mi expediente y de las reglas que usaron para tomar esta decisión.",
 
   // ----- Results screen -----
@@ -1081,6 +1094,7 @@ const SPANISH = {
   "How to apply": "Cómo solicitarlo",
   "What to bring": "Qué llevar",
   "In California, one BenefitsCal application covers CalFresh, Medi-Cal and CalWORKs.": "En California, una sola solicitud en BenefitsCal sirve para CalFresh, Medi-Cal y CalWORKs.",
+  "Tip: getting SNAP also qualifies you for Lifeline.": "Consejo: recibir SNAP también le permite calificar para Lifeline.",
   "Tip: getting SNAP also qualifies you for free school meals and Lifeline.": "Consejo: recibir SNAP también le permite calificar para comidas escolares gratis y Lifeline.",
   "kind of help you may get": "tipo de ayuda que podría recibir",
   "kinds of help you may get": "tipos de ayuda que podría recibir",
@@ -1205,11 +1219,11 @@ const SPANISH = {
   "Send any missing documents they ask for.": "Envíe los documentos que le pidan.",
   "Questions about CalFresh? GetCalFresh answers for free by text, email or chat.": "¿Preguntas sobre CalFresh? GetCalFresh responde gratis por texto, correo electrónico o chat.",
   "Medicaid and CHIP (free or low-cost health coverage)": "Medicaid y CHIP (cobertura médica gratis o de bajo costo)",
-  "Decision within 45 days (90 for disability). Can cover bills from up to 3 months before you applied.": "Decisión en 45 días (90 si es por discapacidad). Puede cubrir facturas de hasta 3 meses antes de su solicitud.",
+  "Decision within 45 days (90 for disability). Can also pay some medical bills from before you applied: up to 3 months back if you apply by December 31, 2026, and 1 to 2 months back after that.": "Decisión en 45 días (90 si es por discapacidad). También puede pagar algunas facturas médicas de antes de su solicitud: hasta 3 meses atrás si la presenta a más tardar el 31 de diciembre de 2026, y de 1 a 2 meses atrás después de esa fecha.",
   "Doctor visits, hospital care, prescriptions and more, usually free or a few dollars.": "Consultas médicas, atención en el hospital, medicinas y más, normalmente gratis o por unos pocos dólares.",
   "Apply through your state's Medicaid agency or HealthCare.gov; you can apply any time of year.": "Presente la solicitud en la agencia de Medicaid de su estado o en CuidadoDeSalud.gov; puede solicitarlo en cualquier época del año.",
   "Answer any follow-up requests for proof of income.": "Responda a cualquier pedido de comprobante de ingresos.",
-  "Ask for retroactive coverage if you have unpaid medical bills from the last 3 months.": "Pida cobertura retroactiva si tiene facturas médicas sin pagar de los últimos 3 meses.",
+  "Ask for retroactive coverage if you have unpaid medical bills from before you applied.": "Pida cobertura retroactiva si tiene facturas médicas sin pagar de antes de su solicitud.",
   "Marketplace health insurance with tax credits": "Seguro médico del Mercado con créditos fiscales",
   "Coverage usually starts the 1st of the next month after you enroll.": "La cobertura suele empezar el día 1 del mes siguiente a su inscripción.",
   "Lower monthly premiums for a private health plan, based on your income.": "Primas mensuales más bajas para un plan médico privado, según sus ingresos.",
@@ -1475,6 +1489,7 @@ function showScreen(screenNumber) {
     [1,2,3,4,5].map(step => `<span class="${step <= stepsDone ? "done" : ""}"></span>`).join("");
 
   if (currentScreen === RESULTS_SCREEN) renderResults();
+  if (currentScreen === LETTER_SCREEN) letterStateSelect.value = form.state.value;   // keep the letter screen's state in step
   saveAnswers();
   const heading = screens.find(screen => Number(screen.dataset.screen) === currentScreen).querySelector("h1, h2");
   if (heading) heading.focus({ preventScroll: true });
@@ -1540,7 +1555,8 @@ function compareMatches(first, second) {
 function getStartHereTip(answers, matchedIds) {
   if (!matchedIds.includes("snap")) return "";
   const californiaTip = answers.state === "CA" ? " " + t("In California, one BenefitsCal application covers CalFresh, Medi-Cal and CalWORKs.") : "";
-  return " " + t("Tip: getting SNAP also qualifies you for free school meals and Lifeline.") + californiaTip;
+  const snapTip = answers.children5to18 > 0 ? t("Tip: getting SNAP also qualifies you for free school meals and Lifeline.") : t("Tip: getting SNAP also qualifies you for Lifeline.");
+  return " " + snapTip + californiaTip;
 }
 
 // Main render: check every program, then draw today's steps, the top 3, the rest, and documents
@@ -1681,7 +1697,7 @@ function renderLetterGuidance() {
       <div class="appeal-box">
         <h3>${t("If you want to appeal")}</h3>
         <p><strong>${t("Deadline:")}</strong> ${appeal.deadline}</p>
-        <p><strong>${t("Keep your benefits:")}</strong> ${appeal.keepBenefits}</p>
+        ${appeal.askToKeepBenefits ? `<p><strong>${t("Keep your benefits:")}</strong> ${appeal.keepBenefits}</p>` : ""}
         <p>${appeal.howTo}</p>
         <a class="apply" href="${appeal.link}" target="_blank" rel="noopener">${appeal.linkText} ↗</a>
         <h3>${t("Write your request")}</h3>
