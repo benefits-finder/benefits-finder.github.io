@@ -10,7 +10,9 @@ const path = require("path");
 const pageText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageText.indexOf("// ===== LOGIC END"));
 const exportedNames = "PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLetterGuidance, buildAppealRequest, getLocalHelp, " +
-  "setLanguage, missingTranslations, SPANISH, DOCUMENTS, SITUATIONS, NOTICE_TYPES, LOCAL_HELP";
+  "setLanguage, missingTranslations, SPANISH, DOCUMENTS, SITUATIONS, NOTICE_TYPES, LOCAL_HELP, " +
+  "HOUSING_NOTICES, HOUSING_HELP, HOUSING_SOURCES, HOUSING_CHECKLIST_START, HOUSING_CHECKLIST_END, CALIFORNIA_COURT_HOLIDAYS, " +
+  "addCourtDays, addCalendarDays, getHousingGuidance, matchNoticeFromText, findDatesInText";
 const rules = new Function(logicText + "; return { " + exportedNames + " };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
@@ -173,7 +175,9 @@ const WORK_RULE_CASES = [
 const PRIVACY_CASES = [
   { name: "No outside stylesheets, scripts, fonts or images",
     actual: () => /<(link|script|img|iframe)\b[^>]*\b(href|src)="https?:|@import|url\(["']?https?:/i.test(pageText.slice(0, pageText.indexOf("<script>"))), expected: false },
-  { name: "No network calls in the script", actual: () => /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(pageText), expected: false }
+  { name: "No network calls in the script", actual: () => /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(pageText), expected: false },
+  // Photo reading loads its library, engine and language data from this site's vendor folder only
+  { name: "Photo reading loads only from this site", actual: () => /const OCR_FOLDER = new URL\("vendor\/tesseract\/", document\.baseURI\)/.test(pageText) && !/jsdelivr|unpkg|cdnjs/.test(pageText), expected: true }
 ];
 
 /* ---------- 4d. Local help ordering ---------- */
@@ -203,7 +207,55 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...WORK_RULE_CASES, ...PRIVACY_CASES, ...LOCAL_HELP_CASES]) {
+/* ---------- 4e. Housing notice helper: California deadline counting ----------
+   Each expected date was counted by hand from the rule named, using the
+   California court holiday calendars for 2026 and 2027.                       */
+const deadlineFor = (noticeId, receivedDate) => {
+  const guidance = rules.getHousingGuidance(noticeId, "CA", receivedDate, "2026-01-01");
+  return guidance.deadline ? guidance.deadline.date : "no deadline";
+};
+const HOUSING_CASES = [
+  // DRE's own example: a 3-day notice served the Friday before Labor Day runs Tue, Wed, Thu
+  { name: "3-day pay or quit skips weekend and Labor Day (DRE example)", actual: () => deadlineFor("payOrQuit", "2026-09-04"), expected: "2026-09-10" },
+  { name: "3-day pay or quit served Wednesday ends Monday", actual: () => deadlineFor("payOrQuit", "2026-12-02"), expected: "2026-12-07" },
+  { name: "3-day pay or quit skips Thanksgiving and the day after", actual: () => deadlineFor("payOrQuit", "2026-11-24"), expected: "2026-12-01" },
+  { name: "3-day perform or quit counts court days too", actual: () => deadlineFor("performOrQuit", "2026-12-23"), expected: "2026-12-29" },
+  // 3-day notice to quit (no cure): calendar days, a Sunday end moves to Monday
+  { name: "3-day quit counts calendar days, Sunday end moves to Monday", actual: () => deadlineFor("quitNoCure", "2026-12-03"), expected: "2026-12-07" },
+  { name: "3-day quit ending on a weekday stays put", actual: () => deadlineFor("quitNoCure", "2026-12-07"), expected: "2026-12-10" },
+  // 30-day notice ending on a Saturday moves to Monday
+  { name: "30-day notice ending Saturday moves to Monday", actual: () => deadlineFor("thirtyDay", "2026-11-26"), expected: "2026-12-28" },
+  // 60-day notice ending on Christmas Day 2026 (Friday) moves to Monday Dec 28
+  { name: "60-day notice ending on Christmas moves to the next court day", actual: () => deadlineFor("sixtyDay", "2026-10-26"), expected: "2026-12-28" },
+  // Court papers: 10 court days (CCP 1167, since January 2025)
+  { name: "Court papers: 10 court days", actual: () => deadlineFor("courtPapers", "2026-12-04"), expected: "2026-12-18" },
+  { name: "Court papers: skips Christmas and New Year's Day", actual: () => deadlineFor("courtPapers", "2026-12-18"), expected: "2027-01-05" },
+  // Farmworkers Day 2027 is uncertain, so it counts as a court day (earlier, safer date)
+  { name: "Court papers: uncertain 2027 Farmworkers Day counts as a court day", actual: () => deadlineFor("courtPapers", "2027-03-29"), expected: "2027-04-12" },
+  // Never guess past the holiday list
+  { name: "No date when the count runs past our holiday list", actual: () => deadlineFor("courtPapers", "2027-12-27"), expected: null },
+  { name: "No date before our holiday list starts", actual: () => deadlineFor("payOrQuit", "2025-12-30"), expected: null },
+  // Notices with no count, and states other than California, never get a date
+  { name: "Sheriff's notice has no counted date (it's printed on the notice)", actual: () => deadlineFor("sheriffNotice", "2026-12-04"), expected: "no deadline" },
+  { name: "No date counted outside California", actual: () => rules.getHousingGuidance("payOrQuit", "TX", "2026-12-04", "2026-12-04").deadline, expected: null },
+  { name: "Asks for the date when it's missing", actual: () => rules.getHousingGuidance("payOrQuit", "CA", "", "2026-12-04").needsDate, expected: true },
+  { name: "A passed date says so", actual: () => rules.getHousingGuidance("payOrQuit", "CA", "2026-11-02", "2026-12-04").deadline.notes[0].startsWith("This date has already passed"), expected: true },
+  { name: "Every counted date asks to confirm with legal aid", actual: () => rules.getHousingGuidance("thirtyDay", "CA", "2026-12-04", "2026-12-04").deadline.notes.some(note => note.includes("confirm this date with legal aid")), expected: true },
+  { name: "Checklist includes the key date", actual: () => rules.getHousingGuidance("payOrQuit", "CA", "2026-12-02", "2026-12-01").checklist.some(line => line.startsWith("By Monday, December 7, 2026")), expected: true },
+  // Help links: California gets LawHelpCA and the court guide, other states get lawhelp.org
+  { name: "California housing help starts with LawHelpCA", actual: () => rules.getHousingGuidance("payOrQuit", "CA", "", "").help[0].link, expected: "https://www.lawhelpca.org" },
+  { name: "Other states get no California-only help", actual: () => rules.getHousingGuidance("payOrQuit", "TX", "", "").help.some(help => help.californiaOnly), expected: false },
+  // Reading a photo: words on the page pick the notice type; dates are found as written
+  { name: "Photo text: 3-day pay or quit", actual: () => rules.matchNoticeFromText("THREE-DAY NOTICE TO\nPAY RENT OR QUIT"), expected: "payOrQuit" },
+  { name: "Photo text: summons", actual: () => rules.matchNoticeFromText("SUMMONS (CITACION JUDICIAL) UNLAWFUL DETAINER-EVICTION"), expected: "courtPapers" },
+  { name: "Photo text: sheriff's notice beats unlawful detainer", actual: () => rules.matchNoticeFromText("Unlawful detainer case. NOTICE TO VACATE"), expected: "sheriffNotice" },
+  { name: "Photo text: 60-day notice", actual: () => rules.matchNoticeFromText("Sixty-Day Notice of Termination of Tenancy"), expected: "sixtyDay" },
+  { name: "Photo text: 3-day notice to quit", actual: () => rules.matchNoticeFromText("3-Day Notice to Quit for nuisance"), expected: "quitNoCure" },
+  { name: "Photo text: nothing matched", actual: () => rules.matchNoticeFromText("Happy holidays from the management"), expected: "" },
+  { name: "Photo text: dates found as written", actual: () => rules.findDatesInText("Served Dec. 4, 2026. Due 12/09/2026 or 9 de diciembre de 2026").join(" | "), expected: "Dec. 4, 2026 | 12/09/2026 | 9 de diciembre de 2026" }
+];
+
+for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...WORK_RULE_CASES, ...PRIVACY_CASES, ...LOCAL_HELP_CASES, ...HOUSING_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
@@ -230,6 +282,9 @@ Object.values(rules.DOCUMENTS).forEach(text => neededEnglish.add(text));
 rules.SITUATIONS.forEach(([, label]) => neededEnglish.add(label));
 rules.NOTICE_TYPES.forEach(notice => neededEnglish.add(notice.label));
 rules.LOCAL_HELP.forEach(help => [help.title, help.text, help.linkText].forEach(text => neededEnglish.add(text)));
+rules.HOUSING_HELP.forEach(help => [help.title, help.text, help.linkText].forEach(text => neededEnglish.add(text)));
+rules.HOUSING_NOTICES.forEach(notice => [notice.label, notice.meaning, ...notice.steps].forEach(text => neededEnglish.add(text)));
+[...rules.HOUSING_CHECKLIST_START, ...rules.HOUSING_CHECKLIST_END].forEach(text => neededEnglish.add(text));
 
 for (const english of neededEnglish) if (rules.SPANISH[english] === undefined) rules.missingTranslations.add(english);
 
@@ -249,6 +304,12 @@ for (const testCase of TEST_CASES) {
   rules.getUrgentActions(answers);
 }
 rules.getUrgentActions(makeAnswers(EVERY_BOX));
+for (const notice of rules.HOUSING_NOTICES) {
+  rules.getHousingGuidance(notice.id, "CA", "2026-11-02", "2026-12-04");   // a passed date, so every note is built
+  rules.getHousingGuidance(notice.id, "CA", "2027-12-27", "2026-12-04");   // past the holiday list
+  rules.getHousingGuidance(notice.id, "TX", "2026-12-04", "2026-12-04");
+}
+rules.getHousingGuidance("courtPapers", "CA", "2026-12-04", "2026-12-04");
 rules.setLanguage("en");
 
 if (rules.missingTranslations.size === 0) console.log("ok    Every English text has a Spanish translation");
