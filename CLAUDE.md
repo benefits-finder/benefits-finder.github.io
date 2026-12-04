@@ -37,6 +37,7 @@ To add a program, add one object to `PROGRAMS`. A new question needs a form fiel
 - **Yearly figures:**
   - Each January, update `POVERTY_LINE` from the HHS poverty guidelines and `SSI_RULES` from SSA.
   - Each January, also update `EITC_TABLE` from the IRS revenue procedure for that tax year.
+  - Each January, also update `CALIFORNIA_TAX_CREDITS` from the FTB CalEITC page once the new tax year's amounts are posted.
   - Each October, update `SNAP_RULES` from USDA's cost-of-living memo.
   - Keep the year labels and source links in the footer in step with these figures.
 - **Approximate thresholds:** the TANF, housing, LIHEAP and EITC thresholds are deliberate approximations, so they return "maybe" rather than "likely". Only link to official government application portals.
