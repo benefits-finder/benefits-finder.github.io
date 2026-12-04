@@ -97,6 +97,13 @@ button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;
 .why{background:var(--teal-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
 .apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--teal);color:var(--card);font-weight:700;text-decoration:none}
 .fold{margin-top:14px}
+.letter-link{margin-top:22px}
+.guide-card{margin-top:16px}
+.guide-card h3{font-size:20px;margin:18px 0 6px}.guide-card h3:first-child{margin-top:0}
+.guide-card ol{padding-left:22px;margin:0}.guide-card li{margin:6px 0}
+.appeal-box{background:var(--apricot-tint);border-radius:14px;padding:16px 18px;margin-top:18px}
+textarea{width:100%;font:inherit;font-size:16px;min-height:170px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=text]{width:100%;font:inherit;font-size:17px;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--teal);padding:8px 0}
 .docs label{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
 .docs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--teal)}
@@ -124,7 +131,7 @@ footer ul{padding-left:20px;margin:6px 0}
       <h1 tabindex="-1">You don't have to figure this out alone.</h1>
       <p class="lead">Answer a few simple questions and we'll show you which help you can likely get, what to bring, and where to apply. It takes about 3 minutes.</p>
       <div class="reassure">Nothing you type is saved anywhere but this device. You can skip anything you're not sure about.</div>
-      <div class="nav"><button type="button" class="primary" data-next>Let's start</button></div>
+      <div class="nav"><button type="button" class="link" data-open-letter>I got a letter I don't understand</button><button type="button" class="primary" data-next>Let's start</button></div>
     </section>
 
     <!-- ===== Screen 1: urgent needs ===== -->
@@ -211,7 +218,33 @@ footer ul{padding-left:20px;margin:6px 0}
     <div id="topPrograms"></div>
     <div id="morePrograms"></div>
     <div id="combinedDocs"></div>
+    <p class="section-note letter-link">Got a letter from an agency? <button type="button" class="link" data-open-letter>Get help understanding it</button></p>
     <div class="nav"><button type="button" id="editButton">Change my answers</button><button type="button" class="link" id="clearButton">Start over</button></div>
+  </section>
+
+  <!-- ===== Screen 7: letter and appeal helper ===== -->
+  <section class="screen" data-screen="7" hidden>
+    <div class="card">
+      <h2 tabindex="-1">Got a letter you're not sure about?</h2>
+      <p class="lead">Pick what it says and which program it's from. We'll explain it in plain words and tell you what to do next.</p>
+      <label class="field" for="letterState">Your state</label>
+      <select id="letterState"></select>
+      <label class="field" for="noticeType">What does the letter say?</label>
+      <select id="noticeType"><option value="">Choose one</option></select>
+      <label class="field" for="noticeProgram">Which program is it from?</label>
+      <select id="noticeProgram">
+        <option value="">Choose one</option>
+        <option value="snap">SNAP / CalFresh (food)</option>
+        <option value="medicaid">Medicaid / Medi-Cal (health)</option>
+        <option value="tanf">Cash aid (TANF / CalWORKs)</option>
+        <option value="ssi">SSI (Social Security)</option>
+        <option value="unemployment">Unemployment</option>
+        <option value="other">Something else</option>
+      </select>
+      <div class="reassure">Letters can feel scary. Most can be sorted out with one call or one form, and you never have to pay for help.</div>
+    </div>
+    <div id="letterGuidance"></div>
+    <div class="nav"><button type="button" id="letterBackButton">Back</button></div>
   </section>
 
   <!-- ===== Footer: help today, honesty note, sources ===== -->
@@ -752,6 +785,124 @@ function getUrgentActions(answers) {
   return actions;
 }
 
+/* =====================================================================
+   5b. LETTER HELPER: what a notice means, what to do, and how to appeal
+   ===================================================================== */
+
+// Kinds of letters people get, in plain words
+const NOTICE_TYPES = [
+  { id: "needInfo", label: "They need more information or documents",
+    meaning: "Your case is still open. The agency is asking for proof before it can decide. This is normal and doesn't mean you were turned down.",
+    steps: ["Find the due date on the letter. It's often only 10 days away.",
+            "Send copies, never originals, of what they ask for. Upload, fax, mail or drop off, and keep a copy or photo for yourself.",
+            "If you can't get a document in time, call before the due date and ask for more time. The agency must help you get papers you can't get yourself.",
+            "Write down the date you sent everything and the name of anyone you spoke with."],
+    canAppeal: false },
+  { id: "interview", label: "They scheduled an interview",
+    meaning: "An interview is a normal step, usually a short phone call to go over your application.",
+    steps: ["Put the date and time somewhere you'll see it, and keep your phone on and charged.",
+            "Have your income, rent and bills nearby during the call.",
+            "If you miss it or can't make it, call right away to reschedule. Missing it without calling is a common reason applications get denied."],
+    canAppeal: false },
+  { id: "renew", label: "It's time to renew or send a report",
+    meaning: "To keep getting help, you need to confirm your information by a deadline. If you don't, benefits stop even if you still qualify.",
+    steps: ["Find the due date and send the form before then, online if you can.",
+            "Report any changes in income, address or who lives with you.",
+            "If your benefits already stopped because you missed it, renew right away. Many programs restart without a full new application if you act within about 30 to 90 days."],
+    canAppeal: false },
+  { id: "denied", label: "My application was denied",
+    meaning: "The agency decided you don't qualify, or it couldn't finish your case. The letter must say why. Many denials are for missing paperwork, not because you don't qualify.",
+    steps: ["Find the reason on the letter. If it says missing documents or a missed interview, call and ask whether you can send them now, or simply apply again.",
+            "If you think the decision is wrong, you have the right to appeal. Appeals are free and many are won.",
+            "Free legal aid can help you, especially for disability, eviction or large amounts of money."],
+    canAppeal: true },
+  { id: "reduced", label: "My benefits will be cut or stopped",
+    meaning: "The agency plans to lower or end your benefits on a date shown in the letter. If you act before that date, you can often keep your benefits while you appeal.",
+    steps: ["Find the date the change takes effect. Acting before it matters most.",
+            "Check the reason. If they have wrong information, like income you no longer get, tell them and send proof.",
+            "If you disagree, ask for a hearing before the change date and say you want to keep your benefits while you wait."],
+    canAppeal: true },
+  { id: "overpaid", label: "They say I was overpaid and owe money",
+    meaning: "The agency believes you got more than you should have. You can question the amount, the reason, or ask for a payment plan or for the debt to be reduced.",
+    steps: ["Don't ignore it. Check whether the amount and the dates make sense.",
+            "If it was the agency's mistake or you can't afford to pay, ask for a lower payment plan or a hardship waiver.",
+            "If you disagree with it, you can ask for a hearing. Legal aid can help a lot with these."],
+    canAppeal: true },
+  { id: "approved", label: "I was approved",
+    meaning: "Good news: you're getting help. It's still worth checking the details.",
+    steps: ["Check that the amount and household size are right. If something looks wrong, you can still appeal the amount.",
+            "Note your renewal date so benefits don't stop by surprise.",
+            "Report changes like new income or a move, usually within 10 days."],
+    canAppeal: true }
+];
+
+// Programs you can appeal, with deadlines and how to ask
+const APPEAL_RULES = {
+  snap: { name: "SNAP (food benefits)", californiaName: "CalFresh", requestWords: "a fair hearing",
+    deadline: "You have up to 90 days from the date on the letter to ask for a fair hearing.",
+    keepBenefits: "To keep your benefits while you wait, ask before the date the change takes effect (usually within 10 days)." },
+  medicaid: { name: "Medicaid", californiaName: "Medi-Cal", requestWords: "a fair hearing",
+    deadline: "Most states give you 30 to 90 days; the letter tells you exactly how long. California gives 90 days.",
+    keepBenefits: "To keep your coverage while you wait, ask before the date the change takes effect." },
+  tanf: { name: "Cash aid (TANF)", californiaName: "CalWORKs", requestWords: "a fair hearing",
+    deadline: "Each state sets the deadline, often 30 to 90 days; it's on the letter. California gives 90 days.",
+    keepBenefits: "To keep your aid while you wait, ask before the date the change takes effect." },
+  ssi: { name: "SSI", requestWords: "reconsideration",
+    deadline: "You have 60 days from when you get the letter to ask for reconsideration (Social Security adds 5 days for mail).",
+    keepBenefits: "If your payments are being cut or stopped, appeal within 10 days to keep getting them while you wait.",
+    link: "https://www.ssa.gov/apply/appeal-decision-we-made", linkText: "Appeal with Social Security" },
+  unemployment: { name: "Unemployment", requestWords: "an appeal",
+    deadline: "Deadlines are short, often 10 to 30 days; it's on the letter. California gives 30 days.",
+    keepBenefits: "Keep certifying for benefits every week or two while you appeal, or you may lose those weeks.",
+    link: "https://www.careeronestop.org/LocalHelp/UnemploymentBenefits/find-unemployment-benefits.aspx", linkText: "Find your state's unemployment office",
+    californiaLink: "https://edd.ca.gov/en/unemployment/appeals/", californiaLinkText: "Appeal with California EDD" }
+};
+
+// California's state hearing office handles CalFresh, Medi-Cal and CalWORKs appeals
+const CALIFORNIA_HEARING = {
+  link: "https://www.cdss.ca.gov/hearingrequests",
+  linkText: "Ask for a California state hearing",
+  phone: "1-800-743-8525"
+};
+
+// Put together the guidance for one letter: what it means, steps, and appeal details
+function getLetterGuidance(noticeId, programId, stateCode) {
+  const notice = NOTICE_TYPES.find(type => type.id === noticeId);
+  if (!notice) return null;
+  const guidance = { meaning: notice.meaning, steps: notice.steps, appeal: null };
+  const rule = APPEAL_RULES[programId];
+  if (!notice.canAppeal || !rule) return guidance;
+
+  // Where and how to ask for a hearing
+  const inCalifornia = stateCode === "CA";
+  const usesCaliforniaHearing = inCalifornia && ["snap", "medicaid", "tanf"].includes(programId);
+  let link = rule.link || "https://www.lawhelp.org";
+  let linkText = rule.linkText || "Find free legal help with your appeal";
+  let howTo = "Your letter explains how to ask for a hearing, usually by phone, online, mail or in person. Asking can be as simple as saying \"I want a hearing.\"";
+  if (usesCaliforniaHearing) {
+    link = CALIFORNIA_HEARING.link;
+    linkText = CALIFORNIA_HEARING.linkText;
+    howTo = `In California you can ask online, by calling ${CALIFORNIA_HEARING.phone}, or by mailing the back of your notice.`;
+  }
+  if (inCalifornia && rule.californiaLink) {
+    link = rule.californiaLink;
+    linkText = rule.californiaLinkText;
+  }
+
+  const programName = inCalifornia && rule.californiaName ? rule.californiaName : rule.name;
+  guidance.appeal = { programName, requestWords: rule.requestWords, deadline: rule.deadline, keepBenefits: rule.keepBenefits, howTo, link, linkText };
+  return guidance;
+}
+
+// Draft a short, plain hearing request the person can copy
+function buildAppealRequest(appeal, letterDate, reason) {
+  const dateText = letterDate ? ` dated ${letterDate}` : "";
+  const reasonText = reason ? ` I disagree because ${reason.trim().replace(/\.$/, "")}.` : "";
+  return `I want ${appeal.requestWords} about the ${appeal.programName} notice${dateText}.${reasonText} ` +
+    "Please keep my benefits the same while I wait for the hearing. " +
+    "Please send me a copy of my case file and the rules used to make this decision.";
+}
+
 // ===== LOGIC END =====
 
 /* =====================================================================
@@ -762,6 +913,8 @@ const STORAGE_KEY = "benefitsFinderAnswers.v3";
 const DOCS_KEY = "benefitsFinderDocsChecked";
 const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
 const RESULTS_SCREEN = 6;
+const LETTER_SCREEN = 7;
+let screenBeforeLetter = 0;   // where "Back" on the letter screen returns to
 const form = document.getElementById("questionnaire");
 const screens = [...document.querySelectorAll(".screen")];
 let currentScreen = 0;
@@ -823,18 +976,20 @@ function saveCheckedDocs(checkedDocs) {
 
 // Show one screen, update the progress path, and move focus to its heading
 function showScreen(screenNumber) {
-  currentScreen = Math.max(0, Math.min(screenNumber, RESULTS_SCREEN));
+  currentScreen = Math.max(0, Math.min(screenNumber, LETTER_SCREEN));
   screens.forEach(screen => { screen.hidden = Number(screen.dataset.screen) !== currentScreen; });
-  form.hidden = currentScreen === RESULTS_SCREEN;
+  form.hidden = currentScreen >= RESULTS_SCREEN;
 
-  // Progress path: 5 segments for the 5 question steps
+  // Progress path: 5 segments for the 5 question steps (hidden on the letter helper)
+  const progressBar = document.getElementById("progressBar");
   const stepsDone = Math.min(currentScreen, 5);
-  document.getElementById("progressBar").innerHTML =
+  progressBar.hidden = currentScreen === LETTER_SCREEN;
+  progressBar.innerHTML =
     [1,2,3,4,5].map(step => `<span class="${step <= stepsDone ? "done" : ""}"></span>`).join("");
 
   if (currentScreen === RESULTS_SCREEN) renderResults();
   saveAnswers();
-  const heading = screens[currentScreen].querySelector("h1, h2");
+  const heading = screens.find(screen => Number(screen.dataset.screen) === currentScreen).querySelector("h1, h2");
   if (heading) heading.focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 }
@@ -986,6 +1141,97 @@ document.addEventListener("click", async event => {
   const note = document.getElementById("copiedNote");
   try { await navigator.clipboard.writeText("Papers to gather\n" + lines.join("\n")); note.textContent = "Copied"; }
   catch (error) { note.textContent = "Couldn't copy; select the list and copy it by hand."; }
+});
+
+/* =====================================================================
+   9b. LETTER HELPER SCREEN
+   ===================================================================== */
+
+// The letter screen has its own state picker, kept in step with the main form
+const letterStateSelect = document.getElementById("letterState");
+letterStateSelect.innerHTML = document.getElementById("state").innerHTML;
+letterStateSelect.addEventListener("change", () => {
+  form.state.value = letterStateSelect.value;
+  saveAnswers();
+  renderLetterGuidance();
+});
+
+// Fill the "What does the letter say?" list
+document.getElementById("noticeType").innerHTML +=
+  NOTICE_TYPES.map(type => `<option value="${type.id}">${type.label}</option>`).join("");
+
+// Draw the explanation, next steps and (if it applies) the appeal helper
+function renderLetterGuidance() {
+  const noticeId = document.getElementById("noticeType").value;
+  const programId = document.getElementById("noticeProgram").value;
+  const guidanceBox = document.getElementById("letterGuidance");
+  const guidance = getLetterGuidance(noticeId, programId, form.state.value);
+  if (!guidance || !programId) { guidanceBox.innerHTML = ""; return; }
+
+  const stepsHtml = guidance.steps.map(step => `<li>${step}</li>`).join("");
+  let appealHtml = "";
+  if (guidance.appeal) {
+    const appeal = guidance.appeal;
+    appealHtml = `
+      <div class="appeal-box">
+        <h3>If you want to appeal</h3>
+        <p><strong>Deadline:</strong> ${appeal.deadline}</p>
+        <p><strong>Keep your benefits:</strong> ${appeal.keepBenefits}</p>
+        <p>${appeal.howTo}</p>
+        <a class="apply" href="${appeal.link}" target="_blank" rel="noopener">${appeal.linkText} ↗</a>
+        <h3>Write your request</h3>
+        <p class="section-note">Fill these in if you like. Nothing leaves this device; copy the text into the form, an email or a letter.</p>
+        <label class="field" for="letterDate">Date on the letter</label>
+        <input type="text" id="letterDate" placeholder="For example, December 1, 2026">
+        <label class="field" for="appealReason">Why you disagree, in your own words</label>
+        <input type="text" id="appealReason" placeholder="For example, my income went down in November">
+        <label class="field" for="appealText">Your request</label>
+        <textarea id="appealText" readonly></textarea>
+        <p><button type="button" id="copyAppealButton">Copy request</button><span class="copied" id="appealCopiedNote"></span></p>
+      </div>`;
+  } else if (programId === "other" && NOTICE_TYPES.find(type => type.id === noticeId).canAppeal) {
+    appealHtml = `<div class="appeal-box"><h3>If you want to appeal</h3><p>The letter must say how and by when to appeal. Free legal aid can help: <a href="https://www.lawhelp.org" target="_blank" rel="noopener">lawhelp.org</a>.</p></div>`;
+  }
+
+  guidanceBox.innerHTML = `
+    <div class="card guide-card">
+      <h3>What it means</h3>
+      <p>${guidance.meaning}</p>
+      <h3>What to do</h3>
+      <ol>${stepsHtml}</ol>
+      ${appealHtml}
+    </div>`;
+  updateAppealText();
+}
+
+// Keep the request text in step with the date and reason fields
+function updateAppealText() {
+  const textBox = document.getElementById("appealText");
+  if (!textBox) return;
+  const guidance = getLetterGuidance(document.getElementById("noticeType").value, document.getElementById("noticeProgram").value, form.state.value);
+  textBox.value = buildAppealRequest(guidance.appeal, document.getElementById("letterDate").value, document.getElementById("appealReason").value);
+}
+
+// Open the letter helper from the welcome or results screen, and go back
+document.addEventListener("click", event => {
+  if (!event.target.closest("[data-open-letter]")) return;
+  screenBeforeLetter = currentScreen;
+  letterStateSelect.value = form.state.value;
+  showScreen(LETTER_SCREEN);
+});
+document.getElementById("letterBackButton").addEventListener("click", () => showScreen(screenBeforeLetter));
+
+// Redraw when the letter type or program changes; update the request as they type
+document.getElementById("noticeType").addEventListener("change", renderLetterGuidance);
+document.getElementById("noticeProgram").addEventListener("change", renderLetterGuidance);
+document.getElementById("letterGuidance").addEventListener("input", updateAppealText);
+
+// Copy the hearing request
+document.addEventListener("click", async event => {
+  if (event.target.id !== "copyAppealButton") return;
+  const note = document.getElementById("appealCopiedNote");
+  try { await navigator.clipboard.writeText(document.getElementById("appealText").value); note.textContent = "Copied"; }
+  catch (error) { note.textContent = "Couldn't copy; select the text and copy it by hand."; }
 });
 
 /* =====================================================================

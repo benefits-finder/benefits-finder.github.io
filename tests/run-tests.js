@@ -9,7 +9,7 @@ const path = require("path");
 /* ---------- 1. Load the rules out of index.html ---------- */
 const pageText = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageText.indexOf("// ===== LOGIC END"));
-const rules = new Function(logicText + "; return { PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions };")();
+const rules = new Function(logicText + "; return { PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLetterGuidance, buildAppealRequest };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
 const BLANK_ANSWERS = {
@@ -89,6 +89,23 @@ const NUMBER_CASES = [
   { name: "SSI full payment", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 994 }
 ];
 
+/* ---------- 4c. Letter helper checks ---------- */
+const LETTER_CASES = [
+  // Requests for documents can't be appealed; they just need answering
+  { name: "Document request has no appeal box", actual: () => rules.getLetterGuidance("needInfo", "snap", "CA").appeal, expected: null },
+  // California CalFresh denials go to the CDSS state hearing office
+  { name: "CA CalFresh denial uses state hearing link", actual: () => rules.getLetterGuidance("denied", "snap", "CA").appeal.link, expected: "https://www.cdss.ca.gov/hearingrequests" },
+  { name: "CA uses the name CalFresh", actual: () => rules.getLetterGuidance("denied", "snap", "CA").appeal.programName, expected: "CalFresh" },
+  // Outside California, SNAP appeals point to free legal help
+  { name: "Texas SNAP denial points to legal aid", actual: () => rules.getLetterGuidance("denied", "snap", "TX").appeal.link, expected: "https://www.lawhelp.org" },
+  // SSI's first appeal step is reconsideration, wherever you live
+  { name: "SSI appeal goes to Social Security", actual: () => rules.getLetterGuidance("reduced", "ssi", "CA").appeal.link, expected: "https://www.ssa.gov/apply/appeal-decision-we-made" },
+  { name: "CA unemployment appeal goes to EDD", actual: () => rules.getLetterGuidance("denied", "unemployment", "CA").appeal.link, expected: "https://edd.ca.gov/en/unemployment/appeals/" },
+  // The drafted request uses the right words and the person's details
+  { name: "SSI request asks for reconsideration",
+    actual: () => rules.buildAppealRequest(rules.getLetterGuidance("denied", "ssi", "TX").appeal, "May 1", "I am disabled.").startsWith("I want reconsideration about the SSI notice dated May 1. I disagree because I am disabled."), expected: true }
+];
+
 /* ---------- 5. Run everything and report ---------- */
 let failureCount = 0;
 function fail(message) { failureCount++; console.log("FAIL  " + message); }
@@ -109,7 +126,7 @@ for (const testCase of TEST_CASES) {
   if (passed) console.log("ok    " + testCase.name);
 }
 
-for (const numberCase of NUMBER_CASES) {
+for (const numberCase of [...NUMBER_CASES, ...LETTER_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
