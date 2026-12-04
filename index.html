@@ -110,11 +110,31 @@ button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;
 .guide-card ol{padding-left:22px;margin:0}.guide-card li{margin:6px 0}
 .appeal-box{background:var(--apricot-tint);border-radius:14px;padding:16px 18px;margin-top:18px}
 textarea{width:100%;font:inherit;font-size:16px;min-height:170px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-input[type=text]{width:100%;font:inherit;font-size:17px;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=text],input[type=date]{width:100%;font:inherit;font-size:17px;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .fold>summary{cursor:pointer;min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--teal);padding:8px 0}
 .docs label{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
 .docs input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--teal)}
 .copied{color:var(--teal);font-size:15px;margin-left:10px}
+
+/* ---------- Housing notice helper ---------- */
+.side-doors{display:flex;flex-wrap:wrap;gap:0 18px;margin:10px 0 0}
+.photo-box{border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:20px}
+.photo-box h3{font-size:18px}
+.photo-button{display:inline-flex;align-items:center;min-height:50px;margin-top:10px;padding:10px 22px;border-radius:999px;border:2px solid var(--teal);color:var(--teal);font-weight:700;cursor:pointer}
+.photo-button:focus-within,#noticePhoto:focus-visible+.photo-status{outline:3px solid var(--apricot)}
+.photo-status{font-size:15px;color:var(--soft);margin:10px 0 0}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.date-box{background:var(--apricot-tint);border-radius:14px;padding:16px 18px;margin-top:18px}
+.date-box .big-date{font-size:24px;font-weight:800;line-height:1.25;margin:4px 0 8px}
+.date-box p{margin:8px 0;font-size:15px}
+.read-text{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:260px;overflow:auto}
+mark{background:var(--apricot-tint);color:inherit;border-bottom:2px solid var(--apricot)}
+.not-advice{font-size:15px;color:var(--soft);margin-top:18px}
+@media print{
+  .topbar,.progress,footer,.no-print,button{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.help-card{box-shadow:none;border-color:#999}
+}
 
 /* ---------- Footer help ---------- */
 footer{color:var(--soft);font-size:15px}
@@ -138,7 +158,8 @@ footer ul{padding-left:20px;margin:6px 0}
       <h1 tabindex="-1" data-i18n>You don't have to figure this out alone.</h1>
       <p class="lead" data-i18n>Answer a few simple questions and we'll show you which help you can likely get, what to bring, and where to apply. It takes about 3 minutes.</p>
       <div class="reassure" data-i18n>Nothing you type is saved anywhere but this device. You can skip anything you're not sure about.</div>
-      <div class="nav"><button type="button" class="link" data-open-letter data-i18n>I got a letter I don't understand</button><button type="button" class="primary" data-next data-i18n>Let's start</button></div>
+      <div class="nav"><button type="button" class="primary" data-next data-i18n>Let's start</button></div>
+      <p class="side-doors"><button type="button" class="link" data-open-letter data-i18n>I got a letter I don't understand</button><button type="button" class="link" data-open-housing data-i18n>I got a rent or eviction notice</button></p>
     </section>
 
     <!-- ===== Screen 1: urgent needs ===== -->
@@ -227,6 +248,7 @@ footer ul{padding-left:20px;margin:6px 0}
     <div id="combinedDocs"></div>
     <div id="localHelp"></div>
     <p class="section-note letter-link"><span data-i18n>Got a letter from an agency?</span> <button type="button" class="link" data-open-letter data-i18n>Get help understanding it</button></p>
+    <p class="section-note"><span data-i18n>Got a notice from your landlord or the court?</span> <button type="button" class="link" data-open-housing data-i18n>Make a plan for it</button></p>
     <div class="nav"><button type="button" id="editButton" data-i18n>Change my answers</button><button type="button" class="link" id="clearButton" data-i18n>Start over</button></div>
   </section>
 
@@ -249,10 +271,37 @@ footer ul{padding-left:20px;margin:6px 0}
         <option value="unemployment" data-i18n>Unemployment</option>
         <option value="other" data-i18n>Something else</option>
       </select>
+      <p class="section-note"><span data-i18n>Is it from your landlord or a court?</span> <button type="button" class="link" data-open-housing data-i18n>Use the housing notice helper</button></p>
       <div class="reassure" data-i18n>Letters can feel scary. Most can be sorted out with one call or one form, and you never have to pay for help.</div>
     </div>
     <div id="letterGuidance"></div>
     <div class="nav"><button type="button" id="letterBackButton" data-i18n>Back</button></div>
+  </section>
+
+  <!-- ===== Screen 8: housing notice helper (eviction prevention, California first) ===== -->
+  <section class="screen" data-screen="8" hidden>
+    <div class="card no-print">
+      <h2 tabindex="-1" data-i18n>Got a notice from your landlord or the court?</h2>
+      <p class="lead" data-i18n>Tell us what kind of notice it is and when you got it. We'll explain it in plain words, count the key date, and help you make a plan.</p>
+      <div class="reassure" data-i18n>A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. You have time to get help.</div>
+      <label class="field" for="housingState" data-i18n>Your state</label>
+      <select id="housingState"></select>
+      <div class="photo-box no-print">
+        <h3 data-i18n>Read it from a photo (optional)</h3>
+        <p class="hint" data-i18n>The photo is read right here on your device. It is never uploaded or saved. The first time can take a minute.</p>
+        <label class="photo-button" for="noticePhoto" data-i18n>Choose or take a photo</label>
+        <input type="file" id="noticePhoto" accept="image/*" class="visually-hidden">
+        <p class="photo-status" id="photoStatus" aria-live="polite"></p>
+        <div id="photoFindings"></div>
+      </div>
+      <label class="field" for="housingNoticeType" data-i18n>What kind of notice is it?</label>
+      <select id="housingNoticeType"><option value="" data-i18n>Choose one</option></select>
+      <label class="field" for="noticeReceivedDate"><span data-i18n>When did you get it?</span>
+        <span class="hint" data-i18n>The day it was handed to you, left with someone, or posted on your door. If it was also mailed, use the earlier date.</span></label>
+      <input type="date" id="noticeReceivedDate">
+    </div>
+    <div id="housingGuidance"></div>
+    <div class="nav no-print"><button type="button" id="housingBackButton" data-i18n>Back</button></div>
   </section>
 
   <!-- ===== Footer: help today, honesty note, sources ===== -->
@@ -1014,6 +1063,273 @@ function getLocalHelp(answers) {
 }
 
 /* =====================================================================
+   5e. HOUSING NOTICE HELPER (California first): what a landlord or court
+   notice means, the key date counted from California law, a checklist,
+   and free help. General information only, never legal advice.
+   Dates are counted only by the rules below and are always shown with
+   "confirm with legal aid". When we can't count safely, we say so.
+   ===================================================================== */
+
+// California court holidays, from the published calendars of California's
+// superior courts (e.g. sanbernardino.courts.ca.gov/court-holidays and
+// riverside.courts.ca.gov). Only days the courts agree on are listed.
+// Farmworkers Day 2027 is left out on purpose: SB 1394 moved it from
+// March 31 to April 10 (observed Friday April 9) and court calendars still
+// differ. Leaving a day out counts it as a court day, which gives an
+// earlier (safer) deadline, never a later one.
+// Each December, add the next year's holidays from the courts' calendars.
+const CALIFORNIA_COURT_HOLIDAYS = {
+  2026: ["2026-01-01", "2026-01-19", "2026-02-12", "2026-02-16", "2026-03-31", "2026-05-25", "2026-06-19",
+         "2026-07-03", "2026-09-07", "2026-09-25", "2026-11-11", "2026-11-26", "2026-11-27", "2026-12-25"],
+  2027: ["2027-01-01", "2027-01-18", "2027-02-12", "2027-02-15", "2027-05-31", "2027-06-18",
+         "2027-07-05", "2027-09-06", "2027-09-24", "2027-11-11", "2027-11-25", "2027-11-26", "2027-12-24", "2027-12-31"]
+};
+
+// Official places to read the rules behind each date
+const HOUSING_SOURCES = {
+  noticeRules: { link: "https://dre.ca.gov/Publications/ResourceGuidebook/gb11_terminations.html", text: "California Department of Real Estate: notices and how days are counted" },
+  courtAnswer: { link: "https://selfhelp.courts.ca.gov/eviction-tenant/respond", text: "California Courts: respond to an eviction case" }
+};
+
+// Kinds of housing notices, in plain words.
+// deadline.countBy: "courtDays" skips weekends and court holidays (CCP 1161(2), 1161(3), 1167);
+// "calendarDays" counts every day, then moves a weekend or holiday end to the next court day (CCP 12, 12a);
+// no deadline means the date is printed on the paper or there is no set count.
+const HOUSING_NOTICES = [
+  { id: "payOrQuit", label: "3-day notice to pay rent or quit (move out)",
+    meaning: "Your landlord says rent is unpaid. This is not an eviction yet. It starts a short clock: if the rent isn't paid in time, the landlord can then file a court case. Only a court can order you to leave.",
+    deadline: { countBy: "courtDays", days: 3, what: "Last day to pay the full rent shown on the notice", source: "noticeRules" },
+    steps: ["Check the amount. A 3-day notice can only ask for rent you actually owe, not late fees or other charges. If it looks wrong, tell legal aid.",
+            "If you can, pay the full amount by the deadline in the way the notice says, and get a receipt. The landlord doesn't have to accept part of the rent.",
+            "Call or text 211 today and ask about emergency rent help. Tell them you have a 3-day notice.",
+            "Call free legal aid, especially if you can't pay in time. Don't move out just because of this notice."] },
+  { id: "performOrQuit", label: "3-day notice to fix a problem (perform or quit)",
+    meaning: "Your landlord says you broke a rule in your lease, like a pet or noise rule, and gives you a short time to fix it. If you fix it in time, the notice ends there.",
+    deadline: { countBy: "courtDays", days: 3, what: "Last day to fix the problem named on the notice", source: "noticeRules" },
+    steps: ["Read exactly what the notice says you must fix.",
+            "Fix it by the deadline if you can, and keep proof, like photos, messages or receipts.",
+            "If you think the notice is wrong, write down why and call free legal aid."] },
+  { id: "quitNoCure", label: "3-day notice to quit (no chance to fix)",
+    meaning: "Your landlord says something happened that can't be fixed, like serious damage or illegal activity, and wants you to move out. The landlord still has to win a court case before you can be made to leave.",
+    deadline: { countBy: "calendarDays", days: 3, what: "The notice period ends", source: "noticeRules" },
+    steps: ["Call free legal aid right away. These notices are serious, and many have defenses.",
+            "If you've lived there more than a year, the law may require your landlord to give you a chance to fix the problem first. Ask legal aid.",
+            "Don't sign anything or agree to move out until you've talked with legal aid."] },
+  { id: "thirtyDay", label: "30-day notice to end the rental",
+    meaning: "Your landlord wants to end your rental agreement. A 30-day notice is used when you've lived there less than a year; after a year, it's usually 60 days.",
+    deadline: { countBy: "calendarDays", days: 30, what: "The notice period ends", source: "noticeRules" },
+    steps: ["Check how long you've lived there. If it's a year or more, a 30-day notice may be the wrong kind.",
+            "Ask legal aid whether your home is covered by just cause rules, including your city's rules.",
+            "Start looking for other housing and rent help now, just in case. 211 can help."] },
+  { id: "sixtyDay", label: "60-day notice to end the rental",
+    meaning: "Your landlord wants to end your rental agreement. A 60-day notice is used when you've lived there a year or more.",
+    deadline: { countBy: "calendarDays", days: 60, what: "The notice period ends", source: "noticeRules" },
+    steps: ["Ask legal aid whether your home is covered by just cause rules, including your city's rules.",
+            "If the reason is not your fault, like the owner moving in, ask whether you're owed relocation money.",
+            "Start looking for other housing and rent help now, just in case. 211 can help."] },
+  { id: "ninetyDay", label: "90-day notice to end the rental",
+    meaning: "A 90-day notice is often used when a subsidized rental, like Section 8, is ending, or after a home was sold in foreclosure.",
+    deadline: { countBy: "calendarDays", days: 90, what: "The notice period ends", source: "noticeRules" },
+    steps: ["If you have a housing voucher, call your housing authority today. Your voucher may move with you.",
+            "Ask legal aid whether your home is covered by just cause rules, including your city's rules.",
+            "Start looking for other housing now, just in case. 211 can help."] },
+  { id: "courtPapers", label: "Court papers: Summons and Complaint (unlawful detainer)",
+    meaning: "Your landlord has filed an eviction case in court. This is serious but you have rights: you can respond, tell your side, and ask for help. If you don't respond in time, you can lose automatically.",
+    deadline: { countBy: "courtDays", days: 10, what: "Last day to file your Answer (form UD-105) with the court", source: "courtAnswer" },
+    steps: ["Call free legal aid today. Tenants with a lawyer are far more likely to stay housed.",
+            "File an Answer (form UD-105) with the court by the deadline, even if you plan to move or settle. The court's self-help center can help you fill it out.",
+            "If you can't afford the filing fee, ask for a fee waiver (form FW-001).",
+            "Go to every court date. Keep all papers together."] },
+  { id: "sheriffNotice", label: "Notice to vacate from the sheriff (lockout date)",
+    meaning: "A court has ruled and the sheriff will come to remove people from the home on the date printed on the notice. It usually gives about 5 days. Act today.",
+    deadline: null,
+    steps: ["Call legal aid or the court's self-help center today. In some cases a court can give more time, but only if you act fast.",
+            "Pack important papers, ID, medicine and anything precious first.",
+            "Call or text 211 for shelter or a place to stay.",
+            "Ask legal aid how to get back belongings left behind."] },
+  { id: "lateRent", label: "A late-rent letter or reminder (not a formal notice)",
+    meaning: "This is a reminder, not an eviction. In California a landlord must give a proper written notice and win a court case before you can be made to leave, and only a sheriff can carry it out.",
+    deadline: null,
+    steps: ["Pay if you can, or ask your landlord for a payment plan and get it in writing.",
+            "Call or text 211 and ask about emergency rent help.",
+            "Keep copies of every letter, receipt and message."] },
+  { id: "lockout", label: "My landlord locked me out or shut off utilities",
+    meaning: "In California, a landlord can't change the locks, shut off utilities or remove your things to make you leave. Only a sheriff with a court order can remove you.",
+    deadline: null,
+    steps: ["Call free legal aid today.",
+            "Write down what happened and when, and take photos.",
+            "Call or text 211 if you need a safe place to stay tonight."] },
+  { id: "helpDenied", label: "My rent help or housing application was denied",
+    meaning: "A denial is often about missing papers or a full program, not about whether you deserve help. You can usually ask for the reason and a review.",
+    deadline: null,
+    steps: ["Find the reason on the letter. If it's missing papers, ask whether you can send them now or apply again.",
+            "The letter should say how to ask for a review and by when. These deadlines can be short, so ask right away and in writing.",
+            "Call or text 211 for other rent help programs, and free legal aid if you think the decision is wrong."] }
+];
+
+// Free help for housing notices. California entries show only for California.
+const HOUSING_HELP = [
+  { id: "lawhelpca", californiaOnly: true, title: "Free legal aid in California", text: "LawHelpCA lists free legal aid offices by city, county or ZIP code.", link: "https://www.lawhelpca.org", linkText: "Find legal aid near you" },
+  { id: "courtSelfHelp", californiaOnly: true, title: "California Courts self-help", text: "Free, official guides to eviction notices and court forms, and your court's self-help center.", link: "https://selfhelp.courts.ca.gov/eviction-tenant", linkText: "Open the eviction guide" },
+  { id: "sanDiego", californiaOnly: true, title: "In San Diego County", text: "Legal Aid Society of San Diego helps tenants facing eviction. Call 1-877-534-2524.", link: "https://www.lassd.org/eviction-defense/", linkText: "Legal Aid Society of San Diego" },
+  { id: "lawhelp", californiaOnly: false, title: "Free legal aid in other states", text: "Find free legal help for tenants in your state.", link: "https://www.lawhelp.org", linkText: "Find legal aid" },
+  { id: "rentHelp", californiaOnly: false, title: "Emergency rent help", text: "Call or text 211 any time. Ask about emergency rent help and programs that stop evictions.", link: "https://www.211.org", linkText: "Reach 211" }
+];
+
+// Checklist lines everyone with a housing notice should have
+const HOUSING_CHECKLIST_START = [
+  "Take photos of the notice, front and back, and keep the paper.",
+  "Write down the date you got it and how: handed to you, left with someone, posted or mailed."
+];
+const HOUSING_CHECKLIST_END = [
+  "Gather your lease, rent receipts or bank records, and messages with your landlord.",
+  "Call free legal aid and have the notice in front of you.",
+  "Call or text 211 and ask about emergency rent help."
+];
+
+// ---------- Date helpers. Dates are plain "YYYY-MM-DD" text, counted in UTC so time zones can't shift a day. ----------
+function parseIsoDate(isoDate) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) return null;
+  const date = new Date(isoDate + "T00:00:00Z");
+  return isNaN(date) ? null : date;
+}
+function toIsoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+function nextDay(isoDate) {
+  const date = parseIsoDate(isoDate);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return toIsoDate(date);
+}
+
+// A court day is a weekday that isn't a California court holiday.
+// Returns null for years we have no holiday list for, so we never guess.
+function isCaliforniaCourtDay(isoDate) {
+  const holidays = CALIFORNIA_COURT_HOLIDAYS[isoDate.slice(0, 4)];
+  if (!holidays) return null;
+  const weekday = parseIsoDate(isoDate).getUTCDay();
+  if (weekday === 0 || weekday === 6) return false;
+  return !holidays.includes(isoDate);
+}
+
+// Count court days: day 1 is the first court day after the start date
+function addCourtDays(startIsoDate, dayCount) {
+  if (!parseIsoDate(startIsoDate)) return null;
+  let currentDate = startIsoDate;
+  let courtDaysCounted = 0;
+  while (courtDaysCounted < dayCount) {
+    currentDate = nextDay(currentDate);
+    const isCourtDay = isCaliforniaCourtDay(currentDate);
+    if (isCourtDay === null) return null;
+    if (isCourtDay) courtDaysCounted++;
+  }
+  return currentDate;
+}
+
+// Count calendar days (day 1 is the day after the start), then move a
+// weekend or holiday end to the next court day
+function addCalendarDays(startIsoDate, dayCount) {
+  const startDate = parseIsoDate(startIsoDate);
+  if (!startDate) return null;
+  startDate.setUTCDate(startDate.getUTCDate() + dayCount);
+  let endDate = toIsoDate(startDate);
+  while (true) {
+    const isCourtDay = isCaliforniaCourtDay(endDate);
+    if (isCourtDay === null) return null;
+    if (isCourtDay) return endDate;
+    endDate = nextDay(endDate);
+  }
+}
+
+// A long, friendly date in the active language, e.g. "Friday, December 18, 2026"
+function formatLongDate(isoDate) {
+  const locale = activeLanguage === "es" ? "es-US" : "en-US";
+  return parseIsoDate(isoDate).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+// Work out the key date for one notice, or explain why we can't
+function getHousingDeadline(notice, receivedIsoDate, todayIsoDate) {
+  const rule = notice.deadline;
+  const date = rule.countBy === "courtDays" ? addCourtDays(receivedIsoDate, rule.days) : addCalendarDays(receivedIsoDate, rule.days);
+  const source = HOUSING_SOURCES[rule.source];
+  const deadline = { date, what: t(rule.what), sourceLink: source.link, sourceText: t(source.text), notes: [] };
+  if (!date) {
+    deadline.notes.push(t("We can't count this date safely, because our court holiday list only covers 2026 and 2027. Please ask legal aid or the court's self-help center."));
+    return deadline;
+  }
+  deadline.dateText = formatLongDate(date);
+  deadline.howCounted = rule.countBy === "courtDays"
+    ? t("We counted {days} court days, starting the day after you got it and skipping Saturdays, Sundays and California court holidays.", { days: rule.days })
+    : t("We counted {days} days, starting the day after you got it. If the last day fell on a weekend or court holiday, we moved it to the next court day.", { days: rule.days });
+  if (todayIsoDate && date < todayIsoDate) deadline.notes.push(t("This date has already passed. You may still have options, so contact legal aid today."));
+  if (notice.id === "courtPapers") deadline.notes.push(t("If the papers were left with someone else or posted and mailed, you may have about 10 more days. Don't count on it; aim for this date."));
+  if (rule.countBy === "calendarDays" && rule.days >= 30) deadline.notes.push(t("Your notice should also show a date. If it's different, plan for the earlier one and ask legal aid."));
+  deadline.notes.push(t("Please confirm this date with legal aid or the court's self-help center. This is our best count, not legal advice."));
+  return deadline;
+}
+
+// Put together everything shown for one housing notice
+function getHousingGuidance(noticeId, stateCode, receivedIsoDate, todayIsoDate) {
+  const notice = HOUSING_NOTICES.find(type => type.id === noticeId);
+  if (!notice) return null;
+  const inCalifornia = stateCode === "CA";
+  const guidance = {
+    inCalifornia,
+    meaning: t(notice.meaning),
+    steps: notice.steps.map(step => t(step)),
+    deadline: null,
+    needsDate: false,
+    help: HOUSING_HELP.filter(help => (inCalifornia ? help.id !== "lawhelp" : !help.californiaOnly))
+  };
+
+  // Key date: California only, and only once we know when the notice arrived
+  if (inCalifornia && notice.deadline) {
+    if (parseIsoDate(receivedIsoDate)) guidance.deadline = getHousingDeadline(notice, receivedIsoDate, todayIsoDate);
+    else guidance.needsDate = true;
+  }
+
+  // Personal checklist: the basics, the key date if we have one, this notice's steps, then help.
+  // A closing line is left out when this notice's own steps already cover it (211 or legal aid).
+  const deadlineLine = guidance.deadline && guidance.deadline.date
+    ? [t("By {date}: {what}.", { date: guidance.deadline.dateText, what: guidance.deadline.what })] : [];
+  const stepsMention = word => notice.steps.some(step => step.includes(word));
+  const closingLines = HOUSING_CHECKLIST_END.filter(line =>
+    !(line.includes("211") && stepsMention("211")) && !(line.includes("legal aid") && stepsMention("legal aid")));
+  guidance.checklist = [...HOUSING_CHECKLIST_START.map(line => t(line)), ...deadlineLine, ...guidance.steps, ...closingLines.map(line => t(line))];
+  return guidance;
+}
+
+// ---------- Reading a photo: match the words to a kind of notice, and spot dates ----------
+// Patterns are checked in order, so the most specific come first.
+const NOTICE_WORD_PATTERNS = [
+  ["sheriffNotice", /notice to vacate|writ of possession|aviso de desalojo/],
+  ["courtPapers",   /unlawful detainer|sum-130|summons|citaci[oó]n judicial|retenci[oó]n il[ií]cita/],
+  ["payOrQuit",     /pay rent or quit|pay or quit|pagar (la )?renta o desocupar/],
+  ["performOrQuit", /perform|covenant|cure or quit|cumplir o desocupar/],
+  ["quitNoCure",    /(3|three)[- ]day notice to quit|aviso de 3 d[ií]as para desocupar/],
+  ["ninetyDay",     /(90|ninety)[- ]day|90 d[ií]as/],
+  ["sixtyDay",      /(60|sixty)[- ]day|60 d[ií]as/],
+  ["thirtyDay",     /(30|thirty)[- ]day|30 d[ií]as/],
+  ["lateRent",      /late (fee|rent|payment|charge)|past due|overdue|renta atrasada/],
+  ["helpDenied",    /denied|denial|not eligible|ineligible|negad[ao]/]
+];
+function matchNoticeFromText(text) {
+  const lowerText = (text || "").toLowerCase().replace(/\s+/g, " ");
+  const match = NOTICE_WORD_PATTERNS.find(([, pattern]) => pattern.test(lowerText));
+  return match ? match[0] : "";
+}
+
+// Find dates written on the page, exactly as written. We never turn these
+// into deadlines: OCR can misread, so the person checks them against the paper.
+const MONTH_WORDS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre";
+const DATE_PATTERN = new RegExp(
+  `\\b(?:(?:${MONTH_WORDS})\\.? \\d{1,2},? \\d{4}|\\d{1,2} de (?:${MONTH_WORDS}) de \\d{4}|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\b`, "gi");
+function findDatesInText(text) {
+  const found = (text || "").replace(/\s+/g, " ").match(DATE_PATTERN) || [];
+  return [...new Set(found)].slice(0, 8);
+}
+
+/* =====================================================================
    5d. SPANISH: every piece of English text, with its Spanish translation.
    Keys must match the English exactly; {placeholders} stay as they are.
    Written in respectful "usted" Spanish. The tests list anything missing.
@@ -1401,7 +1717,125 @@ const SPANISH = {
   "Open HUD's resource locator": "Abra el localizador de recursos de HUD",
   "Free legal help": "Ayuda legal gratis",
   "For evictions, benefit denials, debt and more.": "Para desalojos, beneficios negados, deudas y más.",
-  "Find legal aid": "Busque ayuda legal"
+  "Find legal aid": "Busque ayuda legal",
+
+  // ----- Housing notice helper -----
+  "We can't count this date safely, because our court holiday list only covers 2026 and 2027. Please ask legal aid or the court's self-help center.": "No podemos contar esta fecha con seguridad, porque nuestra lista de días feriados de la corte solo cubre 2026 y 2027. Por favor, consulte con ayuda legal o con el centro de ayuda de la corte.",
+  "We counted {days} court days, starting the day after you got it and skipping Saturdays, Sundays and California court holidays.": "Contamos {days} días hábiles de la corte, empezando el día después de que lo recibió y sin contar sábados, domingos ni días feriados de las cortes de California.",
+  "We counted {days} days, starting the day after you got it. If the last day fell on a weekend or court holiday, we moved it to the next court day.": "Contamos {days} días, empezando el día después de que lo recibió. Si el último día cayó en fin de semana o día feriado de la corte, lo pasamos al siguiente día hábil de la corte.",
+  "This date has already passed. You may still have options, so contact legal aid today.": "Esta fecha ya pasó. Es posible que todavía tenga opciones, así que comuníquese hoy con ayuda legal.",
+  "If the papers were left with someone else or posted and mailed, you may have about 10 more days. Don't count on it; aim for this date.": "Si dejaron los papeles con otra persona o los pegaron en su puerta y se los enviaron por correo, es posible que tenga unos 10 días más. No cuente con eso; trate de cumplir con esta fecha.",
+  "Your notice should also show a date. If it's different, plan for the earlier one and ask legal aid.": "Su aviso también debe mostrar una fecha. Si es diferente, guíese por la más temprana y consulte con ayuda legal.",
+  "Please confirm this date with legal aid or the court's self-help center. This is our best count, not legal advice.": "Por favor, confirme esta fecha con ayuda legal o con el centro de ayuda de la corte. Es nuestro mejor cálculo, no un consejo legal.",
+  "By {date}: {what}.": "Para el {date}: {what}.",
+  "Key date": "Fecha clave",
+  "This helper counts dates using California law. Rules are different in other states, so ask free legal aid about your deadline.": "Esta herramienta cuenta las fechas según la ley de California. Las reglas son diferentes en otros estados, así que pregunte a la ayuda legal gratis sobre su fecha límite.",
+  "Add the date you got it, above, and we'll count the key date for you.": "Escriba arriba la fecha en que lo recibió y le calcularemos la fecha clave.",
+  "Your checklist": "Su lista de tareas",
+  "Tick things off as you go. Nothing here is saved, so print or copy it to keep it.": "Marque cada cosa al terminarla. Nada de esto se guarda, así que imprímala o cópiela para conservarla.",
+  "Copy checklist": "Copiar la lista",
+  "Print": "Imprimir",
+  "Free help": "Ayuda gratis",
+  "This is general information, not legal advice. Only a lawyer who knows your situation can tell you what to do in your case. Legal aid is free if your income is low.": "Esta es información general, no un consejo legal. Solo un abogado que conozca su situación puede decirle qué hacer en su caso. La ayuda legal es gratis si sus ingresos son bajos.",
+  "My housing checklist": "Mi lista de tareas de vivienda",
+  "Reading your photo on this device…": "Leyendo su foto en este dispositivo…",
+  "It looks like: {type}. Please check this is right, and change it below if not.": "Parece ser: {type}. Por favor, revise que sea correcto y cámbielo abajo si no lo es.",
+  "We couldn't tell what kind of notice this is. Please choose it below.": "No pudimos saber qué tipo de aviso es. Por favor, elíjalo abajo.",
+  "We didn't find any dates. Look for them on the paper.": "No encontramos fechas. Búsquelas en el papel.",
+  "Dates we spotted (check each one against the paper):": "Fechas que encontramos (compare cada una con el papel):",
+  "See the text we read": "Ver el texto que leímos",
+  "Sorry, we couldn't read this photo. You can choose the kind of notice below instead.": "Lo sentimos, no pudimos leer esta foto. En su lugar, puede elegir abajo el tipo de aviso.",
+  "I got a rent or eviction notice": "Recibí un aviso de renta o de desalojo",
+  "Got a notice from your landlord or the court?": "¿Recibió un aviso de su arrendador o de la corte?",
+  "Make a plan for it": "Haga un plan",
+  "Is it from your landlord or a court?": "¿Es de su arrendador o de una corte?",
+  "Use the housing notice helper": "Use la ayuda para avisos de vivienda",
+  "Tell us what kind of notice it is and when you got it. We'll explain it in plain words, count the key date, and help you make a plan.": "Díganos qué tipo de aviso es y cuándo lo recibió. Se lo explicaremos con palabras sencillas, calcularemos la fecha clave y le ayudaremos a hacer un plan.",
+  "A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. You have time to get help.": "Un aviso no es un desalojo. En California, solo una corte puede ordenarle que se vaya, y solo un sheriff puede llevarlo a cabo. Tiene tiempo para conseguir ayuda.",
+  "Read it from a photo (optional)": "Léalo desde una foto (opcional)",
+  "The photo is read right here on your device. It is never uploaded or saved. The first time can take a minute.": "La foto se lee aquí mismo, en su dispositivo. Nunca se sube ni se guarda. La primera vez puede tardar un minuto.",
+  "Choose or take a photo": "Elija o tome una foto",
+  "What kind of notice is it?": "¿Qué tipo de aviso es?",
+  "When did you get it?": "¿Cuándo lo recibió?",
+  "The day it was handed to you, left with someone, or posted on your door. If it was also mailed, use the earlier date.": "El día en que se lo entregaron, lo dejaron con alguien o lo pegaron en su puerta. Si también se lo enviaron por correo, use la fecha más temprana.",
+  "Free legal aid in California": "Ayuda legal gratis en California",
+  "LawHelpCA lists free legal aid offices by city, county or ZIP code.": "LawHelpCA muestra oficinas de ayuda legal gratis por ciudad, condado o código postal.",
+  "Find legal aid near you": "Busque ayuda legal cerca de usted",
+  "California Courts self-help": "Ayuda de las Cortes de California",
+  "Free, official guides to eviction notices and court forms, and your court's self-help center.": "Guías oficiales y gratis sobre avisos de desalojo y formularios de la corte, y el centro de ayuda de su corte.",
+  "Open the eviction guide": "Abra la guía de desalojos",
+  "In San Diego County": "En el condado de San Diego",
+  "Legal Aid Society of San Diego helps tenants facing eviction. Call 1-877-534-2524.": "Legal Aid Society of San Diego ayuda a inquilinos que enfrentan un desalojo. Llame al 1-877-534-2524.",
+  "Legal Aid Society of San Diego": "Legal Aid Society of San Diego",
+  "Free legal aid in other states": "Ayuda legal gratis en otros estados",
+  "Find free legal help for tenants in your state.": "Busque ayuda legal gratis para inquilinos en su estado.",
+  "Emergency rent help": "Ayuda de emergencia con la renta",
+  "Call or text 211 any time. Ask about emergency rent help and programs that stop evictions.": "Llame o envíe un texto al 211 a cualquier hora. Pregunte por ayuda de emergencia con la renta y programas que evitan desalojos.",
+  "3-day notice to pay rent or quit (move out)": "Aviso de 3 días para pagar la renta o desocupar (mudarse)",
+  "Your landlord says rent is unpaid. This is not an eviction yet. It starts a short clock: if the rent isn't paid in time, the landlord can then file a court case. Only a court can order you to leave.": "Su arrendador dice que no se ha pagado la renta. Esto todavía no es un desalojo. Empieza un plazo corto: si la renta no se paga a tiempo, el arrendador puede presentar un caso en la corte. Solo una corte puede ordenarle que se vaya.",
+  "Check the amount. A 3-day notice can only ask for rent you actually owe, not late fees or other charges. If it looks wrong, tell legal aid.": "Revise la cantidad. Un aviso de 3 días solo puede pedir la renta que de verdad debe, no cargos por atraso ni otros cargos. Si parece incorrecta, dígaselo a la ayuda legal.",
+  "If you can, pay the full amount by the deadline in the way the notice says, and get a receipt. The landlord doesn't have to accept part of the rent.": "Si puede, pague la cantidad completa antes de la fecha límite de la forma que indica el aviso, y pida un recibo. El arrendador no tiene que aceptar solo una parte de la renta.",
+  "Call or text 211 today and ask about emergency rent help. Tell them you have a 3-day notice.": "Llame o envíe un texto al 211 hoy y pregunte por ayuda de emergencia con la renta. Dígales que tiene un aviso de 3 días.",
+  "Call free legal aid, especially if you can't pay in time. Don't move out just because of this notice.": "Llame a la ayuda legal gratis, sobre todo si no puede pagar a tiempo. No se mude solo por este aviso.",
+  "3-day notice to fix a problem (perform or quit)": "Aviso de 3 días para corregir un problema (cumplir o desocupar)",
+  "Your landlord says you broke a rule in your lease, like a pet or noise rule, and gives you a short time to fix it. If you fix it in time, the notice ends there.": "Su arrendador dice que usted no cumplió una regla de su contrato, como una regla sobre mascotas o ruido, y le da poco tiempo para corregirlo. Si lo corrige a tiempo, el aviso termina ahí.",
+  "Read exactly what the notice says you must fix.": "Lea exactamente qué dice el aviso que debe corregir.",
+  "Fix it by the deadline if you can, and keep proof, like photos, messages or receipts.": "Corríjalo antes de la fecha límite si puede, y guarde pruebas, como fotos, mensajes o recibos.",
+  "If you think the notice is wrong, write down why and call free legal aid.": "Si cree que el aviso está equivocado, escriba por qué y llame a la ayuda legal gratis.",
+  "3-day notice to quit (no chance to fix)": "Aviso de 3 días para desocupar (sin oportunidad de corregir)",
+  "Your landlord says something happened that can't be fixed, like serious damage or illegal activity, and wants you to move out. The landlord still has to win a court case before you can be made to leave.": "Su arrendador dice que pasó algo que no se puede corregir, como daños graves o actividad ilegal, y quiere que se mude. Aun así, el arrendador tiene que ganar un caso en la corte antes de que puedan obligarle a irse.",
+  "Call free legal aid right away. These notices are serious, and many have defenses.": "Llame de inmediato a la ayuda legal gratis. Estos avisos son serios, y en muchos casos hay defensas.",
+  "If you've lived there more than a year, the law may require your landlord to give you a chance to fix the problem first. Ask legal aid.": "Si ha vivido ahí más de un año, es posible que la ley exija que su arrendador primero le dé la oportunidad de corregir el problema. Pregunte a la ayuda legal.",
+  "Don't sign anything or agree to move out until you've talked with legal aid.": "No firme nada ni acepte mudarse hasta hablar con la ayuda legal.",
+  "30-day notice to end the rental": "Aviso de 30 días para terminar el alquiler",
+  "Your landlord wants to end your rental agreement. A 30-day notice is used when you've lived there less than a year; after a year, it's usually 60 days.": "Su arrendador quiere terminar su contrato de alquiler. El aviso de 30 días se usa cuando ha vivido ahí menos de un año; después de un año, normalmente son 60 días.",
+  "Check how long you've lived there. If it's a year or more, a 30-day notice may be the wrong kind.": "Revise cuánto tiempo ha vivido ahí. Si es un año o más, es posible que un aviso de 30 días no sea el tipo correcto.",
+  "Ask legal aid whether your home is covered by just cause rules, including your city's rules.": "Pregunte a la ayuda legal si su vivienda está protegida por las reglas de causa justa (just cause), incluidas las reglas de su ciudad.",
+  "Start looking for other housing and rent help now, just in case. 211 can help.": "Empiece a buscar otra vivienda y ayuda con la renta desde ahora, por si acaso. El 211 puede ayudarle.",
+  "60-day notice to end the rental": "Aviso de 60 días para terminar el alquiler",
+  "Your landlord wants to end your rental agreement. A 60-day notice is used when you've lived there a year or more.": "Su arrendador quiere terminar su contrato de alquiler. El aviso de 60 días se usa cuando ha vivido ahí un año o más.",
+  "If the reason is not your fault, like the owner moving in, ask whether you're owed relocation money.": "Si la razón no es culpa suya, como que el dueño se va a mudar ahí, pregunte si le deben dinero para su reubicación.",
+  "90-day notice to end the rental": "Aviso de 90 días para terminar el alquiler",
+  "A 90-day notice is often used when a subsidized rental, like Section 8, is ending, or after a home was sold in foreclosure.": "El aviso de 90 días se usa a menudo cuando termina un alquiler con subsidio, como la Sección 8, o después de que la vivienda se vendió por ejecución hipotecaria.",
+  "If you have a housing voucher, call your housing authority today. Your voucher may move with you.": "Si tiene un vale de vivienda (voucher), llame hoy a su autoridad de vivienda. Es posible que su vale se pueda usar en otro lugar.",
+  "Start looking for other housing now, just in case. 211 can help.": "Empiece a buscar otra vivienda desde ahora, por si acaso. El 211 puede ayudarle.",
+  "Court papers: Summons and Complaint (unlawful detainer)": "Papeles de la corte: Citación y Demanda (retención ilícita o unlawful detainer)",
+  "Your landlord has filed an eviction case in court. This is serious but you have rights: you can respond, tell your side, and ask for help. If you don't respond in time, you can lose automatically.": "Su arrendador presentó un caso de desalojo en la corte. Es serio, pero usted tiene derechos: puede responder, contar su versión y pedir ayuda. Si no responde a tiempo, puede perder automáticamente.",
+  "Call free legal aid today. Tenants with a lawyer are far more likely to stay housed.": "Llame hoy a la ayuda legal gratis. Los inquilinos con abogado tienen muchas más probabilidades de conservar su vivienda.",
+  "File an Answer (form UD-105) with the court by the deadline, even if you plan to move or settle. The court's self-help center can help you fill it out.": "Presente una Respuesta (formulario UD-105) en la corte antes de la fecha límite, aunque piense mudarse o llegar a un acuerdo. El centro de ayuda de la corte puede ayudarle a llenarla.",
+  "If you can't afford the filing fee, ask for a fee waiver (form FW-001).": "Si no puede pagar la cuota de presentación, pida una exención de cuotas (formulario FW-001).",
+  "Go to every court date. Keep all papers together.": "Vaya a cada cita en la corte. Guarde todos los papeles juntos.",
+  "Notice to vacate from the sheriff (lockout date)": "Aviso del sheriff para desocupar (fecha de desalojo)",
+  "A court has ruled and the sheriff will come to remove people from the home on the date printed on the notice. It usually gives about 5 days. Act today.": "Una corte ya decidió, y el sheriff vendrá a sacar a las personas de la vivienda en la fecha impresa en el aviso. Normalmente da unos 5 días. Actúe hoy.",
+  "Call legal aid or the court's self-help center today. In some cases a court can give more time, but only if you act fast.": "Llame hoy a la ayuda legal o al centro de ayuda de la corte. En algunos casos, una corte puede dar más tiempo, pero solo si actúa rápido.",
+  "Pack important papers, ID, medicine and anything precious first.": "Empaque primero los papeles importantes, su identificación, medicinas y lo que más valore.",
+  "Call or text 211 for shelter or a place to stay.": "Llame o envíe un texto al 211 para encontrar un refugio o un lugar donde quedarse.",
+  "Ask legal aid how to get back belongings left behind.": "Pregunte a la ayuda legal cómo recuperar las pertenencias que queden en la vivienda.",
+  "A late-rent letter or reminder (not a formal notice)": "Una carta o recordatorio de renta atrasada (no es un aviso formal)",
+  "This is a reminder, not an eviction. In California a landlord must give a proper written notice and win a court case before you can be made to leave, and only a sheriff can carry it out.": "Esto es un recordatorio, no un desalojo. En California, el arrendador debe dar un aviso por escrito correcto y ganar un caso en la corte antes de que puedan obligarle a irse, y solo un sheriff puede llevarlo a cabo.",
+  "Pay if you can, or ask your landlord for a payment plan and get it in writing.": "Pague si puede, o pida a su arrendador un plan de pagos y pídalo por escrito.",
+  "Call or text 211 and ask about emergency rent help.": "Llame o envíe un texto al 211 y pregunte por ayuda de emergencia con la renta.",
+  "Keep copies of every letter, receipt and message.": "Guarde copias de cada carta, recibo y mensaje.",
+  "My landlord locked me out or shut off utilities": "Mi arrendador me dejó fuera o cortó los servicios",
+  "In California, a landlord can't change the locks, shut off utilities or remove your things to make you leave. Only a sheriff with a court order can remove you.": "En California, un arrendador no puede cambiar las cerraduras, cortar los servicios ni sacar sus cosas para obligarle a irse. Solo un sheriff con una orden de la corte puede sacarle.",
+  "Call free legal aid today.": "Llame hoy a la ayuda legal gratis.",
+  "Write down what happened and when, and take photos.": "Escriba qué pasó y cuándo, y tome fotos.",
+  "Call or text 211 if you need a safe place to stay tonight.": "Llame o envíe un texto al 211 si necesita un lugar seguro donde quedarse esta noche.",
+  "My rent help or housing application was denied": "Me negaron la ayuda con la renta o la solicitud de vivienda",
+  "A denial is often about missing papers or a full program, not about whether you deserve help. You can usually ask for the reason and a review.": "Una negación muchas veces se debe a papeles que faltan o a un programa lleno, no a si usted merece ayuda. Normalmente puede pedir la razón y una revisión.",
+  "Find the reason on the letter. If it's missing papers, ask whether you can send them now or apply again.": "Busque la razón en la carta. Si faltan papeles, pregunte si puede enviarlos ahora o presentar la solicitud otra vez.",
+  "The letter should say how to ask for a review and by when. These deadlines can be short, so ask right away and in writing.": "La carta debe decir cómo pedir una revisión y hasta cuándo. Estos plazos pueden ser cortos, así que pídala de inmediato y por escrito.",
+  "Call or text 211 for other rent help programs, and free legal aid if you think the decision is wrong.": "Llame o envíe un texto al 211 para otros programas de ayuda con la renta, y a la ayuda legal gratis si cree que la decisión está equivocada.",
+  "Take photos of the notice, front and back, and keep the paper.": "Tome fotos del aviso, por delante y por detrás, y guarde el papel.",
+  "Write down the date you got it and how: handed to you, left with someone, posted or mailed.": "Anote la fecha en que lo recibió y cómo: se lo entregaron, lo dejaron con alguien, lo pegaron en la puerta o llegó por correo.",
+  "Gather your lease, rent receipts or bank records, and messages with your landlord.": "Reúna su contrato, recibos de renta o estados de cuenta, y los mensajes con su arrendador.",
+  "Call free legal aid and have the notice in front of you.": "Llame a la ayuda legal gratis y tenga el aviso a la mano.",
+  "Last day to pay the full rent shown on the notice": "Último día para pagar toda la renta que indica el aviso",
+  "California Department of Real Estate: notices and how days are counted": "Departamento de Bienes Raíces de California: avisos y cómo se cuentan los días (en inglés)",
+  "Last day to fix the problem named on the notice": "Último día para corregir el problema que indica el aviso",
+  "The notice period ends": "Termina el plazo del aviso",
+  "Last day to file your Answer (form UD-105) with the court": "Último día para presentar su Respuesta (formulario UD-105) en la corte",
+  "California Courts: respond to an eviction case": "Cortes de California: cómo responder a un caso de desalojo"
 };
 
 // ===== LOGIC END =====
@@ -1415,7 +1849,9 @@ const DOCS_KEY = "benefitsFinderDocsChecked";
 const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
 const RESULTS_SCREEN = 6;
 const LETTER_SCREEN = 7;
-let screenBeforeLetter = 0;   // where "Back" on the letter screen returns to
+const HOUSING_SCREEN = 8;
+const LAST_SCREEN = HOUSING_SCREEN;
+let screenBeforeHelper = 0;   // where "Back" on the letter or housing helper returns to
 const form = document.getElementById("questionnaire");
 const screens = [...document.querySelectorAll(".screen")];
 let currentScreen = 0;
@@ -1477,19 +1913,20 @@ function saveCheckedDocs(checkedDocs) {
 
 // Show one screen, update the progress path, and move focus to its heading
 function showScreen(screenNumber) {
-  currentScreen = Math.max(0, Math.min(screenNumber, LETTER_SCREEN));
+  currentScreen = Math.max(0, Math.min(screenNumber, LAST_SCREEN));
   screens.forEach(screen => { screen.hidden = Number(screen.dataset.screen) !== currentScreen; });
   form.hidden = currentScreen >= RESULTS_SCREEN;
 
-  // Progress path: 5 segments for the 5 question steps (hidden on the letter helper)
+  // Progress path: 5 segments for the 5 question steps (hidden on the two helpers)
   const progressBar = document.getElementById("progressBar");
   const stepsDone = Math.min(currentScreen, 5);
-  progressBar.hidden = currentScreen === LETTER_SCREEN;
+  progressBar.hidden = currentScreen === LETTER_SCREEN || currentScreen === HOUSING_SCREEN;
   progressBar.innerHTML =
     [1,2,3,4,5].map(step => `<span class="${step <= stepsDone ? "done" : ""}"></span>`).join("");
 
   if (currentScreen === RESULTS_SCREEN) renderResults();
-  if (currentScreen === LETTER_SCREEN) letterStateSelect.value = form.state.value;   // keep the letter screen's state in step
+  if (currentScreen === LETTER_SCREEN) letterStateSelect.value = form.state.value;   // keep each helper's state in step
+  if (currentScreen === HOUSING_SCREEN) { housingStateSelect.value = form.state.value; renderHousingGuidance(); }
   saveAnswers();
   const heading = screens.find(screen => Number(screen.dataset.screen) === currentScreen).querySelector("h1, h2");
   if (heading) heading.focus({ preventScroll: true });
@@ -1736,11 +2173,11 @@ function updateAppealText() {
 // Open the letter helper from the welcome or results screen, and go back
 document.addEventListener("click", event => {
   if (!event.target.closest("[data-open-letter]")) return;
-  screenBeforeLetter = currentScreen;
+  screenBeforeHelper = currentScreen;
   letterStateSelect.value = form.state.value;
   showScreen(LETTER_SCREEN);
 });
-document.getElementById("letterBackButton").addEventListener("click", () => showScreen(screenBeforeLetter));
+document.getElementById("letterBackButton").addEventListener("click", () => showScreen(screenBeforeHelper));
 
 // Redraw when the letter type or program changes; update the request as they type
 document.getElementById("noticeType").addEventListener("change", renderLetterGuidance);
@@ -1756,7 +2193,172 @@ document.addEventListener("click", async event => {
 });
 
 /* =====================================================================
-   9c. LANGUAGE: English or Spanish (the choice is kept only in this browser)
+   9c. HOUSING NOTICE HELPER SCREEN
+   Nothing typed or photographed here is saved: no localStorage, no uploads.
+   ===================================================================== */
+const housingStateSelect = document.getElementById("housingState");
+const housingNoticeSelect = document.getElementById("housingNoticeType");
+const receivedDateInput = document.getElementById("noticeReceivedDate");
+const housingGuidanceBox = document.getElementById("housingGuidance");
+
+// Fill the state and notice lists
+housingStateSelect.innerHTML = document.getElementById("state").innerHTML;
+housingNoticeSelect.innerHTML +=
+  HOUSING_NOTICES.map(type => `<option value="${type.id}" data-i18n>${type.label}</option>`).join("");
+
+// Today's date on this device, as "YYYY-MM-DD" in local time
+function getTodayIsoDate() {
+  const now = new Date();
+  return toIsoDate(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+}
+
+// HTML for the key date box (or the reason we can't count it)
+function renderHousingDeadline(deadline) {
+  const notesHtml = deadline.notes.map(note => `<p>${note}</p>`).join("");
+  if (!deadline.date) return `<div class="date-box">${notesHtml}</div>`;
+  return `
+    <div class="date-box">
+      <h3>${t("Key date")}</h3>
+      <p>${deadline.what}:</p>
+      <p class="big-date">${deadline.dateText}</p>
+      <p>${deadline.howCounted}</p>
+      ${notesHtml}
+      <p><a href="${deadline.sourceLink}" target="_blank" rel="noopener">${deadline.sourceText} ↗</a></p>
+    </div>`;
+}
+
+// Draw the meaning, key date, steps, checklist and help for the chosen notice
+function renderHousingGuidance() {
+  const guidance = getHousingGuidance(housingNoticeSelect.value, housingStateSelect.value, receivedDateInput.value, getTodayIsoDate());
+  if (!guidance) { housingGuidanceBox.innerHTML = ""; return; }
+
+  // Outside California we explain the notice but don't count dates
+  const stateNote = guidance.inCalifornia ? "" :
+    `<p class="why">${t("This helper counts dates using California law. Rules are different in other states, so ask free legal aid about your deadline.")}</p>`;
+  const dateHtml = guidance.deadline ? renderHousingDeadline(guidance.deadline)
+    : guidance.needsDate ? `<p class="why">${t("Add the date you got it, above, and we'll count the key date for you.")}</p>` : "";
+  const checklistHtml = guidance.checklist.map(line =>
+    `<label><input type="checkbox" data-checklist-line> <span>${line}</span></label>`).join("");
+  const helpHtml = guidance.help.map(help =>
+    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p><a href="${help.link}" target="_blank" rel="noopener">${t(help.linkText)} ↗</a></div>`).join("");
+
+  housingGuidanceBox.innerHTML = `
+    <div class="card guide-card">
+      ${stateNote}
+      <h3>${t("What it means")}</h3>
+      <p>${guidance.meaning}</p>
+      ${dateHtml}
+      <h3>${t("Your checklist")}</h3>
+      <p class="section-note">${t("Tick things off as you go. Nothing here is saved, so print or copy it to keep it.")}</p>
+      <div class="docs" id="housingChecklist">${checklistHtml}</div>
+      <p class="no-print"><button type="button" id="copyChecklistButton">${t("Copy checklist")}</button> <button type="button" id="printChecklistButton">${t("Print")}</button><span class="copied" id="checklistCopiedNote"></span></p>
+      <h3>${t("Free help")}</h3>
+      <div class="help-grid">${helpHtml}</div>
+      <p class="not-advice">${t("This is general information, not legal advice. Only a lawyer who knows your situation can tell you what to do in your case. Legal aid is free if your income is low.")}</p>
+    </div>`;
+}
+
+// Redraw whenever the state, notice or date changes
+housingStateSelect.addEventListener("change", () => {
+  form.state.value = housingStateSelect.value;
+  saveAnswers();
+  renderHousingGuidance();
+});
+housingNoticeSelect.addEventListener("change", renderHousingGuidance);
+receivedDateInput.addEventListener("change", renderHousingGuidance);
+
+// Open the housing helper from any [data-open-housing] button, and go back
+document.addEventListener("click", event => {
+  if (!event.target.closest("[data-open-housing]")) return;
+  screenBeforeHelper = currentScreen === HOUSING_SCREEN ? screenBeforeHelper : currentScreen;
+  showScreen(HOUSING_SCREEN);
+});
+document.getElementById("housingBackButton").addEventListener("click", () => showScreen(screenBeforeHelper));
+
+// Copy the checklist as plain text, or print it
+document.addEventListener("click", async event => {
+  if (event.target.id === "printChecklistButton") { window.print(); return; }
+  if (event.target.id !== "copyChecklistButton") return;
+  const lines = [...document.querySelectorAll("#housingChecklist label")]
+    .map(label => `${label.querySelector("input").checked ? "[x]" : "[ ]"} ${label.textContent.trim()}`);
+  const note = document.getElementById("checklistCopiedNote");
+  try { await navigator.clipboard.writeText(t("My housing checklist") + "\n" + lines.join("\n")); note.textContent = t("Copied"); }
+  catch (error) { note.textContent = t("Couldn't copy; select the list and copy it by hand."); }
+});
+
+/* ----- Reading a photo of the notice, entirely on this device -----
+   Tesseract.js (open-source OCR, Apache 2.0) is served from this site's own
+   vendor/tesseract folder and loaded only when someone picks a photo. Every
+   path points at this site, so the image and its text never leave the device. */
+const OCR_FOLDER = new URL("vendor/tesseract/", document.baseURI).href;
+let ocrLibraryLoading = null;
+
+// Load the OCR library once, on first use
+function loadOcrLibrary() {
+  if (window.Tesseract) return Promise.resolve();
+  if (ocrLibraryLoading) return ocrLibraryLoading;
+  ocrLibraryLoading = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = OCR_FOLDER + "tesseract.min.js";
+    script.onload = resolve;
+    script.onerror = () => { ocrLibraryLoading = null; reject(new Error("OCR library failed to load")); };
+    document.head.appendChild(script);
+  });
+  return ocrLibraryLoading;
+}
+
+// Escape text read from a photo before showing it, then mark the dates we spotted
+function highlightDates(readText, dates) {
+  let safeText = readText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  for (const date of dates) safeText = safeText.split(date).join(`<mark>${date}</mark>`);
+  return safeText;
+}
+
+// Read the photo, guess the notice type, and show the dates found on it
+async function readNoticePhoto(photoFile) {
+  const statusLine = document.getElementById("photoStatus");
+  const findingsBox = document.getElementById("photoFindings");
+  findingsBox.innerHTML = "";
+  statusLine.textContent = t("Reading your photo on this device…");
+  let worker = null;
+  try {
+    await loadOcrLibrary();
+    const languages = activeLanguage === "es" ? ["spa", "eng"] : ["eng"];
+    worker = await Tesseract.createWorker(languages, 1, {
+      workerPath: OCR_FOLDER + "worker.min.js",
+      corePath: OCR_FOLDER + "core",
+      langPath: OCR_FOLDER + "lang",
+      workerBlobURL: false
+    });
+    const result = await worker.recognize(photoFile);
+    const readText = result.data.text.trim().replace(/\s+\n/g, "\n");
+    const matchedNoticeId = matchNoticeFromText(readText);
+    const datesOnPage = findDatesInText(readText).map(date => date.replace(/\s+/g, " "));
+    if (matchedNoticeId) { housingNoticeSelect.value = matchedNoticeId; renderHousingGuidance(); }
+
+    // Tell the person what we found, and that they should check it
+    const matchedLabel = matchedNoticeId ? t(HOUSING_NOTICES.find(type => type.id === matchedNoticeId).label) : "";
+    statusLine.textContent = matchedNoticeId
+      ? t("It looks like: {type}. Please check this is right, and change it below if not.", { type: matchedLabel })
+      : t("We couldn't tell what kind of notice this is. Please choose it below.");
+    const datesHtml = datesOnPage.length === 0 ? `<p class="hint">${t("We didn't find any dates. Look for them on the paper.")}</p>`
+      : `<p><strong>${t("Dates we spotted (check each one against the paper):")}</strong> ${datesOnPage.map(date => `<mark>${date.replace(/</g, "&lt;")}</mark>`).join(", ")}</p>`;
+    findingsBox.innerHTML = datesHtml + (readText ? `
+      <details class="fold"><summary>${t("See the text we read")}</summary><div class="read-text">${highlightDates(readText, datesOnPage)}</div></details>` : "");
+  } catch (error) {
+    statusLine.textContent = t("Sorry, we couldn't read this photo. You can choose the kind of notice below instead.");
+  } finally {
+    if (worker) await worker.terminate();
+    document.getElementById("noticePhoto").value = "";   // forget the photo
+  }
+}
+document.getElementById("noticePhoto").addEventListener("change", event => {
+  const photoFile = event.target.files[0];
+  if (photoFile) readNoticePhoto(photoFile);
+});
+
+/* =====================================================================
+   9d. LANGUAGE: English or Spanish (the choice is kept only in this browser)
    ===================================================================== */
 const LANGUAGE_KEY = "benefitsFinderLanguage";
 const languageButton = document.getElementById("languageButton");
@@ -1784,6 +2386,7 @@ function applyLanguage(languageCode) {
   languageButton.lang = activeLanguage === "es" ? "en" : "es";
   if (currentScreen === RESULTS_SCREEN) renderResults();
   if (currentScreen === LETTER_SCREEN) renderLetterGuidance();
+  if (currentScreen === HOUSING_SCREEN) renderHousingGuidance();
 }
 
 // The button switches language and remembers the choice
