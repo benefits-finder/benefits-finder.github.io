@@ -1,0 +1,17 @@
+# Checks every link on the site once a week (Mondays) and on demand.
+# A failed run means an apply link or source link may be broken; GitHub emails the repo owner.
+name: Weekly link check
+on:
+  schedule:
+    - cron: "0 16 * * 1"
+  workflow_dispatch:
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          # Many government sites block automated checkers (403/429), so those count as OK
+          args: --no-progress --accept 200,206,403,429 --timeout 30 --max-retries 3 index.html README.md
+          fail: true
