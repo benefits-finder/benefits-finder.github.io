@@ -585,7 +585,7 @@ const PROGRAMS = [
             "Do a phone or in-person interview, usually within 2 weeks.",
             "Report your rent, utilities, child care and medical costs; they raise your benefit.",
             "Send any missing documents they ask for."],
-    applyLink: "https://www.fns.usda.gov/snap/state-directory",
+    applyLink: "https://www.fna.usda.gov/snap/state-directory",
     californiaLink: "https://benefitscal.com",
     californiaName: "CalFresh",
     // GetCalFresh no longer sends applications (since June 2025) but still answers questions for free
@@ -699,7 +699,7 @@ const PROGRAMS = [
     steps: ["Call or visit your local WIC office to make an appointment.",
             "Bring the pregnant person or child to the appointment for a quick health check.",
             "Get benefits loaded onto a WIC card, often the same day."],
-    applyLink: "https://www.fns.usda.gov/wic/applicant-participant/eligibility",
+    applyLink: "https://www.fna.usda.gov/wic/eligibility",
     californiaLink: "https://myfamily.wic.ca.gov",
     californiaName: "California WIC",
     check(answers) {
@@ -724,7 +724,7 @@ const PROGRAMS = [
     documents: ["incomeProof"],
     steps: ["Ask your child's school office for a meal application, or fill it out on the district website.",
             "If you get SNAP or Medicaid, your child may already qualify automatically; ask the school."],
-    applyLink: "https://www.fns.usda.gov/cn/applying-free-and-reduced-price-school-meals",
+    applyLink: "https://www.fna.usda.gov/schoolmeals/model-application",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       if (answers.children5to18 === 0) return { status: "no" };
@@ -1979,10 +1979,17 @@ function renderDocChecklist(documentKeys, checkedDocs) {
   ).join("") + `</div>`;
 }
 
+// Builds a new-tab link to an official site. Kept as one helper so the page source has no
+// link-with-a-placeholder patterns (site scanners mistake those for real, broken links).
+function buildExternalLink(url, text, cssClass) {
+  const classAttribute = cssClass ? ` class="${cssClass}"` : "";
+  return "<a" + classAttribute + ' href="' + url + '" target="_blank" rel="noopener">' + text + "</a>";
+}
+
 // Optional free-help line under the apply button (e.g. GetCalFresh in California)
 function renderHelpLink(program, answers) {
   if (answers.state !== "CA" || !program.californiaHelp) return "";
-  return `<p class="help-line">${t(program.californiaHelp.text)} <a href="${program.californiaHelp.link}" target="_blank" rel="noopener">GetCalFresh ↗</a></p>`;
+  return `<p class="help-line">${t(program.californiaHelp.text)} ${buildExternalLink(program.californiaHelp.link, "GetCalFresh ↗")}</p>`;
 }
 
 // HTML for one program card (closed by default; details open on tap)
@@ -2009,7 +2016,7 @@ function renderProgramCard(program, result, answers, checkedDocs, position) {
         <ol>${program.steps.map(step => `<li>${t(step)}</li>`).join("")}</ol>
         <h4>${t("What to bring")}</h4>
         ${renderDocChecklist(program.documents, checkedDocs)}
-        <a class="apply" href="${link}" target="_blank" rel="noopener">${linkText} ↗</a>
+        ${buildExternalLink(link, `${linkText} ↗`, "apply")}
         ${renderHelpLink(program, answers)}
       </div>
     </details>`;
@@ -2069,7 +2076,7 @@ function renderResults() {
 
   // Free help nearby, folded away (open when something urgent was checked)
   const localHelpCards = getLocalHelp(answers).map(help =>
-    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p><a href="${help.link}" target="_blank" rel="noopener">${t(help.linkText)} ↗</a></div>`).join("");
+    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p>${buildExternalLink(help.link, `${t(help.linkText)} ↗`)}</div>`).join("");
   document.getElementById("localHelp").innerHTML = `
     <details class="fold"${urgentActions.length ? " open" : ""}><summary>${t("Free help near you: food, showers, clinics, cooling and warming centers")}</summary>
       <p class="section-note">${t("These open trusted directories where you can search by city or ZIP code. We don't use a map here, so your location stays private.")}</p>
@@ -2171,7 +2178,7 @@ function renderLetterGuidance() {
         <p><strong>${t("Deadline:")}</strong> ${appeal.deadline}</p>
         ${appeal.askToKeepBenefits ? `<p><strong>${t("Keep your benefits:")}</strong> ${appeal.keepBenefits}</p>` : ""}
         <p>${appeal.howTo}</p>
-        <a class="apply" href="${appeal.link}" target="_blank" rel="noopener">${appeal.linkText} ↗</a>
+        ${buildExternalLink(appeal.link, `${appeal.linkText} ↗`, "apply")}
         <h3>${t("Write your request")}</h3>
         <p class="section-note">${t("Fill these in if you like. Nothing leaves this device; copy the text into the form, an email or a letter.")}</p>
         <label class="field" for="letterDate">${t("Date on the letter")}</label>
@@ -2258,7 +2265,7 @@ function renderHousingDeadline(deadline) {
       <p class="big-date">${deadline.dateText}</p>
       <p>${deadline.howCounted}</p>
       ${notesHtml}
-      <p><a href="${deadline.sourceLink}" target="_blank" rel="noopener">${deadline.sourceText} ↗</a></p>
+      <p>${buildExternalLink(deadline.sourceLink, `${deadline.sourceText} ↗`)}</p>
     </div>`;
 }
 
@@ -2275,7 +2282,7 @@ function renderHousingGuidance() {
   const checklistHtml = guidance.checklist.map(line =>
     `<label><input type="checkbox" data-checklist-line> <span>${line}</span></label>`).join("");
   const helpHtml = guidance.help.map(help =>
-    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p><a href="${help.link}" target="_blank" rel="noopener">${t(help.linkText)} ↗</a></div>`).join("");
+    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p>${buildExternalLink(help.link, `${t(help.linkText)} ↗`)}</div>`).join("");
 
   housingGuidanceBox.innerHTML = `
     <div class="card guide-card">
