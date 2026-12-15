@@ -103,8 +103,10 @@ const NUMBER_CASES = [
   { name: "EITC max, 1 child", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 13020 / 12, children5to13: 1, householdSize: 2 })), expected: 4427 },
   // EITC, no children, earning well above the phase-out end: zero
   { name: "EITC zero above phase-out", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 2000 })), expected: 0 },
-  // SSI, no income: full individual payment
-  { name: "SSI full payment", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 994 }
+  // SSI, no income: full individual payment (2027 federal amount, effective January 2027)
+  { name: "SSI full payment, 2027", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 1029 },
+  // SSI, married couple with no income: full couple payment (2027)
+  { name: "SSI full couple payment, 2027", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true, isMarried: true, householdSize: 2 })), expected: 1544 }
 ];
 
 /* ---------- 4b. Link checks ---------- */

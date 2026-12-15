@@ -320,7 +320,7 @@ footer ul{padding-left:20px;margin:6px 0}
     </ul>
     <h2 data-i18n>A gentle note</h2>
     <p data-i18n>These are estimates, not decisions. Only the agency can say for sure, so if something says "maybe", it's still worth applying. Applying is always free.</p>
-    <p><span data-i18n>Based on</span> <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm" data-i18n>2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf" data-i18n>USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html" data-i18n>SSA 2026 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" data-i18n>IRS 2026 EITC table</a> <span data-i18n>and</span> <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html" data-i18n>FTB CalEITC amounts</a>. <span data-i18n>Last checked December 2026.</span> <span data-i18n>More programs:</span> <a href="https://www.usa.gov/benefit-finder" data-i18n>USA.gov Benefit Finder</a>.</p>
+    <p><span data-i18n>Based on</span> <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm" data-i18n>2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf" data-i18n>USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/news/en/cola/factsheets/2027.html" data-i18n>SSA 2027 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" data-i18n>IRS 2026 EITC table</a> <span data-i18n>and</span> <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html" data-i18n>FTB CalEITC amounts</a>. <span data-i18n>Last checked December 2026.</span> <span data-i18n>More programs:</span> <a href="https://www.usa.gov/benefit-finder" data-i18n>USA.gov Benefit Finder</a>.</p>
   </footer>
 </div>
 
@@ -358,8 +358,8 @@ const SNAP_RULES = {
   assetLimitSeniorOrDisabled: 4750
 };
 
-// SSI 2026 monthly federal payment
-const SSI_RULES = { individual: 994, couple: 1491, savingsLimitIndividual: 2000, savingsLimitCouple: 3000 };
+// SSI 2027 monthly federal payment (effective January 2027; SSA COLA fact sheet)
+const SSI_RULES = { individual: 1029, couple: 1544, savingsLimitIndividual: 2000, savingsLimitCouple: 3000 };
 
 // EITC tax year 2026, by number of children (0, 1, 2, 3+), from IRS Rev. Proc. 2025-32
 const EITC_TABLE = [
@@ -1550,7 +1550,7 @@ const SPANISH = {
   "Based on": "Basado en",
   "2026 HHS poverty guidelines": "las pautas de pobreza de HHS de 2026",
   "USDA SNAP standards (Oct 2026 to Sep 2027)": "las normas de SNAP del USDA (oct. 2026 a sep. 2027)",
-  "SSA 2026 SSI amounts": "las cantidades de SSI de 2026 del Seguro Social",
+  "SSA 2027 SSI amounts": "las cantidades de SSI de 2027 del Seguro Social",
   "IRS 2026 EITC table": "la tabla del EITC de 2026 del IRS",
   "and": "y",
   "FTB CalEITC amounts": "las cantidades de CalEITC de la FTB",
