@@ -102,6 +102,20 @@ button.link{border:0;padding:10px 4px;min-height:44px;text-decoration:underline;
 .why{background:var(--teal-tint);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
 .apply{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:10px 22px;border-radius:999px;background:var(--teal);color:var(--card);font-weight:700;text-decoration:none}
 .help-line{font-size:15px;color:var(--soft);margin:12px 0 0}
+
+/* ---------- Talking to a person: tap-to-call steps ---------- */
+.person-step{background:var(--teal-tint);border-radius:10px;padding:12px 14px;margin:18px 0 0;font-size:16px}
+.person-step a{font-weight:800;white-space:nowrap}
+.call-line{margin:16px 0 0}
+.call-button{display:inline-flex;align-items:center;min-height:50px;padding:10px 22px;border-radius:999px;border:2px solid var(--teal);font-weight:800;text-decoration:none}
+.shared-note{color:var(--soft);font-size:15px;margin:22px 0 0}
+
+/* ---------- "Bring this to your appointment" page ---------- */
+.appointment-invite{margin-top:22px}.appointment-invite .section-title{margin-top:0}
+.appointment h3{font-size:20px;margin:22px 0 6px}
+.appointment-programs{padding-left:22px;margin:0}.appointment-programs li{margin:10px 0}
+.appointment-programs .call{display:block;font-size:15px;color:var(--soft)}
+.appointment .estimate-note{font-size:14px;color:var(--soft);margin-top:20px}
 .fold{margin-top:14px}
 .help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .help-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -133,10 +147,18 @@ input[type=text],input[type=date]{width:100%;font:inherit;font-size:17px;min-hei
 .read-text{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:260px;overflow:auto}
 mark{background:var(--apricot-tint);color:inherit;border-bottom:2px solid var(--apricot)}
 .not-advice{font-size:15px;color:var(--soft);margin-top:18px}
+@page{margin:14mm}
 @media print{
   .topbar,.progress,footer,.no-print,button{display:none!important}
-  body{background:#fff;color:#000}
+  body{background:#fff;color:#000;font-size:12pt}
   .card,.help-card{box-shadow:none;border-color:#999}
+  /* The appointment page prints as plain black text on one sheet where it fits */
+  .column{max-width:none;padding:0}
+  .appointment{border:0;padding:0}
+  .appointment h2{font-size:20pt}.appointment h3{font-size:14pt;margin-top:14pt}
+  .appointment a,.appointment .call,.appointment .estimate-note{color:#000;text-decoration:none}
+  .appointment .docs input{accent-color:#000}
+  .appointment li,.appointment .docs label{break-inside:avoid}
 }
 
 /* ---------- Footer help ---------- */
@@ -246,15 +268,32 @@ footer ul{padding-left:20px;margin:6px 0}
       <div class="count" id="programCount">0</div>
       <h2 tabindex="-1" id="resultsTitle">kinds of help you may get</h2>
       <p class="lead" id="summaryLine"></p>
+      <p class="call-line"><a class="call-button" href="tel:211" data-i18n>Free help: call 211</a></p>
     </div>
     <div id="urgentBox"></div>
     <div id="topPrograms"></div>
     <div id="morePrograms"></div>
+    <div class="card appointment-invite">
+      <h2 class="section-title" data-i18n>Going to an appointment?</h2>
+      <p class="section-note" data-i18n>Get one page with your likely programs and the papers to bring. Show it on your phone or print it.</p>
+      <button type="button" data-open-appointment data-i18n>Make my list to bring</button>
+    </div>
     <div id="combinedDocs"></div>
     <div id="localHelp"></div>
     <p class="section-note letter-link"><span data-i18n>Got a letter from an agency?</span> <button type="button" class="link" data-open-letter data-i18n>Get help understanding it</button></p>
     <p class="section-note"><span data-i18n>Got a notice from your landlord or the court?</span> <button type="button" class="link" data-open-housing data-i18n>Make a plan for it</button></p>
+    <p class="shared-note" data-i18n>On a shared or public computer? Your answers clear when you close this tab. To clear them now, tap "Start over".</p>
     <div class="nav"><button type="button" id="editButton" data-i18n>Change my answers</button><button type="button" class="link" id="clearButton" data-i18n>Start over</button></div>
+  </section>
+
+  <!-- ===== Screen 9: "Bring this to your appointment" (easy to screenshot or print) ===== -->
+  <section class="screen" data-screen="9" hidden>
+    <div class="card appointment">
+      <h2 tabindex="-1" data-i18n>Bring this to your appointment</h2>
+      <p class="lead no-print" data-i18n>Show this page to the person helping you, take a screenshot, or print it. Nothing is sent anywhere.</p>
+      <div id="appointmentList"></div>
+    </div>
+    <div class="nav no-print"><button type="button" id="appointmentBackButton" data-i18n>Back</button><button type="button" class="primary" id="printButton" data-i18n>Print or save as PDF</button></div>
   </section>
 
   <!-- ===== Screen 7: letter and appeal helper ===== -->
@@ -320,7 +359,7 @@ footer ul{padding-left:20px;margin:6px 0}
     </ul>
     <h2 data-i18n>A gentle note</h2>
     <p data-i18n>These are estimates, not decisions. Only the agency can say for sure, so if something says "maybe", it's still worth applying. Applying is always free.</p>
-    <p><span data-i18n>Based on</span> <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm" data-i18n>2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf" data-i18n>USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/cola/factsheets/2026.html" data-i18n>SSA 2026 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" data-i18n>IRS 2026 EITC table</a> <span data-i18n>and</span> <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html" data-i18n>FTB CalEITC amounts</a>. <span data-i18n>Last checked December 2026.</span> <span data-i18n>More programs:</span> <a href="https://www.usa.gov/benefit-finder" data-i18n>USA.gov Benefit Finder</a>.</p>
+    <p><span data-i18n>Based on</span> <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm" data-i18n>2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf" data-i18n>USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/news/en/cola/factsheets/2027.html" data-i18n>SSA 2027 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" data-i18n>IRS 2026 EITC table</a> <span data-i18n>and</span> <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html" data-i18n>FTB CalEITC amounts</a>. <span data-i18n>Last checked December 2026.</span> <span data-i18n>More programs:</span> <a href="https://www.usa.gov/benefit-finder" data-i18n>USA.gov Benefit Finder</a>.</p>
   </footer>
 </div>
 
@@ -358,8 +397,8 @@ const SNAP_RULES = {
   assetLimitSeniorOrDisabled: 4750
 };
 
-// SSI 2026 monthly federal payment
-const SSI_RULES = { individual: 994, couple: 1491, savingsLimitIndividual: 2000, savingsLimitCouple: 3000 };
+// SSI 2027 monthly federal payment (effective January 2027; SSA COLA fact sheet)
+const SSI_RULES = { individual: 1029, couple: 1544, savingsLimitIndividual: 2000, savingsLimitCouple: 3000 };
 
 // EITC tax year 2026, by number of children (0, 1, 2, 3+), from IRS Rev. Proc. 2025-32
 const EITC_TABLE = [
@@ -566,6 +605,15 @@ const FREE_TAX_FILING_STEPS = [
   "Skip paid preparers who charge for \"fast refunds\". The fees come out of your credit, and free help gets you the same refund."
 ];
 
+// Talking to a person: every result ends with one step that involves a real person.
+// (People given help applying enroll far more often than people given only information.)
+// Programs without their own personStep use the 211 default.
+const TAX_HELP_PERSON_STEP = { text: "Call 211 for free tax-prep help near you.", phone: "211", phoneLabel: "211" };
+const DEFAULT_PERSON_STEP = { text: "Call 211 and ask for free help applying near you.", phone: "211", phoneLabel: "211" };
+function getPersonStep(program) {
+  return program.personStep || DEFAULT_PERSON_STEP;
+}
+
 // California's own tax credits, from the Franchise Tax Board (2025 tax year amounts)
 const CALIFORNIA_TAX_CREDITS = {
   earnedIncomeLimit: 32900,
@@ -590,6 +638,7 @@ const PROGRAMS = [
     californiaName: "CalFresh",
     // GetCalFresh no longer sends applications (since June 2025) but still answers questions for free
     californiaHelp: { text: "Questions about CalFresh? GetCalFresh answers for free by text, email or chat.", link: "https://www.getcalfresh.org" },
+    personStep: { text: "Apply online, or call 211 and ask for help applying.", phone: "211", phoneLabel: "211" },
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       const snap = calculateSnap(answers);
@@ -790,6 +839,9 @@ const PROGRAMS = [
             "For disability, list every doctor, clinic and medicine; Social Security requests the records.",
             "If denied, you have 60 days to appeal. Many approvals happen on appeal."],
     applyLink: "https://www.ssa.gov/apply/ssi",
+    // National number and hours from ssa.gov/agency/contact/phone.html (checked December 2026)
+    personStep: { text: "Call Social Security, Monday to Friday, 8 a.m. to 7 p.m. your local time. They can set up an appointment and help with the forms. TTY: 1-800-325-0778.",
+                  phone: "+18007721213", phoneLabel: "1-800-772-1213" },
     check(answers) {
       if (!answers.hasAge65 && !answers.hasDisability) return { status: "no" };   // SSI: 65+, blind or disabled
       const savingsLimit = answers.isMarried ? SSI_RULES.savingsLimitCouple : SSI_RULES.savingsLimitIndividual;
@@ -873,6 +925,7 @@ const PROGRAMS = [
     documents: ["ssn","taxForms","childBirth"],
     steps: FREE_TAX_FILING_STEPS,
     applyLink: "https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers",
+    personStep: TAX_HELP_PERSON_STEP,
     check(answers) {
       if (answers.workIncome === 0) return { status: "no" };
       const yearlyCredit = calculateEitc(answers);
@@ -893,6 +946,7 @@ const PROGRAMS = [
     documents: ["ssn","taxForms","childBirth"],
     steps: FREE_TAX_FILING_STEPS,
     applyLink: "https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html",
+    personStep: TAX_HELP_PERSON_STEP,
     check(answers) {
       if (answers.state !== "CA" || answers.workIncome === 0) return { status: "no" };
       const yearlyEarned = answers.workIncome * 12;
@@ -908,6 +962,40 @@ const PROGRAMS = [
     }
   }
 ];
+
+/* =====================================================================
+   4b. MATCHING AND THE APPOINTMENT LIST
+   ===================================================================== */
+
+// Order: likely before maybe, then most important, then fastest, then biggest dollar value
+function compareMatches(first, second) {
+  if (first.result.status !== second.result.status) return first.result.status === "likely" ? -1 : 1;
+  if (first.program.priority !== second.program.priority) return first.program.priority - second.program.priority;
+  if (first.program.speedRank !== second.program.speedRank) return first.program.speedRank - second.program.speedRank;
+  return (second.result.monthlyValue || 0) - (first.result.monthlyValue || 0);
+}
+
+// Check every program and keep the matches, best first
+function findMatches(answers) {
+  return PROGRAMS
+    .map(program => ({ program, result: program.check(answers) }))
+    .filter(match => match.result.status !== "no")
+    .sort(compareMatches);
+}
+
+// "Bring this to your appointment": the likely programs, the maybes to ask about,
+// and every paper the likely programs need. With no likely programs, the maybes
+// become the main list so there is still something to bring.
+function buildAppointmentList(answers) {
+  const matches = findMatches(answers);
+  const likelyMatches = matches.filter(match => match.result.status === "likely");
+  const maybeMatches = matches.filter(match => match.result.status === "maybe");
+  const onlyMaybes = likelyMatches.length === 0;
+  const mainMatches = onlyMaybes ? maybeMatches : likelyMatches;
+  const askAboutMatches = onlyMaybes ? [] : maybeMatches;
+  const documentKeys = [...new Set(mainMatches.flatMap(match => match.program.documents))];
+  return { mainMatches, askAboutMatches, documentKeys, onlyMaybes };
+}
 
 /* =====================================================================
    5. URGENT ACTIONS: what to do today, shown above the program list
@@ -1550,7 +1638,7 @@ const SPANISH = {
   "Based on": "Basado en",
   "2026 HHS poverty guidelines": "las pautas de pobreza de HHS de 2026",
   "USDA SNAP standards (Oct 2026 to Sep 2027)": "las normas de SNAP del USDA (oct. 2026 a sep. 2027)",
-  "SSA 2026 SSI amounts": "las cantidades de SSI de 2026 del Seguro Social",
+  "SSA 2027 SSI amounts": "las cantidades de SSI de 2027 del Seguro Social",
   "IRS 2026 EITC table": "la tabla del EITC de 2026 del IRS",
   "and": "y",
   "FTB CalEITC amounts": "las cantidades de CalEITC de la FTB",
@@ -1869,22 +1957,49 @@ const SPANISH = {
   "Last day to fix the problem named on the notice": "Último día para corregir el problema que indica el aviso",
   "The notice period ends": "Termina el plazo del aviso",
   "Last day to file your Answer (form UD-105) with the court": "Último día para presentar su Respuesta (formulario UD-105) en la corte",
-  "California Courts: respond to an eviction case": "Cortes de California: cómo responder a un caso de desalojo"
+  "California Courts: respond to an eviction case": "Cortes de California: cómo responder a un caso de desalojo",
+  // ----- Talking to a person, the appointment page and shared computers -----
+  "Talk to a person:": "Hable con una persona:",
+  "Call {number}": "Llame al {number}",
+  "Apply online, or call 211 and ask for help applying.": "Presente la solicitud en línea, o llame al 211 y pida ayuda para solicitar.",
+  "Call 211 and ask for free help applying near you.": "Llame al 211 y pida ayuda gratis para solicitar cerca de usted.",
+  "Call 211 for free tax-prep help near you.": "Llame al 211 para recibir ayuda gratis con sus impuestos cerca de usted.",
+  "Call Social Security, Monday to Friday, 8 a.m. to 7 p.m. your local time. They can set up an appointment and help with the forms. TTY: 1-800-325-0778.": "Llame al Seguro Social, de lunes a viernes, de 8 a.m. a 7 p.m. (hora local). Pueden hacerle una cita y ayudarle con los formularios. Hay intérpretes gratis. TTY: 1-800-325-0778.",
+  "Free help: call 211": "Ayuda gratis: llame al 211",
+  "Going to an appointment?": "¿Va a una cita?",
+  "Get one page with your likely programs and the papers to bring. Show it on your phone or print it.": "Obtenga una página con sus programas probables y los papeles que debe llevar. Muéstrela en su teléfono o imprímala.",
+  "Make my list to bring": "Hacer mi lista para llevar",
+  "Bring this to your appointment": "Lleve esto a su cita",
+  "Show this page to the person helping you, take a screenshot, or print it. Nothing is sent anywhere.": "Muestre esta página a la persona que le ayuda, tome una captura de pantalla o imprímala. No se envía nada a ningún lugar.",
+  "Print or save as PDF": "Imprimir o guardar como PDF",
+  "Help I likely qualify for": "Ayuda para la que probablemente califico",
+  "Help I may qualify for": "Ayuda para la que podría calificar",
+  "Also ask about": "Pregunte también por",
+  "Papers to bring ({count})": "Papeles que debe llevar ({count})",
+  "These are estimates from Benefits Finder, not decisions. Only the agency can say for sure. Free help: call 211.": "Estos son cálculos aproximados de Benefits Finder, no decisiones. Solo la agencia puede decirlo con seguridad. Ayuda gratis: llame al 211.",
+  "On a shared or public computer? Your answers clear when you close this tab. To clear them now, tap \"Start over\".": "¿Usa una computadora compartida o pública? Sus respuestas se borran al cerrar esta pestaña. Para borrarlas ahora, toque \"Empezar de nuevo\"."
 };
 
 // ===== LOGIC END =====
 
 /* =====================================================================
-   6. READING AND SAVING ANSWERS (kept only in this browser)
+   6. READING AND SAVING ANSWERS (kept only in this browser tab)
+   Answers live in sessionStorage, so they clear when the tab closes
+   (safer on shared or library computers). Only the language choice,
+   which says nothing about the person, stays in localStorage.
    ===================================================================== */
 
 const STORAGE_KEY = "benefitsFinderAnswers.v3";
 const DOCS_KEY = "benefitsFinderDocsChecked";
+
+// Earlier versions kept answers in localStorage; remove any left behind on this computer
+try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DOCS_KEY); } catch (error) {}
 const NUMBER_FIELDS = ["householdSize","childrenUnder5","children5to13","children14to18","workIncome","otherIncome","savings","housingCost","utilityCost","childCareCost","medicalCost"];
 const RESULTS_SCREEN = 6;
 const LETTER_SCREEN = 7;
 const HOUSING_SCREEN = 8;
-const LAST_SCREEN = HOUSING_SCREEN;
+const APPOINTMENT_SCREEN = 9;
+const LAST_SCREEN = APPOINTMENT_SCREEN;
 let screenBeforeHelper = 0;   // where "Back" on the letter or housing helper returns to
 const form = document.getElementById("questionnaire");
 const screens = [...document.querySelectorAll(".screen")];
@@ -1921,11 +2036,11 @@ function saveAnswers() {
   const rawValues = { state: form.state.value, screen: currentScreen };
   for (const field of NUMBER_FIELDS) rawValues[field] = form[field].value;
   for (const [id] of SITUATIONS) rawValues[id] = form[id].checked;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rawValues)); } catch (error) {}
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rawValues)); } catch (error) {}
 }
 function restoreAnswers() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (error) {}
+  try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY)); } catch (error) {}
   if (!saved) return 0;
   form.state.value = saved.state || "CA";
   for (const field of NUMBER_FIELDS) if (saved[field] !== undefined) form[field].value = saved[field];
@@ -1936,10 +2051,10 @@ function restoreAnswers() {
 
 // Remember which documents the person has already gathered
 function loadCheckedDocs() {
-  try { return JSON.parse(localStorage.getItem(DOCS_KEY)) || {}; } catch (error) { return {}; }
+  try { return JSON.parse(sessionStorage.getItem(DOCS_KEY)) || {}; } catch (error) { return {}; }
 }
 function saveCheckedDocs(checkedDocs) {
-  try { localStorage.setItem(DOCS_KEY, JSON.stringify(checkedDocs)); } catch (error) {}
+  try { sessionStorage.setItem(DOCS_KEY, JSON.stringify(checkedDocs)); } catch (error) {}
 }
 
 /* =====================================================================
@@ -1955,13 +2070,14 @@ function showScreen(screenNumber) {
   // Progress path: 5 segments for the 5 question steps (hidden on the two helpers)
   const progressBar = document.getElementById("progressBar");
   const stepsDone = Math.min(currentScreen, 5);
-  progressBar.hidden = currentScreen === LETTER_SCREEN || currentScreen === HOUSING_SCREEN;
+  progressBar.hidden = currentScreen > RESULTS_SCREEN;   // no progress path on the helpers or the appointment page
   progressBar.innerHTML =
     [1,2,3,4,5].map(step => `<span class="${step <= stepsDone ? "done" : ""}"></span>`).join("");
 
   if (currentScreen === RESULTS_SCREEN) renderResults();
   if (currentScreen === LETTER_SCREEN) letterStateSelect.value = form.state.value;   // keep each helper's state in step
   if (currentScreen === HOUSING_SCREEN) { housingStateSelect.value = form.state.value; renderHousingGuidance(); }
+  if (currentScreen === APPOINTMENT_SCREEN) renderAppointmentList();
   saveAnswers();
   const heading = screens.find(screen => Number(screen.dataset.screen) === currentScreen).querySelector("h1, h2");
   if (heading) heading.focus({ preventScroll: true });
@@ -1992,6 +2108,13 @@ function renderHelpLink(program, answers) {
   return `<p class="help-line">${t(program.californiaHelp.text)} ${buildExternalLink(program.californiaHelp.link, "GetCalFresh ↗")}</p>`;
 }
 
+// The next step with a real person, with a tap-to-call link (shown above the reading links)
+function renderPersonStep(program) {
+  const step = getPersonStep(program);
+  const callLink = `<a href="tel:${step.phone}">${t("Call {number}", { number: step.phoneLabel })}</a>`;
+  return `<p class="person-step"><strong>${t("Talk to a person:")}</strong> ${t(step.text)} ${callLink}</p>`;
+}
+
 // HTML for one program card (closed by default; details open on tap)
 function renderProgramCard(program, result, answers, checkedDocs, position) {
   const inCalifornia = answers.state === "CA" && program.californiaLink;
@@ -2016,18 +2139,11 @@ function renderProgramCard(program, result, answers, checkedDocs, position) {
         <ol>${program.steps.map(step => `<li>${t(step)}</li>`).join("")}</ol>
         <h4>${t("What to bring")}</h4>
         ${renderDocChecklist(program.documents, checkedDocs)}
+        ${renderPersonStep(program)}
         ${buildExternalLink(link, `${linkText} ↗`, "apply")}
         ${renderHelpLink(program, answers)}
       </div>
     </details>`;
-}
-
-// Order: likely before maybe, then most important, then fastest, then biggest dollar value
-function compareMatches(first, second) {
-  if (first.result.status !== second.result.status) return first.result.status === "likely" ? -1 : 1;
-  if (first.program.priority !== second.program.priority) return first.program.priority - second.program.priority;
-  if (first.program.speedRank !== second.program.speedRank) return first.program.speedRank - second.program.speedRank;
-  return (second.result.monthlyValue || 0) - (first.result.monthlyValue || 0);
 }
 
 // One-line tip: one application or approval that unlocks others
@@ -2044,10 +2160,7 @@ function renderResults() {
   const checkedDocs = loadCheckedDocs();
 
   // Check and sort every program
-  const matches = PROGRAMS
-    .map(program => ({ program, result: program.check(answers) }))
-    .filter(match => match.result.status !== "no")
-    .sort(compareMatches);
+  const matches = findMatches(answers);
   const topMatches = matches.slice(0, 3);
   const otherMatches = matches.slice(3);
 
@@ -2115,14 +2228,14 @@ form.addEventListener("input", saveAnswers);
 // Results buttons: go back to edit, or clear everything
 document.getElementById("editButton").addEventListener("click", () => showScreen(1));
 document.getElementById("clearButton").addEventListener("click", () => {
-  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DOCS_KEY); } catch (error) {}
+  try { sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(DOCS_KEY); } catch (error) {}
   form.reset();
   form.state.value = "CA";
   showScreen(0);
 });
 
-// Document checkboxes: remember the tick, and keep matching boxes in sync
-document.querySelector('[data-screen="6"]').addEventListener("change", event => {
+// Document checkboxes (results and appointment page): remember the tick, and keep matching boxes in sync
+document.addEventListener("change", event => {
   const docKey = event.target.dataset.doc;
   if (!docKey) return;
   const checkedDocs = loadCheckedDocs();
@@ -2140,6 +2253,52 @@ document.addEventListener("click", async event => {
   try { await navigator.clipboard.writeText(t("Papers to gather") + "\n" + lines.join("\n")); note.textContent = t("Copied"); }
   catch (error) { note.textContent = t("Couldn't copy; select the list and copy it by hand."); }
 });
+
+/* =====================================================================
+   9a. "BRING THIS TO YOUR APPOINTMENT" SCREEN
+   One page to show, screenshot or print. Nothing is sent anywhere.
+   ===================================================================== */
+
+// Draw the likely programs (with who to call), maybes to ask about, and the papers to bring
+function renderAppointmentList() {
+  const answers = readAnswers();
+  const list = buildAppointmentList(answers);
+  const listBox = document.getElementById("appointmentList");
+
+  // Nothing matched: point to 211 instead of an empty page
+  if (list.mainMatches.length === 0) {
+    listBox.innerHTML = `<p>${t("We didn't find a match from your answers, but help may still be out there. Call or text 211 and someone local will look with you.")}</p>`;
+    return;
+  }
+
+  // Programs, each with its estimate and the person to call
+  const programItems = list.mainMatches.map(({ program, result }) => {
+    const step = getPersonStep(program);
+    return `<li><strong>${t(program.name)}</strong> · ${result.estimate || t(program.gives)}
+      <span class="call">${t(step.text)} <a href="tel:${step.phone}">${t("Call {number}", { number: step.phoneLabel })}</a></span></li>`;
+  }).join("");
+  const programsTitle = list.onlyMaybes ? t("Help I may qualify for") : t("Help I likely qualify for");
+
+  // Maybes, as one line of names to ask about
+  const askAboutHtml = list.askAboutMatches.length === 0 ? "" :
+    `<h3>${t("Also ask about")}</h3><p>${list.askAboutMatches.map(({ program }) => t(program.name)).join("; ")}</p>`;
+
+  listBox.innerHTML = `
+    <h3>${programsTitle}</h3>
+    <ul class="appointment-programs">${programItems}</ul>
+    ${askAboutHtml}
+    <h3>${t("Papers to bring ({count})", { count: list.documentKeys.length })}</h3>
+    <p class="section-note">${t("Missing something? Apply anyway. Agencies can help you get it.")}</p>
+    ${renderDocChecklist(list.documentKeys, loadCheckedDocs())}
+    <p class="estimate-note">${t("These are estimates from Benefits Finder, not decisions. Only the agency can say for sure. Free help: call 211.")}</p>`;
+}
+
+// Open the appointment page from the results, go back, or print
+document.addEventListener("click", event => {
+  if (event.target.closest("[data-open-appointment]")) showScreen(APPOINTMENT_SCREEN);
+});
+document.getElementById("appointmentBackButton").addEventListener("click", () => showScreen(RESULTS_SCREEN));
+document.getElementById("printButton").addEventListener("click", () => window.print());
 
 /* =====================================================================
    9b. LETTER HELPER SCREEN
@@ -2429,6 +2588,7 @@ function applyLanguage(languageCode) {
   if (currentScreen === RESULTS_SCREEN) renderResults();
   if (currentScreen === LETTER_SCREEN) renderLetterGuidance();
   if (currentScreen === HOUSING_SCREEN) renderHousingGuidance();
+  if (currentScreen === APPOINTMENT_SCREEN) renderAppointmentList();
 }
 
 // The button switches language and remembers the choice
