@@ -281,7 +281,7 @@ footer ul{padding-left:20px;margin:6px 0}
     <div id="combinedDocs"></div>
     <div id="localHelp"></div>
     <p class="section-note letter-link"><span data-i18n>Received a letter from an agency?</span> <button type="button" class="link" data-open-letter data-i18n>See what it means</button></p>
-    <p class="section-note"><span data-i18n>Received a notice from your landlord or the court?</span> <button type="button" class="link" data-open-housing data-i18n>See your deadline and options</button></p>
+    <p class="section-note"><span data-i18n>Received a notice from your landlord or the court?</span> <button type="button" class="link" data-open-housing data-i18n>See what to do</button></p>
     <p class="shared-note" data-i18n>On a shared or public computer? Your answers clear when you close this tab. To clear them now, tap "Start over".</p>
     <div class="nav"><button type="button" id="editButton" data-i18n>Change my answers</button><button type="button" class="link" id="clearButton" data-i18n>Start over</button></div>
   </section>
@@ -315,7 +315,7 @@ footer ul{padding-left:20px;margin:6px 0}
         <option value="unemployment" data-i18n>Unemployment</option>
         <option value="other" data-i18n>Something else</option>
       </select>
-      <p class="section-note"><span data-i18n>Is it from your landlord or a court?</span> <button type="button" class="link" data-open-housing data-i18n>Use the housing notice helper</button></p>
+      <p class="section-note"><span data-i18n>Is it from your landlord or a court?</span> <button type="button" class="link" data-open-housing data-i18n>See what to do</button></p>
       <div class="reassure" data-i18n>Look for a due date first. If you need help responding, legal aid is free for people with low incomes.</div>
     </div>
     <div id="letterGuidance"></div>
@@ -326,10 +326,19 @@ footer ul{padding-left:20px;margin:6px 0}
   <section class="screen" data-screen="8" hidden>
     <div class="card no-print">
       <h2 tabindex="-1" data-i18n>Received a notice from your landlord or the court?</h2>
+      <!-- Shown while the helper is paused (HOUSING_HELPER_IS_ON = false) -->
+      <div data-housing-referral>
+        <p class="lead" data-i18n>Call free legal aid today. They can explain your notice, tell you your deadline and help you respond.</p>
+        <div class="reassure" data-i18n>Some deadlines are only a few days. Keep the notice, and write down the date you received it.</div>
+      </div>
+      <!-- Shown only when the helper is on -->
+      <div data-housing-helper hidden>
       <p class="lead" data-i18n>Choose the kind of notice and the date you received it to see what it means, your deadline and a checklist.</p>
       <div class="reassure" data-i18n>A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. Some deadlines are only 3 days, so act quickly.</div>
+      </div>
       <label class="field" for="housingState" data-i18n>Your state</label>
       <select id="housingState"></select>
+      <div data-housing-helper hidden>
       <div class="photo-box no-print">
         <h3 data-i18n>Read it from a photo (optional)</h3>
         <p class="hint" data-i18n>The photo is read on your device. It is never uploaded or saved. The first time can take a minute.</p>
@@ -343,6 +352,7 @@ footer ul{padding-left:20px;margin:6px 0}
       <label class="field" for="noticeReceivedDate"><span data-i18n>When did you receive it?</span>
         <span class="hint" data-i18n>The day it was handed to you, left with someone, or posted on your door. If it was also mailed, use the earlier date.</span></label>
       <input type="date" id="noticeReceivedDate">
+      </div>
     </div>
     <div id="housingGuidance"></div>
     <div class="nav no-print"><button type="button" id="housingBackButton" data-i18n>Back</button></div>
@@ -358,6 +368,7 @@ footer ul{padding-left:20px;margin:6px 0}
       <li data-i18n>Food today: <a href="https://www.feedingamerica.org/find-your-local-foodbank">find a food bank</a>. Free legal help: <a href="https://www.lawhelp.org">lawhelp.org</a>.</li>
     </ul>
     <h2 data-i18n>About these results</h2>
+    <p data-i18n>Benefits Finder is a personal project. It is not a government site and is not connected to any government agency.</p>
     <p data-i18n>These are estimates. Only the agency can decide whether you qualify. You can apply even if a result says "Maybe", and applying is always free.</p>
     <p><span data-i18n>Based on</span> <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm" data-i18n>2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf" data-i18n>USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/news/en/cola/factsheets/2027.html" data-i18n>SSA 2027 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" data-i18n>IRS 2026 EITC table</a> <span data-i18n>and</span> <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html" data-i18n>FTB CalEITC amounts</a>. <span data-i18n>Last checked December 2026.</span> <span data-i18n>More programs:</span> <a href="https://www.usa.gov/benefit-finder" data-i18n>USA.gov Benefit Finder</a>.</p>
   </footer>
@@ -1231,6 +1242,11 @@ function getLocalHelp(answers) {
    "confirm with legal aid". When we can't count safely, we say so.
    ===================================================================== */
 
+// The notice helper is paused until a tenant lawyer or legal aid office has reviewed it
+// (owner's decision, December 24, 2026). While false, the housing screen shows only free
+// legal help. Set to true to bring back the explanations, dates, checklist and photo reader.
+const HOUSING_HELPER_IS_ON = false;
+
 // California court holidays, from the published calendars of California's
 // superior courts (e.g. sanbernardino.courts.ca.gov/court-holidays and
 // riverside.courts.ca.gov). Only days the courts agree on are listed.
@@ -1429,6 +1445,11 @@ function getHousingDeadline(notice, receivedIsoDate, todayIsoDate) {
   return deadline;
 }
 
+// Free help for a housing notice: California offices and guides, or the national directory
+function getHousingHelp(stateCode) {
+  return HOUSING_HELP.filter(help => (stateCode === "CA" ? help.id !== "lawhelp" : !help.californiaOnly));
+}
+
 // Put together everything shown for one housing notice
 function getHousingGuidance(noticeId, stateCode, receivedIsoDate, todayIsoDate) {
   const notice = HOUSING_NOTICES.find(type => type.id === noticeId);
@@ -1440,7 +1461,7 @@ function getHousingGuidance(noticeId, stateCode, receivedIsoDate, todayIsoDate) 
     steps: notice.steps.map(step => t(step)),
     deadline: null,
     needsDate: false,
-    help: HOUSING_HELP.filter(help => (inCalifornia ? help.id !== "lawhelp" : !help.californiaOnly))
+    help: getHousingHelp(stateCode)
   };
 
   // Key date: California only, and only once we know when the notice arrived
@@ -1928,9 +1949,8 @@ const SPANISH = {
   "We couldn't read this photo. Choose the kind of notice below.": "No pudimos leer esta foto. Elija abajo el tipo de aviso.",
   "I received a rent or eviction notice": "Recibí un aviso de renta o de desalojo",
   "Received a notice from your landlord or the court?": "¿Recibió un aviso de su arrendador o de la corte?",
-  "See your deadline and options": "Vea su fecha límite y sus opciones",
+  "See what to do": "Vea qué hacer",
   "Is it from your landlord or a court?": "¿Es de su arrendador o de una corte?",
-  "Use the housing notice helper": "Use la ayuda para avisos de vivienda",
   "Choose the kind of notice and the date you received it to see what it means, your deadline and a checklist.": "Elija el tipo de aviso y la fecha en que lo recibió para ver qué significa, su fecha límite y una lista de tareas.",
   "A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. Some deadlines are only 3 days, so act quickly.": "Un aviso no es un desalojo. En California, solo una corte puede ordenarle que se vaya, y solo un sheriff puede llevarlo a cabo. Algunos plazos son de solo 3 días, así que actúe rápido.",
   "Read it from a photo (optional)": "Léalo desde una foto (opcional)",
@@ -2035,7 +2055,10 @@ const SPANISH = {
   "Help I may qualify for": "Ayuda para la que podría calificar",
   "Also ask about": "Pregunte también por",
   "Documents to bring ({count})": "Documentos que debe llevar ({count})",
-  "These are estimates from Benefits Finder, not decisions. Only the agency can say for sure. Free help: call 211.": "Estos son cálculos aproximados de Benefits Finder, no decisiones. Solo la agencia puede decirlo con seguridad. Ayuda gratis: llame al 211.",
+  "These are estimates from Benefits Finder, a personal project and not a government site. Only the agency can decide whether you qualify. Free help: call 211.": "Estos son cálculos aproximados de Benefits Finder, un proyecto personal que no es un sitio del gobierno. Solo la agencia puede decidir si califica. Ayuda gratis: llame al 211.",
+  "Benefits Finder is a personal project. It is not a government site and is not connected to any government agency.": "Benefits Finder es un proyecto personal. No es un sitio del gobierno ni está relacionado con ninguna agencia del gobierno.",
+  "Call free legal aid today. They can explain your notice, tell you your deadline and help you respond.": "Llame hoy a la ayuda legal gratis. Pueden explicarle su aviso, decirle su fecha límite y ayudarle a responder.",
+  "Some deadlines are only a few days. Keep the notice, and write down the date you received it.": "Algunos plazos son de solo unos días. Guarde el aviso y anote la fecha en que lo recibió.",
   "On a shared or public computer? Your answers clear when you close this tab. To clear them now, tap \"Start over\".": "¿Usa una computadora compartida o pública? Sus respuestas se borran al cerrar esta pestaña. Para borrarlas ahora, toque \"Empezar de nuevo\"."
 };
 
@@ -2358,7 +2381,7 @@ function renderAppointmentList() {
     <h3>${t("Documents to bring ({count})", { count: list.documentKeys.length })}</h3>
     <p class="section-note">${t("You can apply before you have everything. Ask the agency how to get missing documents.")}</p>
     ${renderDocChecklist(list.documentKeys, loadCheckedDocs())}
-    <p class="estimate-note">${t("These are estimates from Benefits Finder, not decisions. Only the agency can say for sure. Free help: call 211.")}</p>`;
+    <p class="estimate-note">${t("These are estimates from Benefits Finder, a personal project and not a government site. Only the agency can decide whether you qualify. Free help: call 211.")}</p>`;
 }
 
 // Open the appointment page from the results, go back, or print
@@ -2496,8 +2519,24 @@ function renderHousingDeadline(deadline) {
     </div>`;
 }
 
+// Show the helper's fields, or the legal help message while the helper is paused
+document.querySelectorAll("[data-housing-helper]").forEach(part => { part.hidden = !HOUSING_HELPER_IS_ON; });
+document.querySelectorAll("[data-housing-referral]").forEach(part => { part.hidden = HOUSING_HELPER_IS_ON; });
+
+// HTML for the free help cards
+function renderHousingHelpCards(helpList) {
+  return helpList.map(help =>
+    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p>${buildExternalLink(help.link, `${t(help.linkText)} ↗`)}</div>`).join("");
+}
+
 // Draw the meaning, key date, steps, checklist and help for the chosen notice
 function renderHousingGuidance() {
+  // Paused: only free legal help for this state
+  if (!HOUSING_HELPER_IS_ON) {
+    housingGuidanceBox.innerHTML = `<div class="card guide-card"><h3>${t("Free help")}</h3><div class="help-grid">${renderHousingHelpCards(getHousingHelp(housingStateSelect.value))}</div></div>`;
+    return;
+  }
+
   const guidance = getHousingGuidance(housingNoticeSelect.value, housingStateSelect.value, receivedDateInput.value, getTodayIsoDate());
   if (!guidance) { housingGuidanceBox.innerHTML = ""; return; }
 
@@ -2508,8 +2547,7 @@ function renderHousingGuidance() {
     : guidance.needsDate ? `<p class="why">${t("Enter the date you received it above to see your deadline.")}</p>` : "";
   const checklistHtml = guidance.checklist.map(line =>
     `<label><input type="checkbox" data-checklist-line> <span>${line}</span></label>`).join("");
-  const helpHtml = guidance.help.map(help =>
-    `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p>${buildExternalLink(help.link, `${t(help.linkText)} ↗`)}</div>`).join("");
+  const helpHtml = renderHousingHelpCards(guidance.help);
 
   housingGuidanceBox.innerHTML = `
     <div class="card guide-card">
