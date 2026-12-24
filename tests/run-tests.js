@@ -12,7 +12,7 @@ const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageT
 const exportedNames = "PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLetterGuidance, buildAppealRequest, getLocalHelp, " +
   "setLanguage, missingTranslations, SPANISH, DOCUMENTS, SITUATIONS, NOTICE_TYPES, LOCAL_HELP, " +
   "HOUSING_NOTICES, HOUSING_HELP, HOUSING_SOURCES, HOUSING_CHECKLIST_START, HOUSING_CHECKLIST_END, CALIFORNIA_COURT_HOLIDAYS, " +
-  "addCourtDays, addCalendarDays, getHousingGuidance, matchNoticeFromText, findDatesInText, getPersonStep, buildAppointmentList, findMatches";
+  "HOUSING_HELPER_IS_ON, getHousingHelp, addCourtDays, addCalendarDays, getHousingGuidance, matchNoticeFromText, findDatesInText, getPersonStep, buildAppointmentList, findMatches";
 const rules = new Function(logicText + "; return { " + exportedNames + " };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
@@ -275,6 +275,13 @@ const deadlineFor = (noticeId, receivedDate) => {
   return guidance.deadline ? guidance.deadline.date : "no deadline";
 };
 const HOUSING_CASES = [
+  // Paused until a tenant lawyer or legal aid office reviews it; change this test only after that review.
+  // The checks below still run so the rules stay correct while it's off.
+  { name: "Housing notice helper is paused until its legal review", actual: () => rules.HOUSING_HELPER_IS_ON, expected: false },
+  { name: "Paused helper's fields start hidden in the page", actual: () => (pageText.match(/<div data-housing-helper hidden>/g) || []).length, expected: 2 },
+  { name: "Paused screen in California starts with LawHelpCA", actual: () => rules.getHousingHelp("CA")[0].link, expected: "https://www.lawhelpca.org" },
+  { name: "Paused screen in other states starts with lawhelp.org", actual: () => rules.getHousingHelp("TX")[0].link, expected: "https://www.lawhelp.org" },
+  { name: "The page says it isn't a government site", actual: () => pageText.includes("<p data-i18n>Benefits Finder is a personal project. It is not a government site"), expected: true },
   // DRE's own example: a 3-day notice served the Friday before Labor Day runs Tue, Wed, Thu
   { name: "3-day pay or quit skips weekend and Labor Day (DRE example)", actual: () => deadlineFor("payOrQuit", "2026-09-04"), expected: "2026-09-10" },
   { name: "3-day pay or quit served Wednesday ends Monday", actual: () => deadlineFor("payOrQuit", "2026-12-02"), expected: "2026-12-07" },
