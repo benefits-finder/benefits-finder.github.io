@@ -12,7 +12,7 @@ const logicText = pageText.slice(pageText.indexOf("// ===== LOGIC START"), pageT
 const exportedNames = "PROGRAMS, addDerivedValues, calculateSnap, calculateEitc, calculateSsi, getUrgentActions, getLetterGuidance, buildAppealRequest, getLocalHelp, " +
   "setLanguage, missingTranslations, SPANISH, DOCUMENTS, SITUATIONS, NOTICE_TYPES, LOCAL_HELP, " +
   "HOUSING_NOTICES, HOUSING_HELP, HOUSING_SOURCES, HOUSING_CHECKLIST_START, HOUSING_CHECKLIST_END, CALIFORNIA_COURT_HOLIDAYS, " +
-  "addCourtDays, addCalendarDays, getHousingGuidance, matchNoticeFromText, findDatesInText";
+  "addCourtDays, addCalendarDays, getHousingGuidance, matchNoticeFromText, findDatesInText, getPersonStep, buildAppointmentList, findMatches";
 const rules = new Function(logicText + "; return { " + exportedNames + " };")();
 
 /* ---------- 2. Build a full answers object from a short description ---------- */
@@ -103,8 +103,10 @@ const NUMBER_CASES = [
   { name: "EITC max, 1 child", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 13020 / 12, children5to13: 1, householdSize: 2 })), expected: 4427 },
   // EITC, no children, earning well above the phase-out end: zero
   { name: "EITC zero above phase-out", actual: () => rules.calculateEitc(makeAnswers({ workIncome: 2000 })), expected: 0 },
-  // SSI, no income: full individual payment
-  { name: "SSI full payment", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 994 }
+  // SSI, no income: full individual payment (2027 federal amount, effective January 2027)
+  { name: "SSI full payment, 2027", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true })), expected: 1029 },
+  // SSI, married couple with no income: full couple payment (2027)
+  { name: "SSI full couple payment, 2027", actual: () => rules.calculateSsi(makeAnswers({ hasDisability: true, isMarried: true, householdSize: 2 })), expected: 1544 }
 ];
 
 /* ---------- 4b. Link checks ---------- */
@@ -178,6 +180,40 @@ const PRIVACY_CASES = [
   { name: "No network calls in the script", actual: () => /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(pageText), expected: false },
   // Photo reading loads its library, engine and language data from this site's vendor folder only
   { name: "Photo reading loads only from this site", actual: () => /const OCR_FOLDER = new URL\("vendor\/tesseract\/", document\.baseURI\)/.test(pageText) && !/jsdelivr|unpkg|cdnjs/.test(pageText), expected: true }
+];
+
+/* ---------- 4c5. A person to talk to on every result, and the appointment page ---------- */
+const programById = id => rules.PROGRAMS.find(program => program.id === id);
+const appointmentFor = overrides => rules.buildAppointmentList(makeAnswers(overrides));
+const lowWageParentInCA = { workIncome: 1500, householdSize: 2, childrenUnder5: 1 };
+const resultsScreenHtml = pageText.slice(pageText.indexOf('data-screen="6"'), pageText.indexOf('data-screen="7"'));
+const PERSON_STEP_CASES = [
+  // Every program has a step with a person and a number to tap
+  { name: "Every program has a person step with a phone number", actual: () => rules.PROGRAMS.every(program => rules.getPersonStep(program).text && rules.getPersonStep(program).phone), expected: true },
+  { name: "SSI: call Social Security's national number", actual: () => rules.getPersonStep(programById("ssi")).phoneLabel, expected: "1-800-772-1213" },
+  { name: "SSI: tap-to-call uses the full number", actual: () => rules.getPersonStep(programById("ssi")).phone, expected: "+18007721213" },
+  { name: "EITC: call 211 for free tax prep", actual: () => rules.getPersonStep(programById("eitc")).text, expected: "Call 211 for free tax-prep help near you." },
+  { name: "CalEITC: call 211 for free tax prep", actual: () => rules.getPersonStep(programById("caleitc")).text, expected: "Call 211 for free tax-prep help near you." },
+  { name: "SNAP: apply online or call 211", actual: () => rules.getPersonStep(programById("snap")).text, expected: "Apply online, or call 211 and ask for help applying." },
+  { name: "Other programs fall back to 211", actual: () => rules.getPersonStep(programById("wic")).phone, expected: "211" },
+  { name: "Results screen has a tap-to-call 211 link", actual: () => resultsScreenHtml.includes('href="tel:211"'), expected: true },
+  // Appointment page: likely programs first, maybes to ask about, papers for the likely ones
+  { name: "Appointment list: likely programs only in the main list", actual: () => appointmentFor(lowWageParentInCA).mainMatches.every(match => match.result.status === "likely"), expected: true },
+  { name: "Appointment list: CalEITC is on it", actual: () => appointmentFor(lowWageParentInCA).mainMatches.some(match => match.program.id === "caleitc"), expected: true },
+  { name: "Appointment list: federal EITC (a maybe) goes under 'also ask about'", actual: () => appointmentFor(lowWageParentInCA).askAboutMatches.some(match => match.program.id === "eitc"), expected: true },
+  { name: "Appointment list: tax forms are in the papers to bring", actual: () => appointmentFor(lowWageParentInCA).documentKeys.includes("taxForms"), expected: true },
+  { name: "Appointment list: each paper listed once", actual: () => { const keys = appointmentFor(lowWageParentInCA).documentKeys; return keys.length === new Set(keys).size; }, expected: true },
+  { name: "Appointment list: with only maybes, the maybes become the list", actual: () => { const list = appointmentFor({ state: "TX", workIncome: 2000 }); return list.onlyMaybes && list.mainMatches.some(match => match.program.id === "snap"); }, expected: true },
+  { name: "Appointment list: nothing matched gives an empty list", actual: () => appointmentFor({ workIncome: 1e6, savings: 1e6 }).mainMatches.length, expected: 0 },
+  { name: "Appointment page has a print stylesheet", actual: () => /@media print\{[\s\S]*?\.appointment/.test(pageText), expected: true }
+];
+
+/* ---------- 4c6. Shared computers: answers clear when the tab closes ---------- */
+const SHARED_COMPUTER_CASES = [
+  { name: "Answers are saved in sessionStorage", actual: () => pageText.includes("sessionStorage.setItem(STORAGE_KEY"), expected: true },
+  { name: "Answers and ticked papers are never saved in localStorage", actual: () => /localStorage\.setItem\((STORAGE_KEY|DOCS_KEY)/.test(pageText), expected: false },
+  { name: "Old answers left in localStorage are removed", actual: () => pageText.includes("localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DOCS_KEY);"), expected: true },
+  { name: "Results screen tells people on shared computers how to clear answers", actual: () => resultsScreenHtml.includes("On a shared or public computer?"), expected: true }
 ];
 
 /* ---------- 4d. Local help ordering ---------- */
@@ -255,7 +291,7 @@ const HOUSING_CASES = [
   { name: "Photo text: dates found as written", actual: () => rules.findDatesInText("Served Dec. 4, 2026. Due 12/09/2026 or 9 de diciembre de 2026").join(" | "), expected: "Dec. 4, 2026 | 12/09/2026 | 9 de diciembre de 2026" }
 ];
 
-for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...WORK_RULE_CASES, ...PRIVACY_CASES, ...LOCAL_HELP_CASES, ...HOUSING_CASES]) {
+for (const numberCase of [...NUMBER_CASES, ...LINK_CASES, ...LETTER_CASES, ...URGENT_CASES, ...APPEAL_KEEP_CASES, ...WORK_RULE_CASES, ...PRIVACY_CASES, ...PERSON_STEP_CASES, ...SHARED_COMPUTER_CASES, ...LOCAL_HELP_CASES, ...HOUSING_CASES]) {
   const actual = numberCase.actual();
   if (actual === numberCase.expected) console.log("ok    " + numberCase.name);
   else fail(`${numberCase.name}: got ${actual}, expected ${numberCase.expected}`);
@@ -277,6 +313,7 @@ for (const match of pageHtml.matchAll(/<(\w+)[^>]*?\sdata-i18n(?:\s[^>]*)?>([\s\
 for (const program of rules.PROGRAMS) {
   [program.name, program.timing, program.gives, ...program.steps].forEach(text => neededEnglish.add(text));
   if (program.californiaHelp) neededEnglish.add(program.californiaHelp.text);
+  neededEnglish.add(rules.getPersonStep(program).text);
 }
 Object.values(rules.DOCUMENTS).forEach(text => neededEnglish.add(text));
 rules.SITUATIONS.forEach(([, label]) => neededEnglish.add(label));
