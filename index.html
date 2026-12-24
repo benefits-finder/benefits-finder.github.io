@@ -6,7 +6,7 @@
 <title>Benefits Finder</title>
 <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* VOICE: a kind friend sitting beside you: short sentences, reassurance, one thing at a time.
+/* VOICE: direct and practical, about a high school reading level: say what to do, skip the pep talk.
    IDEA: a gentle guided conversation, one small card per question, then a short to-do list.
    PICTURE: the single question card itself, large and calm, with a soft progress path.
    COLOUR and TYPE: warm white, deep calm teal, soft apricot accent; rounded Nunito throughout.
@@ -180,18 +180,18 @@ footer ul{padding-left:20px;margin:6px 0}
 
     <!-- ===== Screen 0: welcome ===== -->
     <section class="screen card" data-screen="0">
-      <h1 tabindex="-1" data-i18n>You don't have to figure this out alone.</h1>
-      <p class="lead" data-i18n>Answer a few simple questions and we'll show you which help you can likely get, what to bring, and where to apply. It takes about 3 minutes.</p>
-      <div class="reassure" data-i18n>Nothing you type is shared with anyone. You can skip anything you're not sure about.</div>
-      <div class="nav"><button type="button" class="primary" data-next data-i18n>Let's start</button></div>
-      <p class="side-doors"><button type="button" class="link" data-open-letter data-i18n>I got a letter I don't understand</button><button type="button" class="link" data-open-housing data-i18n>I got a rent or eviction notice</button></p>
+      <h1 tabindex="-1" data-i18n>See which benefits you may qualify for</h1>
+      <p class="lead" data-i18n>Answer a few questions about your household to see which programs fit, what documents you need and where to apply. It takes about 3 minutes.</p>
+      <div class="reassure" data-i18n>Nothing you type is shared with anyone. You can skip any question.</div>
+      <div class="nav"><button type="button" class="primary" data-next data-i18n>Start</button></div>
+      <p class="side-doors"><button type="button" class="link" data-open-letter data-i18n>I received a letter I don't understand</button><button type="button" class="link" data-open-housing data-i18n>I received a rent or eviction notice</button></p>
     </section>
 
     <!-- ===== Screen 1: urgent needs ===== -->
     <section class="screen card" data-screen="1" hidden>
       <p class="step-label" data-i18n>Step 1 of 5</p>
-      <h2 tabindex="-1" data-i18n>First, is anything urgent today?</h2>
-      <p class="lead" data-i18n>Check any that fit. We'll put help for these at the top.</p>
+      <h2 tabindex="-1" data-i18n>Do you need help with any of these now?</h2>
+      <p class="lead" data-i18n>Check all that apply. Your results will list this help first.</p>
       <div class="choices" data-situation-group="urgent"></div>
       <div class="nav"><button type="button" data-back data-i18n>Back</button><button type="button" class="primary" data-next data-i18n>Next</button></div>
     </section>
@@ -199,11 +199,11 @@ footer ul{padding-left:20px;margin:6px 0}
     <!-- ===== Screen 2: household ===== -->
     <section class="screen card" data-screen="2" hidden>
       <p class="step-label" data-i18n>Step 2 of 5</p>
-      <h2 tabindex="-1" data-i18n>Who lives with you?</h2>
+      <h2 tabindex="-1" data-i18n>Who is in your household?</h2>
       <label class="field" for="state" data-i18n>Your state</label>
       <select id="state" name="state"></select>
       <label class="field" for="householdSize"><span data-i18n>How many people live with you, including you?</span>
-        <span class="hint" data-i18n>Count everyone you share food with.</span></label>
+        <span class="hint" data-i18n>Count everyone you live with and share food with.</span></label>
       <input id="householdSize" name="householdSize" type="number" min="1" max="20" value="1" inputmode="numeric">
       <div class="pair">
         <div><label class="field" for="childrenUnder5" data-i18n>Children under 5</label>
@@ -219,12 +219,12 @@ footer ul{padding-left:20px;margin:6px 0}
     <!-- ===== Screen 3: money in ===== -->
     <section class="screen card" data-screen="3" hidden>
       <p class="step-label" data-i18n>Step 3 of 5</p>
-      <h2 tabindex="-1" data-i18n>About how much money comes in each month?</h2>
-      <p class="lead" data-i18n>For everyone at home, before taxes. A rough guess is fine. If it just changed, use this month.</p>
+      <h2 tabindex="-1" data-i18n>What is your household's monthly income?</h2>
+      <p class="lead" data-i18n>Include everyone in your household, before taxes. An estimate is fine. If your income just changed, use this month's amount.</p>
       <label class="field" for="workIncome"><span data-i18n>From work</span>
         <span class="hint" data-i18n>Jobs, self-employment, gig work.</span></label>
       <div class="money"><span>$</span><input id="workIncome" name="workIncome" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
-      <label class="field" for="otherIncome"><span data-i18n>From anything else</span>
+      <label class="field" for="otherIncome"><span data-i18n>From other sources</span>
         <span class="hint" data-i18n>Unemployment, Social Security, disability, child support.</span></label>
       <div class="money"><span>$</span><input id="otherIncome" name="otherIncome" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div>
       <label class="field" for="savings"><span data-i18n>Money in the bank or cash</span>
@@ -236,8 +236,8 @@ footer ul{padding-left:20px;margin:6px 0}
     <!-- ===== Screen 4: money out (optional) ===== -->
     <section class="screen card" data-screen="4" hidden>
       <p class="step-label" data-i18n>Step 4 of 5 · optional</p>
-      <h2 tabindex="-1" data-i18n>What do you spend on the basics each month?</h2>
-      <p class="lead" data-i18n>This helps us estimate food benefits more accurately, often in your favor. Skip it if you'd like.</p>
+      <h2 tabindex="-1" data-i18n>What are your monthly expenses?</h2>
+      <p class="lead" data-i18n>These costs can raise your food benefit estimate. You can skip this step.</p>
       <div class="pair">
         <div><label class="field" for="housingCost" data-i18n>Rent or mortgage</label>
           <div class="money"><span>$</span><input id="housingCost" name="housingCost" type="number" min="0" step="1" placeholder="0" inputmode="decimal"></div></div>
@@ -255,8 +255,8 @@ footer ul{padding-left:20px;margin:6px 0}
     <!-- ===== Screen 5: other situations ===== -->
     <section class="screen card" data-screen="5" hidden>
       <p class="step-label" data-i18n>Step 5 of 5</p>
-      <h2 tabindex="-1" data-i18n>Last one. Do any of these fit?</h2>
-      <p class="lead" data-i18n>Some help is set aside for these situations.</p>
+      <h2 tabindex="-1" data-i18n>Do any of these apply to your household?</h2>
+      <p class="lead" data-i18n>Some programs are only for people in these situations.</p>
       <div class="choices" data-situation-group="about"></div>
       <div class="nav"><button type="button" data-back data-i18n>Back</button><button type="button" class="primary" data-next data-i18n>Show my results</button></div>
     </section>
@@ -266,7 +266,7 @@ footer ul{padding-left:20px;margin:6px 0}
   <section class="screen" data-screen="6" hidden aria-live="polite">
     <div class="card results-head">
       <div class="count" id="programCount">0</div>
-      <h2 tabindex="-1" id="resultsTitle">kinds of help you may get</h2>
+      <h2 tabindex="-1" id="resultsTitle">programs you may qualify for</h2>
       <p class="lead" id="summaryLine"></p>
       <p class="call-line"><a class="call-button" href="tel:211" data-i18n>Free help: call 211</a></p>
     </div>
@@ -275,13 +275,13 @@ footer ul{padding-left:20px;margin:6px 0}
     <div id="morePrograms"></div>
     <div class="card appointment-invite">
       <h2 class="section-title" data-i18n>Going to an appointment?</h2>
-      <p class="section-note" data-i18n>Get one page with your likely programs and the papers to bring. Show it on your phone or print it.</p>
-      <button type="button" data-open-appointment data-i18n>Make my list to bring</button>
+      <p class="section-note" data-i18n>Get one page that lists your likely programs and the documents to bring. Show it on your phone or print it.</p>
+      <button type="button" data-open-appointment data-i18n>Make my appointment page</button>
     </div>
     <div id="combinedDocs"></div>
     <div id="localHelp"></div>
-    <p class="section-note letter-link"><span data-i18n>Got a letter from an agency?</span> <button type="button" class="link" data-open-letter data-i18n>Get help understanding it</button></p>
-    <p class="section-note"><span data-i18n>Got a notice from your landlord or the court?</span> <button type="button" class="link" data-open-housing data-i18n>Make a plan for it</button></p>
+    <p class="section-note letter-link"><span data-i18n>Received a letter from an agency?</span> <button type="button" class="link" data-open-letter data-i18n>See what it means</button></p>
+    <p class="section-note"><span data-i18n>Received a notice from your landlord or the court?</span> <button type="button" class="link" data-open-housing data-i18n>See your deadline and options</button></p>
     <p class="shared-note" data-i18n>On a shared or public computer? Your answers clear when you close this tab. To clear them now, tap "Start over".</p>
     <div class="nav"><button type="button" id="editButton" data-i18n>Change my answers</button><button type="button" class="link" id="clearButton" data-i18n>Start over</button></div>
   </section>
@@ -299,8 +299,8 @@ footer ul{padding-left:20px;margin:6px 0}
   <!-- ===== Screen 7: letter and appeal helper ===== -->
   <section class="screen" data-screen="7" hidden>
     <div class="card">
-      <h2 tabindex="-1" data-i18n>Got a letter you're not sure about?</h2>
-      <p class="lead" data-i18n>Pick what it says and which program it's from. We'll explain it in plain words and tell you what to do next.</p>
+      <h2 tabindex="-1" data-i18n>Understand a benefits letter</h2>
+      <p class="lead" data-i18n>Choose what the letter says and which program sent it to see what it means, what to do next and whether you can appeal.</p>
       <label class="field" for="letterState" data-i18n>Your state</label>
       <select id="letterState"></select>
       <label class="field" for="noticeType" data-i18n>What does the letter say?</label>
@@ -316,7 +316,7 @@ footer ul{padding-left:20px;margin:6px 0}
         <option value="other" data-i18n>Something else</option>
       </select>
       <p class="section-note"><span data-i18n>Is it from your landlord or a court?</span> <button type="button" class="link" data-open-housing data-i18n>Use the housing notice helper</button></p>
-      <div class="reassure" data-i18n>Letters can feel scary. Most can be sorted out with one call or one form, and you never have to pay for help.</div>
+      <div class="reassure" data-i18n>Look for a due date first. If you need help responding, legal aid is free for people with low incomes.</div>
     </div>
     <div id="letterGuidance"></div>
     <div class="nav"><button type="button" id="letterBackButton" data-i18n>Back</button></div>
@@ -325,14 +325,14 @@ footer ul{padding-left:20px;margin:6px 0}
   <!-- ===== Screen 8: housing notice helper (eviction prevention, California first) ===== -->
   <section class="screen" data-screen="8" hidden>
     <div class="card no-print">
-      <h2 tabindex="-1" data-i18n>Got a notice from your landlord or the court?</h2>
-      <p class="lead" data-i18n>Tell us what kind of notice it is and when you got it. We'll explain it in plain words, count the key date, and help you make a plan.</p>
-      <div class="reassure" data-i18n>A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. You have time to get help.</div>
+      <h2 tabindex="-1" data-i18n>Received a notice from your landlord or the court?</h2>
+      <p class="lead" data-i18n>Choose the kind of notice and the date you received it to see what it means, your deadline and a checklist.</p>
+      <div class="reassure" data-i18n>A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. Some deadlines are only 3 days, so act quickly.</div>
       <label class="field" for="housingState" data-i18n>Your state</label>
       <select id="housingState"></select>
       <div class="photo-box no-print">
         <h3 data-i18n>Read it from a photo (optional)</h3>
-        <p class="hint" data-i18n>The photo is read right here on your device. It is never uploaded or saved. The first time can take a minute.</p>
+        <p class="hint" data-i18n>The photo is read on your device. It is never uploaded or saved. The first time can take a minute.</p>
         <label class="photo-button" for="noticePhoto" data-i18n>Choose or take a photo</label>
         <input type="file" id="noticePhoto" accept="image/*" class="visually-hidden">
         <p class="photo-status" id="photoStatus" aria-live="polite"></p>
@@ -340,7 +340,7 @@ footer ul{padding-left:20px;margin:6px 0}
       </div>
       <label class="field" for="housingNoticeType" data-i18n>What kind of notice is it?</label>
       <select id="housingNoticeType"><option value="" data-i18n>Choose one</option></select>
-      <label class="field" for="noticeReceivedDate"><span data-i18n>When did you get it?</span>
+      <label class="field" for="noticeReceivedDate"><span data-i18n>When did you receive it?</span>
         <span class="hint" data-i18n>The day it was handed to you, left with someone, or posted on your door. If it was also mailed, use the earlier date.</span></label>
       <input type="date" id="noticeReceivedDate">
     </div>
@@ -353,12 +353,12 @@ footer ul{padding-left:20px;margin:6px 0}
     <h2 data-i18n>If you need help right now</h2>
     <ul>
       <li data-i18n><strong>Call or text 211</strong> for local food, shelter, rent and bill help, any time (<a href="https://www.211.org">211.org</a>).</li>
-      <li data-i18n><strong>Call or text 988</strong> if things feel like too much. It's free and private (<a href="https://988lifeline.org">988lifeline.org</a>).</li>
+      <li data-i18n><strong>Call or text 988</strong> if you're thinking about suicide or need emotional support. It's free and confidential, any time (<a href="https://988lifeline.org">988lifeline.org</a>).</li>
       <li data-i18n>In an emergency, call 911.</li>
       <li data-i18n>Food today: <a href="https://www.feedingamerica.org/find-your-local-foodbank">find a food bank</a>. Free legal help: <a href="https://www.lawhelp.org">lawhelp.org</a>.</li>
     </ul>
-    <h2 data-i18n>A gentle note</h2>
-    <p data-i18n>These are estimates, not decisions. Only the agency can say for sure, so if something says "maybe", it's still worth applying. Applying is always free.</p>
+    <h2 data-i18n>About these results</h2>
+    <p data-i18n>These are estimates. Only the agency can decide whether you qualify. You can apply even if a result says "Maybe", and applying is always free.</p>
     <p><span data-i18n>Based on</span> <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm" data-i18n>2026 HHS poverty guidelines</a>, <a href="https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf" data-i18n>USDA SNAP standards (Oct 2026 to Sep 2027)</a>, <a href="https://www.ssa.gov/news/en/cola/factsheets/2027.html" data-i18n>SSA 2027 SSI amounts</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" data-i18n>IRS 2026 EITC table</a> <span data-i18n>and</span> <a href="https://www.ftb.ca.gov/file/personal/credits/caleitc/eligibility-and-credit-information.html" data-i18n>FTB CalEITC amounts</a>. <span data-i18n>Last checked December 2026.</span> <span data-i18n>More programs:</span> <a href="https://www.usa.gov/benefit-finder" data-i18n>USA.gov Benefit Finder</a>.</p>
   </footer>
 </div>
@@ -412,8 +412,8 @@ const EITC_TABLE = [
 const SITUATIONS = [
   ["noFoodNow",        "I have little or no food right now",                          "urgent"],
   ["isHomeless",       "I don't have a safe place to sleep, or I'm about to lose it", "urgent"],
-  ["facingEviction",   "I got an eviction notice, or I'm behind on rent",             "urgent"],
-  ["behindOnUtilities","I'm behind on power, gas or water bills, or got a shut-off notice", "urgent"],
+  ["facingEviction",   "I received an eviction notice, or I'm behind on rent",             "urgent"],
+  ["behindOnUtilities","I'm behind on power, gas or water bills, or received a shut-off notice", "urgent"],
   ["lostJob",          "I recently lost my job or my hours were cut",                 "urgent"],
   ["isPregnant",       "Someone is pregnant, or had a baby this past year",           "about"],
   ["hasSenior",        "Someone is 60 to 64",                                         "about"],
@@ -776,7 +776,7 @@ const PROGRAMS = [
 
   // ----- WIC -----
   {
-    id: "wic", name: "WIC (food for moms, babies and young kids)", priority: 1, speedRank: 2,
+    id: "wic", name: "WIC (food for pregnancy, babies and children under 5)", priority: 1, speedRank: 2,
     timing: "Appointment usually within 2 to 3 weeks; benefits often start that day.",
     gives: "Healthy foods, formula, breastfeeding support and nutrition help for pregnant people and children under 5.",
     documents: ["photoId","address","incomeProof","childBirth","pregnancyProof"],
@@ -911,7 +911,7 @@ const PROGRAMS = [
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       if (answers.childCount === 0 && !answers.isPregnant) return { status: "no" };
-      if (percent <= 100) return { status: "maybe", estimate: t("Monthly cash; amount set by your state"), reason: t("Your income is very low and you have a child or are expecting one. Each state sets its own (often low) limit, so it's worth applying.") };
+      if (percent <= 100) return { status: "maybe", estimate: t("Monthly cash; amount set by your state"), reason: t("You have a child or are expecting one, and your income may be low enough. Each state sets its own limit, so apply to find out.") };
       return { status: "no" };
     }
   },
@@ -1056,7 +1056,7 @@ function getUrgentActions(answers) {
     actions.push(t("<strong>Get food today.</strong> Call or text 211, or find a food bank or pantry near you (see \"Free help near you\" below)."));
   }
   if (answers.isHomeless) {
-    actions.push(t("<strong>Call 211 for shelter tonight.</strong> Ask to be connected to your area's coordinated entry program; it's the front door to most housing help."));
+    actions.push(t("<strong>Call 211 for shelter tonight.</strong> Ask for your area's coordinated entry program, which handles most housing help for people without a home."));
   }
   if (answers.facingEviction) {
     actions.push(t("<strong>Get free legal help before your court date.</strong> Tenants with a lawyer are far more likely to stay housed. Find one at <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a>, and call 211 for emergency rent help. Don't skip the court date."));
@@ -1080,15 +1080,15 @@ function getUrgentActions(answers) {
 // Kinds of letters people get, in plain words
 const NOTICE_TYPES = [
   { id: "needInfo", label: "They need more information or documents",
-    meaning: "Your case is still open. The agency is asking for proof before it can decide. This is normal and doesn't mean you were turned down.",
+    meaning: "Your case is still open. The agency needs proof before it can decide. This is not a denial.",
     steps: ["Find the due date on the letter. It's often only 10 days away.",
             "Send copies, never originals, of what they ask for. Upload, fax, mail or drop off, and keep a copy or photo for yourself.",
             "If you can't get a document in time, call before the due date and ask for more time. The agency must help you get papers you can't get yourself.",
             "Write down the date you sent everything and the name of anyone you spoke with."],
     canAppeal: false },
   { id: "interview", label: "They scheduled an interview",
-    meaning: "An interview is a normal step, usually a short phone call to go over your application.",
-    steps: ["Put the date and time somewhere you'll see it, and keep your phone on and charged.",
+    meaning: "Many programs require an interview before they decide. It's usually a short phone call to go over your application.",
+    steps: ["Save the date and time. Answer your phone that day even if you don't recognize the number.",
             "Have your income, rent and bills nearby during the call.",
             "If you miss it or can't make it, call right away to reschedule. Missing it without calling is a common reason applications get denied."],
     canAppeal: false },
@@ -1112,12 +1112,12 @@ const NOTICE_TYPES = [
     canAppeal: true },
   { id: "overpaid", label: "They say I was overpaid and owe money",
     meaning: "The agency believes you got more than you should have. You can question the amount, the reason, or ask for a payment plan or for the debt to be reduced.",
-    steps: ["Don't ignore it. Check whether the amount and the dates make sense.",
+    steps: ["Check whether the amount and the dates are correct, and respond by the deadline.",
             "If it was the agency's mistake or you can't afford to pay, ask for a lower payment plan or a hardship waiver.",
             "If you disagree with it, you can ask for a hearing. Legal aid can help a lot with these."],
     canAppeal: true },
   { id: "approved", label: "I was approved",
-    meaning: "Good news: you're getting help. It's still worth checking the details.",
+    meaning: "The agency approved your application. Check the amount and dates on the letter.",
     steps: ["Check that the amount and household size are right. If something looks wrong, you can still appeal the amount.",
             "Note your renewal date so benefits don't stop by surprise.",
             "Report changes like new income or a move, usually within 10 days."],
@@ -1295,7 +1295,7 @@ const HOUSING_NOTICES = [
             "Ask legal aid whether your home is covered by just cause rules, including your city's rules.",
             "Start looking for other housing now, just in case. 211 can help."] },
   { id: "courtPapers", label: "Court papers: Summons and Complaint (unlawful detainer)",
-    meaning: "Your landlord has filed an eviction case in court. This is serious but you have rights: you can respond, tell your side, and ask for help. If you don't respond in time, you can lose automatically.",
+    meaning: "Your landlord has filed an eviction case in court. You have the right to respond and give your side. If you don't respond in time, you can lose automatically.",
     deadline: { countBy: "courtDays", days: 10, what: "Last day to file your Answer (form UD-105) with the court", source: "courtAnswer" },
     steps: ["Call free legal aid today. Tenants with a lawyer are far more likely to stay housed.",
             "File an Answer (form UD-105) with the court by the deadline, even if you plan to move or settle. The court's self-help center can help you fill it out.",
@@ -1305,7 +1305,7 @@ const HOUSING_NOTICES = [
     meaning: "A court has ruled and the sheriff will come to remove people from the home on the date printed on the notice. It usually gives about 5 days. Act today.",
     deadline: null,
     steps: ["Call legal aid or the court's self-help center today. In some cases a court can give more time, but only if you act fast.",
-            "Pack important papers, ID, medicine and anything precious first.",
+            "Pack ID, important papers, medicine and valuables first.",
             "Call or text 211 for shelter or a place to stay.",
             "Ask legal aid how to get back belongings left behind."] },
   { id: "lateRent", label: "A late-rent letter or reminder (not a formal notice)",
@@ -1321,7 +1321,7 @@ const HOUSING_NOTICES = [
             "Write down what happened and when, and take photos.",
             "Call or text 211 if you need a safe place to stay tonight."] },
   { id: "helpDenied", label: "My rent help or housing application was denied",
-    meaning: "A denial is often about missing papers or a full program, not about whether you deserve help. You can usually ask for the reason and a review.",
+    meaning: "Applications are often denied because papers are missing or the program is full. You can usually ask for the reason and a review.",
     deadline: null,
     steps: ["Find the reason on the letter. If it's missing papers, ask whether you can send them now or apply again.",
             "The letter should say how to ask for a review and by when. These deadlines can be short, so ask right away and in writing.",
@@ -1340,7 +1340,7 @@ const HOUSING_HELP = [
 // Checklist lines everyone with a housing notice should have
 const HOUSING_CHECKLIST_START = [
   "Take photos of the notice, front and back, and keep the paper.",
-  "Write down the date you got it and how: handed to you, left with someone, posted or mailed."
+  "Write down the date you received it and how: handed to you, left with someone, posted or mailed."
 ];
 const HOUSING_CHECKLIST_END = [
   "Gather your lease, rent receipts or bank records, and messages with your landlord.",
@@ -1420,8 +1420,8 @@ function getHousingDeadline(notice, receivedIsoDate, todayIsoDate) {
   }
   deadline.dateText = formatLongDate(date);
   deadline.howCounted = rule.countBy === "courtDays"
-    ? t("We counted {days} court days, starting the day after you got it and skipping Saturdays, Sundays and California court holidays.", { days: rule.days })
-    : t("We counted {days} days, starting the day after you got it. If the last day fell on a weekend or court holiday, we moved it to the next court day.", { days: rule.days });
+    ? t("We counted {days} court days, starting the day after you received it and skipping Saturdays, Sundays and California court holidays.", { days: rule.days })
+    : t("We counted {days} days, starting the day after you received it. If the last day fell on a weekend or court holiday, we moved it to the next court day.", { days: rule.days });
   if (todayIsoDate && date < todayIsoDate) deadline.notes.push(t("This date has already passed. You may still have options, so contact legal aid today."));
   if (notice.id === "courtPapers") deadline.notes.push(t("If the papers were left with someone else or posted and mailed, you may have about 10 more days. Don't count on it; aim for this date."));
   if (rule.countBy === "calendarDays" && rule.days >= 30) deadline.notes.push(t("Your notice should also show a date. If it's different, plan for the earlier one and ask legal aid."));
@@ -1547,7 +1547,7 @@ const SPANISH = {
   "If that person is 65+, blind or disabled, your income and savings fit SSI's limits (savings under {savingsLimit}). SSI only counts the applicant's and spouse's money, so the amount may be higher.": "Si esa persona tiene 65 años o más, es ciega o tiene una discapacidad, sus ingresos y ahorros están dentro de los límites de SSI (ahorros de menos de {savingsLimit}). SSI solo cuenta el dinero de quien lo solicita y de su cónyuge, así que la cantidad podría ser mayor.",
   "SSI only counts the applicant's and spouse's savings, not everyone in the house, so you might still qualify.": "SSI solo cuenta los ahorros de quien lo solicita y de su cónyuge, no los de todos en la casa, así que aún podría calificar.",
   "Monthly cash; amount set by your state": "Dinero mensual; la cantidad la fija su estado",
-  "Your income is very low and you have a child or are expecting one. Each state sets its own (often low) limit, so it's worth applying.": "Su ingreso es muy bajo y tiene un hijo o espera uno. Cada estado fija su propio límite (a menudo bajo), así que vale la pena presentar la solicitud.",
+  "You have a child or are expecting one, and your income may be low enough. Each state sets its own limit, so apply to find out.": "Tiene un hijo o espera uno, y sus ingresos podrían ser lo bastante bajos. Cada estado fija su propio límite, así que presente la solicitud para saberlo.",
   "Emergency rent or shelter help": "Ayuda de emergencia con la renta o un refugio",
   "Local emergency programs exist for people facing eviction or homelessness. Long-term help usually has a waitlist.": "Hay programas locales de emergencia para personas que enfrentan un desalojo o se quedaron sin vivienda. La ayuda a largo plazo suele tener lista de espera.",
   "Rent around 30% of income, after a waitlist": "Renta de cerca del 30% de sus ingresos, después de una lista de espera",
@@ -1561,9 +1561,9 @@ const SPANISH = {
   "Up to {amount} a year, at tax time": "Hasta {amount} al año, al declarar impuestos",
   "Your yearly pay is under California's limit of {limit}. The exact amount depends on your pay; these are the 2026 maximums from the Franchise Tax Board.": "Su sueldo anual está por debajo del límite de California de {limit}. La cantidad exacta depende de su sueldo; estos son los máximos de 2026 de la Junta de Impuestos de California (Franchise Tax Board).",
 
-  // ----- "For today" urgent steps -----
+  // ----- "Do these first" urgent steps -----
   "<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within {days} days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank.": "<strong>Pida SNAP acelerado (expedited).</strong> Con sus ingresos y gastos, podría recibir beneficios de comida en {days} días. Presente la solicitud hoy y diga que necesita servicio acelerado. Para comer esta noche, llame al 211 o busque un banco de comida.",
-  "<strong>Call 211 for shelter tonight.</strong> Ask to be connected to your area's coordinated entry program; it's the front door to most housing help.": "<strong>Llame al 211 para un refugio esta noche.</strong> Pida que le conecten con el programa de entrada coordinada (coordinated entry) de su zona; es la puerta de entrada a la mayoría de la ayuda de vivienda.",
+  "<strong>Call 211 for shelter tonight.</strong> Ask for your area's coordinated entry program, which handles most housing help for people without a home.": "<strong>Llame al 211 para un refugio esta noche.</strong> Pregunte por el programa de entrada coordinada (coordinated entry) de su zona, que maneja la mayoría de la ayuda de vivienda para personas sin hogar.",
   "<strong>Get free legal help before your court date.</strong> Tenants with a lawyer are far more likely to stay housed. Find one at <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a>, and call 211 for emergency rent help. Don't skip the court date.": "<strong>Busque ayuda legal gratis antes de su cita en la corte.</strong> Los inquilinos con abogado tienen muchas más probabilidades de conservar su vivienda. Busque uno en <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a> y llame al 211 para ayuda de emergencia con la renta. No falte a su cita en la corte.",
   "<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition.": "<strong>Llame hoy a su compañía de servicios.</strong> Pida un plan de pagos y diga si alguien tiene una condición médica.",
   "Then apply for LIHEAP crisis help, which must be decided within 48 hours.": "Luego solicite la ayuda de crisis de LIHEAP, que se debe decidir en 48 horas.",
@@ -1591,20 +1591,20 @@ const SPANISH = {
   "In California, one BenefitsCal application covers CalFresh, Medi-Cal and CalWORKs.": "En California, una sola solicitud en BenefitsCal sirve para CalFresh, Medi-Cal y CalWORKs.",
   "Tip: getting SNAP also qualifies you for Lifeline.": "Consejo: recibir SNAP también le permite calificar para Lifeline.",
   "Tip: getting SNAP also qualifies you for free school meals and Lifeline.": "Consejo: recibir SNAP también le permite calificar para comidas escolares gratis y Lifeline.",
-  "kind of help you may get": "tipo de ayuda que podría recibir",
-  "kinds of help you may get": "tipos de ayuda que podría recibir",
-  "We didn't find a match from your answers, but help may still be out there. Call or text 211 and someone local will look with you.": "No encontramos una coincidencia con sus respuestas, pero aún puede haber ayuda para usted. Llame o envíe un mensaje de texto al 211 y alguien de su zona buscará con usted.",
-  "You don't need to do everything at once. Start with number 1; it's usually the fastest.": "No tiene que hacerlo todo de una vez. Empiece por el número 1; suele ser el más rápido.",
-  "For today": "Para hoy",
-  "Your next steps": "Sus próximos pasos",
-  "Tap one to see how to apply and what to bring.": "Toque uno para ver cómo solicitarlo y qué llevar.",
-  "More help you may qualify for ({count})": "Más ayuda para la que podría calificar ({count})",
+  "program you may qualify for": "programa para el que podría calificar",
+  "programs you may qualify for": "programas para los que podría calificar",
+  "Your answers didn't match any of these programs. Call or text 211 to ask about other help in your area.": "Sus respuestas no coincidieron con ninguno de estos programas. Llame o envíe un mensaje de texto al 211 para preguntar por otra ayuda en su zona.",
+  "Start with number 1. Likely matches come first, with food, health care and income at the top.": "Empiece por el número 1. Primero aparecen los programas más probables, con comida, salud e ingresos al principio.",
+  "Do these first": "Haga esto primero",
+  "Where to start": "Por dónde empezar",
+  "Open a program to see how to apply and what to bring.": "Abra un programa para ver cómo solicitarlo y qué llevar.",
+  "More programs you may qualify for ({count})": "Más programas para los que podría calificar ({count})",
   "Free help near you: food, showers, clinics, cooling and warming centers": "Ayuda gratis cerca de usted: comida, duchas, clínicas, centros para el calor y el frío",
-  "These open trusted directories where you can search by city or ZIP code. We don't use a map here, so your location stays private.": "Estos enlaces abren directorios confiables donde puede buscar por ciudad o código postal. Aquí no usamos un mapa, así que su ubicación sigue siendo privada.",
-  "All papers to gather in one list ({count})": "Todos los papeles que debe reunir en una lista ({count})",
-  "Missing something? Apply anyway. Agencies can help you get it.": "¿Le falta algo? Presente la solicitud de todos modos. Las agencias pueden ayudarle a conseguirlo.",
+  "Search these directories by city, state or ZIP code. This site doesn't use a map, so it never sees your location.": "Busque en estos directorios por ciudad, estado o código postal. Este sitio no usa un mapa, así que nunca ve su ubicación.",
+  "All documents in one list ({count})": "Todos los documentos en una lista ({count})",
+  "You can apply before you have everything. Ask the agency how to get missing documents.": "Puede presentar la solicitud antes de tenerlo todo. Pregunte a la agencia cómo conseguir los documentos que faltan.",
   "Copy this list": "Copiar esta lista",
-  "Papers to gather": "Papeles que debe reunir",
+  "Documents to gather": "Documentos que debe reunir",
   "Copied": "Copiado",
   "Couldn't copy; select the list and copy it by hand.": "No se pudo copiar; seleccione la lista y cópiela a mano.",
 
@@ -1613,7 +1613,7 @@ const SPANISH = {
   "Deadline:": "Fecha límite:",
   "Keep your benefits:": "Conserve sus beneficios:",
   "Write your request": "Escriba su solicitud",
-  "Fill these in if you like. Nothing leaves this device; copy the text into the form, an email or a letter.": "Llene estos campos si quiere. Nada sale de este dispositivo; copie el texto en el formulario, un correo electrónico o una carta.",
+  "These are optional and stay on this device. Copy the finished text into the form, an email or a letter.": "Estos campos son opcionales y se quedan en este dispositivo. Copie el texto final en el formulario, un correo electrónico o una carta.",
   "Date on the letter": "Fecha de la carta",
   "For example, December 1, 2026": "Por ejemplo, 1 de diciembre de 2026",
   "Why you disagree, in your own words": "Por qué no está de acuerdo, en sus propias palabras",
@@ -1627,36 +1627,36 @@ const SPANISH = {
 
   // ----- Page text: welcome and question steps -----
   "Private: your answers never leave this device.": "Privado: sus respuestas nunca salen de este dispositivo.",
-  "You don't have to figure this out alone.": "No tiene que resolver esto a solas.",
-  "Answer a few simple questions and we'll show you which help you can likely get, what to bring, and where to apply. It takes about 3 minutes.": "Conteste unas preguntas sencillas y le mostraremos qué ayuda probablemente puede recibir, qué llevar y dónde presentar la solicitud. Toma unos 3 minutos.",
-  "Nothing you type is shared with anyone. You can skip anything you're not sure about.": "Nada de lo que escriba se comparte con nadie. Si tiene dudas sobre alguna pregunta, puede saltarla.",
-  "I got a letter I don't understand": "Recibí una carta que no entiendo",
-  "Let's start": "Empecemos",
+  "See which benefits you may qualify for": "Vea para qué beneficios podría calificar",
+  "Answer a few questions about your household to see which programs fit, what documents you need and where to apply. It takes about 3 minutes.": "Conteste unas preguntas sobre su hogar para ver qué programas le corresponden, qué documentos necesita y dónde presentar la solicitud. Toma unos 3 minutos.",
+  "Nothing you type is shared with anyone. You can skip any question.": "Nada de lo que escriba se comparte con nadie. Puede saltar cualquier pregunta.",
+  "I received a letter I don't understand": "Recibí una carta que no entiendo",
+  "Start": "Empezar",
   "Step 1 of 5": "Paso 1 de 5",
-  "First, is anything urgent today?": "Primero, ¿hay algo urgente hoy?",
-  "Check any that fit. We'll put help for these at the top.": "Marque lo que corresponda. Pondremos la ayuda para esto al principio.",
+  "Do you need help with any of these now?": "¿Necesita ayuda con algo de esto ahora?",
+  "Check all that apply. Your results will list this help first.": "Marque todo lo que corresponda. Sus resultados mostrarán primero esta ayuda.",
   "Back": "Atrás",
   "Next": "Siguiente",
   "Step 2 of 5": "Paso 2 de 5",
-  "Who lives with you?": "¿Quién vive con usted?",
+  "Who is in your household?": "¿Quiénes forman su hogar?",
   "Your state": "Su estado",
   "How many people live with you, including you?": "¿Cuántas personas viven con usted, contándose a usted?",
-  "Count everyone you share food with.": "Cuente a todas las personas con quienes comparte la comida.",
+  "Count everyone you live with and share food with.": "Cuente a todas las personas con quienes vive y comparte la comida.",
   "Children under 5": "Niños menores de 5 años",
   "Children 5 to 13": "Niños de 5 a 13 años",
   "Children 14 to 18": "Niños de 14 a 18 años",
   "Step 3 of 5": "Paso 3 de 5",
-  "About how much money comes in each month?": "¿Más o menos cuánto dinero entra cada mes?",
-  "For everyone at home, before taxes. A rough guess is fine. If it just changed, use this month.": "De todas las personas en casa, antes de impuestos. Un cálculo aproximado está bien. Si acaba de cambiar, use lo de este mes.",
+  "What is your household's monthly income?": "¿Cuál es el ingreso mensual de su hogar?",
+  "Include everyone in your household, before taxes. An estimate is fine. If your income just changed, use this month's amount.": "Incluya a todas las personas de su hogar, antes de impuestos. Un cálculo aproximado está bien. Si sus ingresos acaban de cambiar, use la cantidad de este mes.",
   "From work": "Del trabajo",
   "Jobs, self-employment, gig work.": "Empleos, trabajo por cuenta propia, trabajos por aplicación.",
-  "From anything else": "De cualquier otra fuente",
+  "From other sources": "De otras fuentes",
   "Unemployment, Social Security, disability, child support.": "Desempleo, Seguro Social, discapacidad, manutención de hijos.",
   "Money in the bank or cash": "Dinero en el banco o en efectivo",
   "Not your home, car, or retirement savings.": "Sin contar su casa, su carro ni sus ahorros para la jubilación.",
   "Step 4 of 5 · optional": "Paso 4 de 5 · opcional",
-  "What do you spend on the basics each month?": "¿Cuánto gasta en lo básico cada mes?",
-  "This helps us estimate food benefits more accurately, often in your favor. Skip it if you'd like.": "Esto nos ayuda a calcular mejor los beneficios de comida, muchas veces a su favor. Puede saltarlo si prefiere.",
+  "What are your monthly expenses?": "¿Cuáles son sus gastos mensuales?",
+  "These costs can raise your food benefit estimate. You can skip this step.": "Estos gastos pueden aumentar el cálculo de sus beneficios de comida. Puede saltar este paso.",
   "Rent or mortgage": "Renta o hipoteca",
   "Utilities and phone": "Servicios (luz, gas, agua) y teléfono",
   "Child or adult care": "Cuidado de niños o adultos",
@@ -1664,17 +1664,17 @@ const SPANISH = {
   "If someone is 60+ or disabled.": "Si alguien tiene 60 años o más o una discapacidad.",
   "Skip": "Saltar",
   "Step 5 of 5": "Paso 5 de 5",
-  "Last one. Do any of these fit?": "La última. ¿Alguna de estas situaciones es la suya?",
-  "Some help is set aside for these situations.": "Hay ayuda reservada para estas situaciones.",
+  "Do any of these apply to your household?": "¿Algo de esto corresponde a su hogar?",
+  "Some programs are only for people in these situations.": "Algunos programas son solo para personas en estas situaciones.",
   "Show my results": "Ver mis resultados",
-  "Got a letter from an agency?": "¿Recibió una carta de una agencia?",
-  "Get help understanding it": "Reciba ayuda para entenderla",
+  "Received a letter from an agency?": "¿Recibió una carta de una agencia?",
+  "See what it means": "Vea qué significa",
   "Change my answers": "Cambiar mis respuestas",
   "Start over": "Empezar de nuevo",
 
   // ----- Page text: letter helper -----
-  "Got a letter you're not sure about?": "¿Recibió una carta que no entiende bien?",
-  "Pick what it says and which program it's from. We'll explain it in plain words and tell you what to do next.": "Elija qué dice y de qué programa es. Se lo explicaremos con palabras sencillas y le diremos qué hacer.",
+  "Understand a benefits letter": "Entienda una carta sobre sus beneficios",
+  "Choose what the letter says and which program sent it to see what it means, what to do next and whether you can appeal.": "Elija qué dice la carta y qué programa la envió para ver qué significa, qué hacer y si puede apelar.",
   "What does the letter say?": "¿Qué dice la carta?",
   "Choose one": "Elija una opción",
   "Which program is it from?": "¿De qué programa es?",
@@ -1684,16 +1684,16 @@ const SPANISH = {
   "SSI (Social Security)": "SSI (Seguro Social)",
   "Unemployment": "Desempleo",
   "Something else": "Otro",
-  "Letters can feel scary. Most can be sorted out with one call or one form, and you never have to pay for help.": "Las cartas pueden asustar. La mayoría se resuelven con una llamada o un formulario, y nunca tiene que pagar por ayuda.",
+  "Look for a due date first. If you need help responding, legal aid is free for people with low incomes.": "Busque primero la fecha límite. Si necesita ayuda para responder, la ayuda legal es gratis para personas con ingresos bajos.",
 
   // ----- Page text: footer -----
   "If you need help right now": "Si necesita ayuda ahora mismo",
   "<strong>Call or text 211</strong> for local food, shelter, rent and bill help, any time (<a href=\"https://www.211.org\">211.org</a>).": "<strong>Llame o envíe un texto al 211</strong> para ayuda local con comida, refugio, renta y facturas, a cualquier hora (<a href=\"https://www.211.org\">211.org</a>).",
-  "<strong>Call or text 988</strong> if things feel like too much. It's free and private (<a href=\"https://988lifeline.org\">988lifeline.org</a>).": "<strong>Llame o envíe un texto al 988</strong> si todo se siente demasiado. Es gratis y privado, y hay ayuda en español (<a href=\"https://988lifeline.org\">988lifeline.org</a>).",
+  "<strong>Call or text 988</strong> if you're thinking about suicide or need emotional support. It's free and confidential, any time (<a href=\"https://988lifeline.org\">988lifeline.org</a>).": "<strong>Llame o envíe un texto al 988</strong> si piensa en el suicidio o necesita apoyo emocional. Es gratis y confidencial, a cualquier hora, y hay ayuda en español (<a href=\"https://988lifeline.org\">988lifeline.org</a>).",
   "In an emergency, call 911.": "En una emergencia, llame al 911.",
   "Food today: <a href=\"https://www.feedingamerica.org/find-your-local-foodbank\">find a food bank</a>. Free legal help: <a href=\"https://www.lawhelp.org\">lawhelp.org</a>.": "Comida hoy: <a href=\"https://www.feedingamerica.org/find-your-local-foodbank\">busque un banco de comida</a>. Ayuda legal gratis: <a href=\"https://www.lawhelp.org\">lawhelp.org</a>.",
-  "A gentle note": "Una nota amable",
-  "These are estimates, not decisions. Only the agency can say for sure, so if something says \"maybe\", it's still worth applying. Applying is always free.": "Estos son cálculos aproximados, no decisiones. Solo la agencia puede decirlo con certeza, así que si algo dice \"quizás\", vale la pena presentar la solicitud. Solicitar siempre es gratis.",
+  "About these results": "Sobre estos resultados",
+  "These are estimates. Only the agency can decide whether you qualify. You can apply even if a result says \"Maybe\", and applying is always free.": "Estos son cálculos aproximados. Solo la agencia puede decidir si califica. Puede presentar la solicitud aunque un resultado diga \"Quizás\", y solicitar siempre es gratis.",
   "Based on": "Basado en",
   "2026 HHS poverty guidelines": "las pautas de pobreza de HHS de 2026",
   "USDA SNAP standards (Oct 2026 to Sep 2027)": "las normas de SNAP del USDA (oct. 2026 a sep. 2027)",
@@ -1726,7 +1726,7 @@ const SPANISH = {
   "Go to HealthCare.gov (or your state's site) and enter your expected income for the year.": "Entre a CuidadoDeSalud.gov (o al sitio de su estado) y escriba los ingresos que espera tener en el año.",
   "Compare plans; the tax credit is applied to your premium right away.": "Compare planes; el crédito fiscal se aplica a su prima de inmediato.",
   "Open enrollment for 2027 coverage runs through January 31, 2027 in California and states that use HealthCare.gov. Some states end sooner, so check your state's site. Losing a job or other coverage opens a 60-day special enrollment window.": "La inscripción abierta para la cobertura de 2027 dura hasta el 31 de enero de 2027 en California y en los estados que usan CuidadoDeSalud.gov. Algunos estados terminan antes, así que revise el sitio de su estado. Perder un trabajo u otra cobertura abre un periodo especial de inscripción de 60 días.",
-  "WIC (food for moms, babies and young kids)": "WIC (comida para mamás, bebés y niños pequeños)",
+  "WIC (food for pregnancy, babies and children under 5)": "WIC (comida para el embarazo, bebés y niños menores de 5 años)",
   "Appointment usually within 2 to 3 weeks; benefits often start that day.": "Cita normalmente en 2 a 3 semanas; los beneficios suelen empezar ese mismo día.",
   "Healthy foods, formula, breastfeeding support and nutrition help for pregnant people and children under 5.": "Alimentos saludables, fórmula, apoyo para la lactancia y consejos de nutrición para personas embarazadas y niños menores de 5 años.",
   "Call or visit your local WIC office to make an appointment.": "Llame o visite su oficina local de WIC para hacer una cita.",
@@ -1806,8 +1806,8 @@ const SPANISH = {
   // ----- Situations (checkboxes) -----
   "I have little or no food right now": "Tengo poca o nada de comida ahora mismo",
   "I don't have a safe place to sleep, or I'm about to lose it": "No tengo un lugar seguro para dormir, o estoy por perderlo",
-  "I got an eviction notice, or I'm behind on rent": "Recibí un aviso de desalojo, o estoy atrasado con la renta",
-  "I'm behind on power, gas or water bills, or got a shut-off notice": "Estoy atrasado con las facturas de luz, gas o agua, o recibí un aviso de corte",
+  "I received an eviction notice, or I'm behind on rent": "Recibí un aviso de desalojo, o estoy atrasado con la renta",
+  "I'm behind on power, gas or water bills, or received a shut-off notice": "Estoy atrasado con las facturas de luz, gas o agua, o recibí un aviso de corte",
   "I recently lost my job or my hours were cut": "Perdí mi trabajo hace poco o me redujeron las horas",
   "Someone is pregnant, or had a baby this past year": "Alguien está embarazada o tuvo un bebé en el último año",
   "Someone is 60 to 64": "Alguien tiene de 60 a 64 años",
@@ -1824,13 +1824,13 @@ const SPANISH = {
   "My benefits will be cut or stopped": "Me van a reducir o quitar los beneficios",
   "They say I was overpaid and owe money": "Dicen que me pagaron de más y que debo dinero",
   "I was approved": "Me aprobaron",
-  "Your case is still open. The agency is asking for proof before it can decide. This is normal and doesn't mean you were turned down.": "Su caso sigue abierto. La agencia pide comprobantes antes de poder decidir. Esto es normal y no significa que le hayan rechazado.",
+  "Your case is still open. The agency needs proof before it can decide. This is not a denial.": "Su caso sigue abierto. La agencia necesita comprobantes antes de poder decidir. Esto no es una negación.",
   "Find the due date on the letter. It's often only 10 days away.": "Busque la fecha límite en la carta. Muchas veces faltan solo 10 días.",
   "Send copies, never originals, of what they ask for. Upload, fax, mail or drop off, and keep a copy or photo for yourself.": "Envíe copias, nunca originales, de lo que le piden. Súbalas en línea, mándelas por fax o por correo, o entréguelas en persona, y guarde una copia o una foto para usted.",
   "If you can't get a document in time, call before the due date and ask for more time. The agency must help you get papers you can't get yourself.": "Si no puede conseguir un documento a tiempo, llame antes de la fecha límite y pida más tiempo. La agencia debe ayudarle a conseguir los papeles que usted no pueda conseguir.",
   "Write down the date you sent everything and the name of anyone you spoke with.": "Anote la fecha en que envió todo y el nombre de cada persona con quien habló.",
-  "An interview is a normal step, usually a short phone call to go over your application.": "Una entrevista es un paso normal, por lo general una llamada corta para repasar su solicitud.",
-  "Put the date and time somewhere you'll see it, and keep your phone on and charged.": "Anote la fecha y la hora donde las vea, y tenga su teléfono encendido y con carga.",
+  "Many programs require an interview before they decide. It's usually a short phone call to go over your application.": "Muchos programas exigen una entrevista antes de decidir. Por lo general es una llamada corta para repasar su solicitud.",
+  "Save the date and time. Answer your phone that day even if you don't recognize the number.": "Anote la fecha y la hora. Ese día conteste el teléfono aunque no reconozca el número.",
   "Have your income, rent and bills nearby during the call.": "Tenga a mano sus ingresos, su renta y sus facturas durante la llamada.",
   "If you miss it or can't make it, call right away to reschedule. Missing it without calling is a common reason applications get denied.": "Si la pierde o no puede asistir, llame enseguida para cambiar la cita. Faltar sin llamar es una razón común por la que niegan solicitudes.",
   "To keep getting help, you need to confirm your information by a deadline. If you don't, benefits stop even if you still qualify.": "Para seguir recibiendo ayuda, tiene que confirmar su información antes de una fecha límite. Si no lo hace, los beneficios se detienen aunque todavía califique.",
@@ -1846,10 +1846,10 @@ const SPANISH = {
   "Check the reason. If they have wrong information, like income you no longer get, tell them and send proof.": "Revise el motivo. Si tienen información equivocada, como un ingreso que ya no recibe, dígaselo y envíe un comprobante.",
   "If you disagree, ask for a hearing before the change date and say you want to keep your benefits while you wait.": "Si no está de acuerdo, pida una audiencia antes de la fecha del cambio y diga que quiere conservar sus beneficios mientras espera.",
   "The agency believes you got more than you should have. You can question the amount, the reason, or ask for a payment plan or for the debt to be reduced.": "La agencia cree que usted recibió más de lo que le correspondía. Puede cuestionar la cantidad o el motivo, o pedir un plan de pagos o que se reduzca la deuda.",
-  "Don't ignore it. Check whether the amount and the dates make sense.": "No la ignore. Revise si la cantidad y las fechas tienen sentido.",
+  "Check whether the amount and the dates are correct, and respond by the deadline.": "Revise si la cantidad y las fechas son correctas, y responda antes de la fecha límite.",
   "If it was the agency's mistake or you can't afford to pay, ask for a lower payment plan or a hardship waiver.": "Si fue un error de la agencia o no puede pagar, pida un plan de pagos más bajo o una exención por dificultades económicas.",
   "If you disagree with it, you can ask for a hearing. Legal aid can help a lot with these.": "Si no está de acuerdo, puede pedir una audiencia. La ayuda legal puede ser de gran ayuda en estos casos.",
-  "Good news: you're getting help. It's still worth checking the details.": "Buenas noticias: va a recibir ayuda. Aun así, vale la pena revisar los detalles.",
+  "The agency approved your application. Check the amount and dates on the letter.": "La agencia aprobó su solicitud. Revise la cantidad y las fechas en la carta.",
   "Check that the amount and household size are right. If something looks wrong, you can still appeal the amount.": "Revise que la cantidad y el tamaño del hogar estén bien. Si algo parece equivocado, todavía puede apelar la cantidad.",
   "Note your renewal date so benefits don't stop by surprise.": "Anote su fecha de renovación para que los beneficios no se detengan por sorpresa.",
   "Report changes like new income or a move, usually within 10 days.": "Informe cambios como un ingreso nuevo o una mudanza, normalmente en 10 días.",
@@ -1902,8 +1902,8 @@ const SPANISH = {
 
   // ----- Housing notice helper -----
   "We can't count this date safely, because our court holiday list only covers 2026 and 2027. Please ask legal aid or the court's self-help center.": "No podemos contar esta fecha con seguridad, porque nuestra lista de días feriados de la corte solo cubre 2026 y 2027. Por favor, consulte con ayuda legal o con el centro de ayuda de la corte.",
-  "We counted {days} court days, starting the day after you got it and skipping Saturdays, Sundays and California court holidays.": "Contamos {days} días hábiles de la corte, empezando el día después de que lo recibió y sin contar sábados, domingos ni días feriados de las cortes de California.",
-  "We counted {days} days, starting the day after you got it. If the last day fell on a weekend or court holiday, we moved it to the next court day.": "Contamos {days} días, empezando el día después de que lo recibió. Si el último día cayó en fin de semana o día feriado de la corte, lo pasamos al siguiente día hábil de la corte.",
+  "We counted {days} court days, starting the day after you received it and skipping Saturdays, Sundays and California court holidays.": "Contamos {days} días hábiles de la corte, empezando el día después de que lo recibió y sin contar sábados, domingos ni días feriados de las cortes de California.",
+  "We counted {days} days, starting the day after you received it. If the last day fell on a weekend or court holiday, we moved it to the next court day.": "Contamos {days} días, empezando el día después de que lo recibió. Si el último día cayó en fin de semana o día feriado de la corte, lo pasamos al siguiente día hábil de la corte.",
   "This date has already passed. You may still have options, so contact legal aid today.": "Esta fecha ya pasó. Es posible que todavía tenga opciones, así que comuníquese hoy con ayuda legal.",
   "If the papers were left with someone else or posted and mailed, you may have about 10 more days. Don't count on it; aim for this date.": "Si dejaron los papeles con otra persona o los pegaron en su puerta y se los enviaron por correo, es posible que tenga unos 10 días más. No cuente con eso; trate de cumplir con esta fecha.",
   "Your notice should also show a date. If it's different, plan for the earlier one and ask legal aid.": "Su aviso también debe mostrar una fecha. Si es diferente, guíese por la más temprana y consulte con ayuda legal.",
@@ -1911,9 +1911,9 @@ const SPANISH = {
   "By {date}: {what}.": "Para el {date}: {what}.",
   "Key date": "Fecha clave",
   "This helper counts dates using California law. Rules are different in other states, so ask free legal aid about your deadline.": "Esta herramienta cuenta las fechas según la ley de California. Las reglas son diferentes en otros estados, así que pregunte a la ayuda legal gratis sobre su fecha límite.",
-  "Add the date you got it, above, and we'll count the key date for you.": "Escriba arriba la fecha en que lo recibió y le calcularemos la fecha clave.",
+  "Enter the date you received it above to see your deadline.": "Escriba arriba la fecha en que lo recibió para ver su fecha límite.",
   "Your checklist": "Su lista de tareas",
-  "Tick things off as you go. Nothing here is saved, so print or copy it to keep it.": "Marque cada cosa al terminarla. Nada de esto se guarda, así que imprímala o cópiela para conservarla.",
+  "This checklist isn't saved. Print or copy it to keep it.": "Esta lista no se guarda. Imprímala o cópiela para conservarla.",
   "Copy checklist": "Copiar la lista",
   "Print": "Imprimir",
   "Free help": "Ayuda gratis",
@@ -1925,19 +1925,19 @@ const SPANISH = {
   "We didn't find any dates. Look for them on the paper.": "No encontramos fechas. Búsquelas en el papel.",
   "Dates we spotted (check each one against the paper):": "Fechas que encontramos (compare cada una con el papel):",
   "See the text we read": "Ver el texto que leímos",
-  "Sorry, we couldn't read this photo. You can choose the kind of notice below instead.": "Lo sentimos, no pudimos leer esta foto. En su lugar, puede elegir abajo el tipo de aviso.",
-  "I got a rent or eviction notice": "Recibí un aviso de renta o de desalojo",
-  "Got a notice from your landlord or the court?": "¿Recibió un aviso de su arrendador o de la corte?",
-  "Make a plan for it": "Haga un plan",
+  "We couldn't read this photo. Choose the kind of notice below.": "No pudimos leer esta foto. Elija abajo el tipo de aviso.",
+  "I received a rent or eviction notice": "Recibí un aviso de renta o de desalojo",
+  "Received a notice from your landlord or the court?": "¿Recibió un aviso de su arrendador o de la corte?",
+  "See your deadline and options": "Vea su fecha límite y sus opciones",
   "Is it from your landlord or a court?": "¿Es de su arrendador o de una corte?",
   "Use the housing notice helper": "Use la ayuda para avisos de vivienda",
-  "Tell us what kind of notice it is and when you got it. We'll explain it in plain words, count the key date, and help you make a plan.": "Díganos qué tipo de aviso es y cuándo lo recibió. Se lo explicaremos con palabras sencillas, calcularemos la fecha clave y le ayudaremos a hacer un plan.",
-  "A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. You have time to get help.": "Un aviso no es un desalojo. En California, solo una corte puede ordenarle que se vaya, y solo un sheriff puede llevarlo a cabo. Tiene tiempo para conseguir ayuda.",
+  "Choose the kind of notice and the date you received it to see what it means, your deadline and a checklist.": "Elija el tipo de aviso y la fecha en que lo recibió para ver qué significa, su fecha límite y una lista de tareas.",
+  "A notice is not an eviction. In California, only a court can order you to leave, and only a sheriff can carry it out. Some deadlines are only 3 days, so act quickly.": "Un aviso no es un desalojo. En California, solo una corte puede ordenarle que se vaya, y solo un sheriff puede llevarlo a cabo. Algunos plazos son de solo 3 días, así que actúe rápido.",
   "Read it from a photo (optional)": "Léalo desde una foto (opcional)",
-  "The photo is read right here on your device. It is never uploaded or saved. The first time can take a minute.": "La foto se lee aquí mismo, en su dispositivo. Nunca se sube ni se guarda. La primera vez puede tardar un minuto.",
+  "The photo is read on your device. It is never uploaded or saved. The first time can take a minute.": "La foto se lee en su dispositivo. Nunca se sube ni se guarda. La primera vez puede tardar un minuto.",
   "Choose or take a photo": "Elija o tome una foto",
   "What kind of notice is it?": "¿Qué tipo de aviso es?",
-  "When did you get it?": "¿Cuándo lo recibió?",
+  "When did you receive it?": "¿Cuándo lo recibió?",
   "The day it was handed to you, left with someone, or posted on your door. If it was also mailed, use the earlier date.": "El día en que se lo entregaron, lo dejaron con alguien o lo pegaron en su puerta. Si también se lo enviaron por correo, use la fecha más temprana.",
   "Free legal aid in California": "Ayuda legal gratis en California",
   "LawHelpCA lists free legal aid offices by city, county or ZIP code.": "LawHelpCA muestra oficinas de ayuda legal gratis por ciudad, condado o código postal.",
@@ -1981,7 +1981,7 @@ const SPANISH = {
   "If you have a housing voucher, call your housing authority today. Your voucher may move with you.": "Si tiene un vale de vivienda (voucher), llame hoy a su autoridad de vivienda. Es posible que su vale se pueda usar en otro lugar.",
   "Start looking for other housing now, just in case. 211 can help.": "Empiece a buscar otra vivienda desde ahora, por si acaso. El 211 puede ayudarle.",
   "Court papers: Summons and Complaint (unlawful detainer)": "Papeles de la corte: Citación y Demanda (retención ilícita o unlawful detainer)",
-  "Your landlord has filed an eviction case in court. This is serious but you have rights: you can respond, tell your side, and ask for help. If you don't respond in time, you can lose automatically.": "Su arrendador presentó un caso de desalojo en la corte. Es serio, pero usted tiene derechos: puede responder, contar su versión y pedir ayuda. Si no responde a tiempo, puede perder automáticamente.",
+  "Your landlord has filed an eviction case in court. You have the right to respond and give your side. If you don't respond in time, you can lose automatically.": "Su arrendador presentó un caso de desalojo en la corte. Usted tiene derecho a responder y dar su versión. Si no responde a tiempo, puede perder automáticamente.",
   "Call free legal aid today. Tenants with a lawyer are far more likely to stay housed.": "Llame hoy a la ayuda legal gratis. Los inquilinos con abogado tienen muchas más probabilidades de conservar su vivienda.",
   "File an Answer (form UD-105) with the court by the deadline, even if you plan to move or settle. The court's self-help center can help you fill it out.": "Presente una Respuesta (formulario UD-105) en la corte antes de la fecha límite, aunque piense mudarse o llegar a un acuerdo. El centro de ayuda de la corte puede ayudarle a llenarla.",
   "If you can't afford the filing fee, ask for a fee waiver (form FW-001).": "Si no puede pagar la cuota de presentación, pida una exención de cuotas (formulario FW-001).",
@@ -1989,7 +1989,7 @@ const SPANISH = {
   "Notice to vacate from the sheriff (lockout date)": "Aviso del sheriff para desocupar (fecha de desalojo)",
   "A court has ruled and the sheriff will come to remove people from the home on the date printed on the notice. It usually gives about 5 days. Act today.": "Una corte ya decidió, y el sheriff vendrá a sacar a las personas de la vivienda en la fecha impresa en el aviso. Normalmente da unos 5 días. Actúe hoy.",
   "Call legal aid or the court's self-help center today. In some cases a court can give more time, but only if you act fast.": "Llame hoy a la ayuda legal o al centro de ayuda de la corte. En algunos casos, una corte puede dar más tiempo, pero solo si actúa rápido.",
-  "Pack important papers, ID, medicine and anything precious first.": "Empaque primero los papeles importantes, su identificación, medicinas y lo que más valore.",
+  "Pack ID, important papers, medicine and valuables first.": "Empaque primero su identificación, los papeles importantes, las medicinas y los objetos de valor.",
   "Call or text 211 for shelter or a place to stay.": "Llame o envíe un texto al 211 para encontrar un refugio o un lugar donde quedarse.",
   "Ask legal aid how to get back belongings left behind.": "Pregunte a la ayuda legal cómo recuperar las pertenencias que queden en la vivienda.",
   "A late-rent letter or reminder (not a formal notice)": "Una carta o recordatorio de renta atrasada (no es un aviso formal)",
@@ -2003,12 +2003,12 @@ const SPANISH = {
   "Write down what happened and when, and take photos.": "Escriba qué pasó y cuándo, y tome fotos.",
   "Call or text 211 if you need a safe place to stay tonight.": "Llame o envíe un texto al 211 si necesita un lugar seguro donde quedarse esta noche.",
   "My rent help or housing application was denied": "Me negaron la ayuda con la renta o la solicitud de vivienda",
-  "A denial is often about missing papers or a full program, not about whether you deserve help. You can usually ask for the reason and a review.": "Una negación muchas veces se debe a papeles que faltan o a un programa lleno, no a si usted merece ayuda. Normalmente puede pedir la razón y una revisión.",
+  "Applications are often denied because papers are missing or the program is full. You can usually ask for the reason and a review.": "Muchas solicitudes se niegan porque faltan papeles o porque el programa está lleno. Normalmente puede pedir la razón y una revisión.",
   "Find the reason on the letter. If it's missing papers, ask whether you can send them now or apply again.": "Busque la razón en la carta. Si faltan papeles, pregunte si puede enviarlos ahora o presentar la solicitud otra vez.",
   "The letter should say how to ask for a review and by when. These deadlines can be short, so ask right away and in writing.": "La carta debe decir cómo pedir una revisión y hasta cuándo. Estos plazos pueden ser cortos, así que pídala de inmediato y por escrito.",
   "Call or text 211 for other rent help programs, and free legal aid if you think the decision is wrong.": "Llame o envíe un texto al 211 para otros programas de ayuda con la renta, y a la ayuda legal gratis si cree que la decisión está equivocada.",
   "Take photos of the notice, front and back, and keep the paper.": "Tome fotos del aviso, por delante y por detrás, y guarde el papel.",
-  "Write down the date you got it and how: handed to you, left with someone, posted or mailed.": "Anote la fecha en que lo recibió y cómo: se lo entregaron, lo dejaron con alguien, lo pegaron en la puerta o llegó por correo.",
+  "Write down the date you received it and how: handed to you, left with someone, posted or mailed.": "Anote la fecha en que lo recibió y cómo: se lo entregaron, lo dejaron con alguien, lo pegaron en la puerta o llegó por correo.",
   "Gather your lease, rent receipts or bank records, and messages with your landlord.": "Reúna su contrato, recibos de renta o estados de cuenta, y los mensajes con su arrendador.",
   "Call free legal aid and have the notice in front of you.": "Llame a la ayuda legal gratis y tenga el aviso a la mano.",
   "Last day to pay the full rent shown on the notice": "Último día para pagar toda la renta que indica el aviso",
@@ -2026,15 +2026,15 @@ const SPANISH = {
   "Call Social Security, Monday to Friday, 8 a.m. to 7 p.m. your local time. They can set up an appointment and help with the forms. TTY: 1-800-325-0778.": "Llame al Seguro Social, de lunes a viernes, de 8 a.m. a 7 p.m. (hora local). Pueden hacerle una cita y ayudarle con los formularios. Hay intérpretes gratis. TTY: 1-800-325-0778.",
   "Free help: call 211": "Ayuda gratis: llame al 211",
   "Going to an appointment?": "¿Va a una cita?",
-  "Get one page with your likely programs and the papers to bring. Show it on your phone or print it.": "Obtenga una página con sus programas probables y los papeles que debe llevar. Muéstrela en su teléfono o imprímala.",
-  "Make my list to bring": "Hacer mi lista para llevar",
+  "Get one page that lists your likely programs and the documents to bring. Show it on your phone or print it.": "Obtenga una página con sus programas probables y los documentos que debe llevar. Muéstrela en su teléfono o imprímala.",
+  "Make my appointment page": "Crear mi página para la cita",
   "Bring this to your appointment": "Lleve esto a su cita",
   "Show this page to the person helping you, take a screenshot, or print it. Nothing is sent anywhere.": "Muestre esta página a la persona que le ayuda, tome una captura de pantalla o imprímala. No se envía nada a ningún lugar.",
   "Print or save as PDF": "Imprimir o guardar como PDF",
   "Help I likely qualify for": "Ayuda para la que probablemente califico",
   "Help I may qualify for": "Ayuda para la que podría calificar",
   "Also ask about": "Pregunte también por",
-  "Papers to bring ({count})": "Papeles que debe llevar ({count})",
+  "Documents to bring ({count})": "Documentos que debe llevar ({count})",
   "These are estimates from Benefits Finder, not decisions. Only the agency can say for sure. Free help: call 211.": "Estos son cálculos aproximados de Benefits Finder, no decisiones. Solo la agencia puede decirlo con seguridad. Ayuda gratis: llame al 211.",
   "On a shared or public computer? Your answers clear when you close this tab. To clear them now, tap \"Start over\".": "¿Usa una computadora compartida o pública? Sus respuestas se borran al cerrar esta pestaña. Para borrarlas ahora, toque \"Empezar de nuevo\"."
 };
@@ -2227,24 +2227,24 @@ function renderResults() {
 
   // Headline
   document.getElementById("programCount").textContent = matches.length;
-  document.getElementById("resultsTitle").textContent = matches.length === 1 ? t("kind of help you may get") : t("kinds of help you may get");
+  document.getElementById("resultsTitle").textContent = matches.length === 1 ? t("program you may qualify for") : t("programs you may qualify for");
   document.getElementById("summaryLine").textContent = matches.length === 0
-    ? t("We didn't find a match from your answers, but help may still be out there. Call or text 211 and someone local will look with you.")
-    : t("You don't need to do everything at once. Start with number 1; it's usually the fastest.") + getStartHereTip(answers, matches.map(m => m.program.id));
+    ? t("Your answers didn't match any of these programs. Call or text 211 to ask about other help in your area.")
+    : t("Start with number 1. Likely matches come first, with food, health care and income at the top.") + getStartHereTip(answers, matches.map(m => m.program.id));
 
   // Today's steps, only if something urgent was checked
   const urgentActions = getUrgentActions(answers);
   document.getElementById("urgentBox").innerHTML = urgentActions.length === 0 ? "" :
-    `<div class="today-box"><h2>${t("For today")}</h2><ul>${urgentActions.map(action => `<li>${action}</li>`).join("")}</ul></div>`;
+    `<div class="today-box"><h2>${t("Do these first")}</h2><ul>${urgentActions.map(action => `<li>${action}</li>`).join("")}</ul></div>`;
 
   // Top 3 next steps
   document.getElementById("topPrograms").innerHTML = topMatches.length === 0 ? "" :
-    `<h2 class="section-title">${t("Your next steps")}</h2><p class="section-note">${t("Tap one to see how to apply and what to bring.")}</p>` +
+    `<h2 class="section-title">${t("Where to start")}</h2><p class="section-note">${t("Open a program to see how to apply and what to bring.")}</p>` +
     topMatches.map((m, index) => renderProgramCard(m.program, m.result, answers, checkedDocs, index + 1)).join("");
 
   // Everything else, folded away
   document.getElementById("morePrograms").innerHTML = otherMatches.length === 0 ? "" :
-    `<details class="fold"><summary>${t("More help you may qualify for ({count})", { count: otherMatches.length })}</summary>` +
+    `<details class="fold"><summary>${t("More programs you may qualify for ({count})", { count: otherMatches.length })}</summary>` +
     otherMatches.map((m, index) => renderProgramCard(m.program, m.result, answers, checkedDocs, index + 4)).join("") +
     `</details>`;
 
@@ -2253,15 +2253,15 @@ function renderResults() {
     `<div class="help-card"><h3>${t(help.title)}</h3><p>${t(help.text)}</p>${buildExternalLink(help.link, `${t(help.linkText)} ↗`)}</div>`).join("");
   document.getElementById("localHelp").innerHTML = `
     <details class="fold"${urgentActions.length ? " open" : ""}><summary>${t("Free help near you: food, showers, clinics, cooling and warming centers")}</summary>
-      <p class="section-note">${t("These open trusted directories where you can search by city or ZIP code. We don't use a map here, so your location stays private.")}</p>
+      <p class="section-note">${t("Search these directories by city, state or ZIP code. This site doesn't use a map, so it never sees your location.")}</p>
       <div class="help-grid">${localHelpCards}</div>
     </details>`;
 
   // One combined document list, folded away
   const allDocKeys = [...new Set(matches.flatMap(m => m.program.documents))];
   document.getElementById("combinedDocs").innerHTML = allDocKeys.length === 0 ? "" : `
-    <details class="fold"><summary>${t("All papers to gather in one list ({count})", { count: allDocKeys.length })}</summary>
-      <p class="section-note">${t("Missing something? Apply anyway. Agencies can help you get it.")}</p>
+    <details class="fold"><summary>${t("All documents in one list ({count})", { count: allDocKeys.length })}</summary>
+      <p class="section-note">${t("You can apply before you have everything. Ask the agency how to get missing documents.")}</p>
       ${renderDocChecklist(allDocKeys, checkedDocs)}
       <p><button type="button" id="copyDocsButton">${t("Copy this list")}</button><span class="copied" id="copiedNote"></span></p>
     </details>`;
@@ -2318,7 +2318,7 @@ document.addEventListener("click", async event => {
   const lines = [...document.querySelectorAll("#combinedDocs [data-doc]")]
     .map(box => `${box.checked ? "[x]" : "[ ]"} ${t(DOCUMENTS[box.dataset.doc])}`);
   const note = document.getElementById("copiedNote");
-  try { await navigator.clipboard.writeText(t("Papers to gather") + "\n" + lines.join("\n")); note.textContent = t("Copied"); }
+  try { await navigator.clipboard.writeText(t("Documents to gather") + "\n" + lines.join("\n")); note.textContent = t("Copied"); }
   catch (error) { note.textContent = t("Couldn't copy; select the list and copy it by hand."); }
 });
 
@@ -2335,7 +2335,7 @@ function renderAppointmentList() {
 
   // Nothing matched: point to 211 instead of an empty page
   if (list.mainMatches.length === 0) {
-    listBox.innerHTML = `<p>${t("We didn't find a match from your answers, but help may still be out there. Call or text 211 and someone local will look with you.")}</p>`;
+    listBox.innerHTML = `<p>${t("Your answers didn't match any of these programs. Call or text 211 to ask about other help in your area.")}</p>`;
     return;
   }
 
@@ -2355,8 +2355,8 @@ function renderAppointmentList() {
     <h3>${programsTitle}</h3>
     <ul class="appointment-programs">${programItems}</ul>
     ${askAboutHtml}
-    <h3>${t("Papers to bring ({count})", { count: list.documentKeys.length })}</h3>
-    <p class="section-note">${t("Missing something? Apply anyway. Agencies can help you get it.")}</p>
+    <h3>${t("Documents to bring ({count})", { count: list.documentKeys.length })}</h3>
+    <p class="section-note">${t("You can apply before you have everything. Ask the agency how to get missing documents.")}</p>
     ${renderDocChecklist(list.documentKeys, loadCheckedDocs())}
     <p class="estimate-note">${t("These are estimates from Benefits Finder, not decisions. Only the agency can say for sure. Free help: call 211.")}</p>`;
 }
@@ -2407,7 +2407,7 @@ function renderLetterGuidance() {
         <p>${appeal.howTo}</p>
         ${buildExternalLink(appeal.link, `${appeal.linkText} ↗`, "apply")}
         <h3>${t("Write your request")}</h3>
-        <p class="section-note">${t("Fill these in if you like. Nothing leaves this device; copy the text into the form, an email or a letter.")}</p>
+        <p class="section-note">${t("These are optional and stay on this device. Copy the finished text into the form, an email or a letter.")}</p>
         <label class="field" for="letterDate">${t("Date on the letter")}</label>
         <input type="text" id="letterDate" placeholder="${t("For example, December 1, 2026")}" value="${escapeAttribute(typedDate)}">
         <label class="field" for="appealReason">${t("Why you disagree, in your own words")}</label>
@@ -2505,7 +2505,7 @@ function renderHousingGuidance() {
   const stateNote = guidance.inCalifornia ? "" :
     `<p class="why">${t("This helper counts dates using California law. Rules are different in other states, so ask free legal aid about your deadline.")}</p>`;
   const dateHtml = guidance.deadline ? renderHousingDeadline(guidance.deadline)
-    : guidance.needsDate ? `<p class="why">${t("Add the date you got it, above, and we'll count the key date for you.")}</p>` : "";
+    : guidance.needsDate ? `<p class="why">${t("Enter the date you received it above to see your deadline.")}</p>` : "";
   const checklistHtml = guidance.checklist.map(line =>
     `<label><input type="checkbox" data-checklist-line> <span>${line}</span></label>`).join("");
   const helpHtml = guidance.help.map(help =>
@@ -2518,7 +2518,7 @@ function renderHousingGuidance() {
       <p>${guidance.meaning}</p>
       ${dateHtml}
       <h3>${t("Your checklist")}</h3>
-      <p class="section-note">${t("Tick things off as you go. Nothing here is saved, so print or copy it to keep it.")}</p>
+      <p class="section-note">${t("This checklist isn't saved. Print or copy it to keep it.")}</p>
       <div class="docs" id="housingChecklist">${checklistHtml}</div>
       <p class="no-print"><button type="button" id="copyChecklistButton">${t("Copy checklist")}</button> <button type="button" id="printChecklistButton">${t("Print")}</button><span class="copied" id="checklistCopiedNote"></span></p>
       <h3>${t("Free help")}</h3>
@@ -2615,7 +2615,7 @@ async function readNoticePhoto(photoFile) {
     findingsBox.innerHTML = datesHtml + (readText ? `
       <details class="fold"><summary>${t("See the text we read")}</summary><div class="read-text">${highlightDates(readText, datesOnPage)}</div></details>` : "");
   } catch (error) {
-    statusLine.textContent = t("Sorry, we couldn't read this photo. You can choose the kind of notice below instead.");
+    statusLine.textContent = t("We couldn't read this photo. Choose the kind of notice below.");
   } finally {
     if (worker) await worker.terminate();
     document.getElementById("noticePhoto").value = "";   // forget the photo
