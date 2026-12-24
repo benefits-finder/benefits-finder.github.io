@@ -89,12 +89,34 @@ const TEST_CASES = [
     answers: { workIncome: 3000 }, expect: { caleitc: "no" } },
   { name: "No CalEITC outside California",
     answers: { state: "TX", workIncome: 1500 }, expect: { caleitc: "no" } },
+  { name: "65+ living alone in CA under the savings limit: Medi-Cal likely",
+    answers: { hasAge65: true, otherIncome: 1200, savings: 5000 }, expect: { medicaid: "likely" } },
+  { name: "65+ living alone in CA with $500,000 saved: Medi-Cal only maybe",
+    answers: { hasAge65: true, otherIncome: 1200, savings: 500000 }, expect: { medicaid: "maybe" } },
+  { name: "65+ living alone in New York: the adult group stops at 64, so maybe",
+    answers: { state: "NY", hasAge65: true, otherIncome: 1200 }, expect: { medicaid: "maybe" } },
+  { name: "65+ living alone without insurance: Marketplace only maybe (Medicare age)",
+    answers: { state: "TX", hasAge65: true, otherIncome: 1500, noHealthInsurance: true }, expect: { marketplace: "maybe" } },
+  { name: "California LifeLine has a higher income limit ($24,600 a year for one)",
+    answers: { workIncome: 2050 }, expect: { lifeline: "likely" } },
+  { name: "Just over California LifeLine's limit",
+    answers: { workIncome: 2051 }, expect: { lifeline: "no" } },
+  { name: "Texas at the same pay is over federal Lifeline's 135% limit",
+    answers: { state: "TX", workIncome: 2050 }, expect: { lifeline: "no" } },
+  { name: "CalEITC at the 2026 pay limit ($34,050 a year)",
+    answers: { workIncome: 34050 / 12 }, expect: { caleitc: "likely" } },
   { name: "Housing crisis at low income",
     answers: { facingEviction: true, workIncome: 1500 }, expect: { housing: "likely" } }
 ];
 
 /* ---------- 4. Exact-number checks for the calculators ---------- */
 const NUMBER_CASES = [
+  // Household size: never smaller than the adults and children listed
+  { name: "Married with 2 children is at least 4 people", actual: () => makeAnswers({ isMarried: true, children5to13: 2 }).householdSize, expected: 4 },
+  { name: "Married is at least 2 people", actual: () => makeAnswers({ isMarried: true }).householdSize, expected: 2 },
+  { name: "Single parent of 1 is at least 2 people", actual: () => makeAnswers({ children5to13: 1 }).householdSize, expected: 2 },
+  // CalEITC 2026 maximums for 1 child, plus the young child credit
+  { name: "CalEITC 2026 maximums", actual: () => rules.PROGRAMS.find(program => program.id === "caleitc").check(makeAnswers({ workIncome: 1500, childrenUnder5: 1 })).estimate, expected: "Up to $2,088 a year, plus up to $1,229 for your young child, at tax time" },
   // SNAP, 1 person, $0 income: maximum benefit
   { name: "SNAP max benefit, 1 person", actual: () => rules.calculateSnap(makeAnswers({})).monthlyBenefit, expected: 306 },
   // SNAP, 4 people, $0 income: maximum benefit
@@ -145,6 +167,8 @@ const URGENT_CASES = [
   // Rent above income triggers expedited SNAP only when SNAP could apply
   { name: "Texas $5,000/month with $6,000 rent: no expedited SNAP", actual: () => urgentText({ state: "TX", workIncome: 5000, housingCost: 6000 }).includes("expedited SNAP"), expected: false },
   { name: "Zero income + no food: expedited SNAP", actual: () => urgentText({ noFoodNow: true }).includes("expedited SNAP"), expected: true },
+  { name: "California: expedited food benefits within 3 days", actual: () => urgentText({ noFoodNow: true }).includes("within 3 days"), expected: true },
+  { name: "Other states: expedited food benefits within 7 days", actual: () => urgentText({ noFoodNow: true, state: "TX" }).includes("within 7 days"), expected: true },
   // Utility step: LIHEAP only when income could fit
   { name: "High income behind on bills: no LIHEAP", actual: () => urgentText({ behindOnUtilities: true, workIncome: 1e6 }).includes("LIHEAP"), expected: false },
   { name: "Low income behind on bills: LIHEAP", actual: () => urgentText({ behindOnUtilities: true }).includes("LIHEAP"), expected: true }
@@ -287,6 +311,12 @@ const HOUSING_CASES = [
   { name: "Photo text: sheriff's notice beats unlawful detainer", actual: () => rules.matchNoticeFromText("Unlawful detainer case. NOTICE TO VACATE"), expected: "sheriffNotice" },
   { name: "Photo text: 60-day notice", actual: () => rules.matchNoticeFromText("Sixty-Day Notice of Termination of Tenancy"), expected: "sixtyDay" },
   { name: "Photo text: 3-day notice to quit", actual: () => rules.matchNoticeFromText("3-Day Notice to Quit for nuisance"), expected: "quitNoCure" },
+  // Landlord notices that warn about a court case must not be read as court papers (10 days instead of 3)
+  { name: "Photo text: pay or quit that warns of unlawful detainer", actual: () => rules.matchNoticeFromText("THREE-DAY NOTICE TO PAY RENT OR QUIT. If you fail to pay, the landlord will file an unlawful detainer"), expected: "payOrQuit" },
+  { name: "Photo text: 60-day notice that warns of unlawful detainer", actual: () => rules.matchNoticeFromText("60-Day Notice of Termination. Staying longer may lead to unlawful detainer"), expected: "sixtyDay" },
+  { name: "Photo text: 30-day notice to vacate isn't the sheriff's notice", actual: () => rules.matchNoticeFromText("30-Day Notice to Vacate"), expected: "thirtyDay" },
+  { name: "Photo text: 60-day notice that says 'this notice to vacate'", actual: () => rules.matchNoticeFromText("60-Day Notice of Termination. This notice to vacate is given under Civil Code 1946.1"), expected: "sixtyDay" },
+  { name: "Photo text: complaint that lists a 3-day notice is still court papers", actual: () => rules.matchNoticeFromText("UD-100 COMPLAINT UNLAWFUL DETAINER 3-day notice to pay rent or quit"), expected: "courtPapers" },
   { name: "Photo text: nothing matched", actual: () => rules.matchNoticeFromText("Happy holidays from the management"), expected: "" },
   { name: "Photo text: dates found as written", actual: () => rules.findDatesInText("Served Dec. 4, 2026. Due 12/09/2026 or 9 de diciembre de 2026").join(" | "), expected: "Dec. 4, 2026 | 12/09/2026 | 9 de diciembre de 2026" }
 ];
@@ -314,6 +344,7 @@ for (const program of rules.PROGRAMS) {
   [program.name, program.timing, program.gives, ...program.steps].forEach(text => neededEnglish.add(text));
   if (program.californiaHelp) neededEnglish.add(program.californiaHelp.text);
   neededEnglish.add(rules.getPersonStep(program).text);
+  if (program.immigrationNote) neededEnglish.add(program.immigrationNote);
 }
 Object.values(rules.DOCUMENTS).forEach(text => neededEnglish.add(text));
 rules.SITUATIONS.forEach(([, label]) => neededEnglish.add(label));

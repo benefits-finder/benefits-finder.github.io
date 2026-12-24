@@ -43,6 +43,7 @@ To add a program, add one object to `PROGRAMS`. A new question needs a form fiel
   - Each January, update `POVERTY_LINE` from the HHS poverty guidelines and `SSI_RULES` from SSA.
   - Each January, also update `EITC_TABLE` from the IRS revenue procedure for that tax year.
   - Each January, also update `CALIFORNIA_TAX_CREDITS` from the FTB CalEITC page once the new tax year's amounts are posted.
+  - Each June, update `CALIFORNIA_LIFELINE` from the CPUC LifeLine page. On July 1, 2027, change `MEDI_CAL_SAVINGS_LIMIT_65_PLUS` to $21,000 and trim its reason text.
   - Each October, update `SNAP_RULES` from USDA's cost-of-living memo.
   - Each December, add next year's `CALIFORNIA_COURT_HOLIDAYS` from the California superior courts' holiday calendars (only days the courts agree on), and extend the year range in its "can't count" message.
   - Keep the year labels and source links in the footer in step with these figures.

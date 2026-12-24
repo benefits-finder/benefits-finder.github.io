@@ -473,13 +473,14 @@ function formatDollars(amount) {
 }
 
 // Add the totals programs use: child counts, total income, a household size
-// that is at least big enough to hold the children listed, and one "60 or older" flag
+// that is at least big enough to hold the adults and children listed, and one "60 or older" flag
 function addDerivedValues(answers) {
   answers.children5to18 = answers.children5to13 + answers.children14to18;     // school-age children
   answers.childrenUnder14 = answers.childrenUnder5 + answers.children5to13;   // for the work-rule exemptions
   answers.childCount = answers.childrenUnder5 + answers.children5to18;
   answers.hasSenior = answers.hasSenior || answers.hasAge65;                  // 60 to 64, or 65+
-  answers.householdSize = Math.max(1, Math.round(answers.householdSize), answers.childCount + 1);
+  const adultCount = answers.isMarried ? 2 : 1;   // the checkbox says "married and live with my spouse"
+  answers.householdSize = Math.max(Math.round(answers.householdSize), answers.childCount + adultCount);
   answers.monthlyIncome = answers.workIncome + answers.otherIncome;
   return answers;
 }
@@ -503,11 +504,15 @@ function t(englishText, values = {}) {
   return text.replace(/\{(\w+)\}/g, (placeholder, name) => (name in values ? values[name] : placeholder));
 }
 
+// Someone 65 or older living alone: Medicare age, so different health coverage rules apply
+function livesAloneAt65(answers) {
+  return answers.hasAge65 && answers.householdSize === 1;
+}
+
 // SNAP work rule (since late 2025): may apply unless someone is disabled or pregnant,
 // there's a child under 14 at home, or the only person is 65 or older
 function getSnapWorkRuleNote(answers) {
-  const livesAloneAt65 = answers.hasAge65 && answers.householdSize === 1;
-  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder14 > 0 || livesAloneAt65;
+  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder14 > 0 || livesAloneAt65(answers);
   return clearlyExempt ? "" : " " + t("Work rule: adults 18 to 64 without a child under 14 at home can get SNAP for only 3 months in 3 years, unless they work, volunteer or train at least 20 hours a week, or are pregnant or unable to work. Some areas are exempt; ask your county.");
 }
 
@@ -515,10 +520,9 @@ function getSnapWorkRuleNote(answers) {
 // 80 hours at the federal minimum wage ($580/month) already meets it
 const MEDICAID_WORK_RULE_MONTHLY_PAY = 580;
 function getMedicaidWorkRuleNote(answers) {
-  const livesAloneAt65 = answers.hasAge65 && answers.householdSize === 1;
-  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder14 > 0 || livesAloneAt65;
+  const clearlyExempt = answers.hasDisability || answers.isPregnant || answers.childrenUnder14 > 0 || livesAloneAt65(answers);
   const paidEnough = answers.workIncome >= MEDICAID_WORK_RULE_MONTHLY_PAY;
-  return clearlyExempt || paidEnough ? "" : " " + t("New in 2027: most adults 19 to 64 in this group must show 80 hours a month of work, school, job training or volunteering (or earn at least $580 a month) to get and keep coverage. People who are pregnant, disabled, or caring for a child 13 or younger are exempt. Renewals also come every 6 months.");
+  return clearlyExempt || paidEnough ? "" : " " + t("New in 2027 (already started in a few states): most adults 19 to 64 in this group must show 80 hours a month of work, school, job training or volunteering (or earn at least $580 a month) to get and keep coverage. People who are pregnant, disabled, or caring for a child 13 or younger are exempt. Renewals also come every 6 months.");
 }
 
 // Programs that use the 48-state SNAP numbers (Alaska and Hawaii have their own)
@@ -614,19 +618,37 @@ function getPersonStep(program) {
   return program.personStep || DEFAULT_PERSON_STEP;
 }
 
-// California's own tax credits, from the Franchise Tax Board (2025 tax year amounts)
+// California's own tax credits, from the Franchise Tax Board (2026 tax year amounts)
 const CALIFORNIA_TAX_CREDITS = {
-  earnedIncomeLimit: 32900,
-  maxCalEitcByChildren: [302, 2016, 3339, 3756],   // 0, 1, 2, 3+ children
-  youngChildCredit: 1189                            // for a child under 6
+  earnedIncomeLimit: 34050,
+  maxCalEitcByChildren: [313, 2088, 3447, 3878],   // 0, 1, 2, 3+ children
+  youngChildCredit: 1229                            // for a child under 6
 };
+
+// Medi-Cal savings limit for one person 65 or older, from DHCS.
+// It drops to $21,000 on July 1, 2027: update this number and the reason text then.
+const MEDI_CAL_SAVINGS_LIMIT_65_PLUS = 130000;
+
+// California LifeLine yearly income limits, June 2026 to May 2027, from the CPUC
+const CALIFORNIA_LIFELINE = { yearlyLimitBySize: [24600, 33300, 42100, 50800], yearlyLimitEachExtra: 8700, monthlyDiscount: 19 };
+function getCaliforniaLifelineMonthlyLimit(householdSize) {
+  const extraPeople = Math.max(0, householdSize - 4);
+  const yearlyLimit = CALIFORNIA_LIFELINE.yearlyLimitBySize[Math.min(householdSize, 4) - 1] + extraPeople * CALIFORNIA_LIFELINE.yearlyLimitEachExtra;
+  return yearlyLimit / 12;
+}
+
+// Who can qualify without U.S. citizenship, after the 2025 federal law (H.R. 1).
+// Sources: USDA's noncitizen SNAP memo, KFF's Medicaid summary. Shown inside each program's details.
+const SNAP_IMMIGRATION_NOTE = "Not a U.S. citizen? SNAP now covers green card holders (adults often wait 5 years), Cuban and Haitian entrants, and people from Palau, Micronesia and the Marshall Islands. Refugees and asylees usually need a green card first. You can apply for only the family members who qualify, such as children who are citizens.";
+const MEDICAID_IMMIGRATION_NOTE = "Not a U.S. citizen? Since October 2026, full Medicaid is mostly limited to green card holders (adults often wait 5 years), Cuban and Haitian entrants, and people from Palau, Micronesia and the Marshall Islands. Many states still cover more children and pregnant people, and emergency care has separate rules. Ask legal aid or a health center about your state.";
+const MARKETPLACE_IMMIGRATION_NOTE = "Not a U.S. citizen? For 2027 coverage, tax credits are limited to green card holders, Cuban and Haitian entrants, and people from Palau, Micronesia and the Marshall Islands. Others living here lawfully can buy a plan at full price.";
 
 const PROGRAMS = [
 
   // ----- SNAP (food benefits) -----
   {
     id: "snap", name: "SNAP (food benefits)", priority: 1, speedRank: 1,
-    timing: "Usually within 30 days; within 7 days if you're in crisis.",
+    timing: "Usually within 30 days. In an emergency, within 7 days (3 in California).",
     gives: "Monthly money on an EBT card for groceries.",
     documents: ["photoId","ssn","address","incomeProof","bankStatement","rentProof","utilityBill","expenseProof","immigration"],
     steps: ["Apply online or at your county office. You can submit with just your name, address and signature to lock in your start date.",
@@ -639,6 +661,7 @@ const PROGRAMS = [
     // GetCalFresh no longer sends applications (since June 2025) but still answers questions for free
     californiaHelp: { text: "Questions about CalFresh? GetCalFresh answers for free by text, email or chat.", link: "https://www.getcalfresh.org" },
     personStep: { text: "Apply online, or call 211 and ask for help applying.", phone: "211", phoneLabel: "211" },
+    immigrationNote: SNAP_IMMIGRATION_NOTE,
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       const snap = calculateSnap(answers);
@@ -687,12 +710,20 @@ const PROGRAMS = [
     applyLink: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
     californiaLink: "https://benefitscal.com",
     californiaName: "Medi-Cal",
+    immigrationNote: MEDICAID_IMMIGRATION_NOTE,
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       const isExpansionState = !NON_EXPANSION_STATES.includes(answers.state);
       const hasChild = answers.childCount > 0;
       const estimate = t("Free or low-cost coverage");
-      if (isExpansionState && percent <= 138) {
+
+      // California, 65+ and living alone: same income limit as other adults, plus a savings limit
+      if (livesAloneAt65(answers) && answers.state === "CA" && percent <= 138 && answers.savings <= MEDI_CAL_SAVINGS_LIMIT_65_PLUS) {
+        return { status: "likely", estimate, reason: t("Medi-Cal covers people 65 and older with income up to {limit}/month and savings up to {savingsLimit}. The savings limit drops to $21,000 on July 1, 2027.",
+          { limit: formatDollars(getMonthlyLimit(answers,138)), savingsLimit: formatDollars(MEDI_CAL_SAVINGS_LIMIT_65_PLUS) }) };
+      }
+      // The 138% adult group stops at 64, so someone 65+ living alone goes to the separate senior rules below
+      if (isExpansionState && percent <= 138 && !livesAloneAt65(answers)) {
         return { status: "likely", estimate, reason: t("Your state covers adults with income up to 138% of the poverty line ({limit}/month for your household).", { limit: formatDollars(getMonthlyLimit(answers,138)) }) + getMedicaidWorkRuleNote(answers) };
       }
       if ((hasChild || answers.isPregnant) && percent <= 200) {
@@ -719,21 +750,25 @@ const PROGRAMS = [
     documents: ["ssn","address","taxForms","insuranceInfo","immigration"],
     steps: ["Go to HealthCare.gov (or your state's site) and enter your expected income for the year.",
             "Compare plans; the tax credit is applied to your premium right away.",
-            "Open enrollment for 2027 coverage runs through January 15, 2027 in most states. Losing a job or other coverage opens a 60-day special enrollment window."],
+            "Open enrollment for 2027 coverage runs through January 31, 2027 in California and states that use HealthCare.gov. Some states end sooner, so check your state's site. Losing a job or other coverage opens a 60-day special enrollment window."],
     applyLink: "https://www.healthcare.gov",
     californiaLink: "https://www.coveredca.com",
     californiaName: "Covered California",
+    immigrationNote: MARKETPLACE_IMMIGRATION_NOTE,
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       if (!answers.noHealthInsurance) return { status: "no" };
       const isExpansionState = !NON_EXPANSION_STATES.includes(answers.state);
       if (isExpansionState && percent <= 138) return { status: "no" };   // Medicaid covers this range instead
       const estimate = t("Lower premiums");
+      if (livesAloneAt65(answers) && percent <= 400) {
+        return { status: "maybe", estimate, reason: t("Most people 65 and older get Medicare instead, and can't get these tax credits. If you can't get Medicare, you may still qualify.") };
+      }
       if (percent >= 100 && percent <= 400) {
         return { status: "likely", estimate, reason: t("Households between 100% and 400% of the poverty line can get premium tax credits.") };
       }
       if (percent < 100) {
-        return { status: "maybe", estimate, reason: t("Below 100% of the poverty line, tax credits usually aren't available, but in states that haven't expanded Medicaid some people still qualify. Apply to see.") };
+        return { status: "maybe", estimate, reason: t("Below 100% of the poverty line, tax credits usually aren't available. They're based on the income you expect for the whole year, so apply if you expect to earn more.") };
       }
       return { status: "no" };   // above 400%: no premium tax credits
     }
@@ -876,7 +911,7 @@ const PROGRAMS = [
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
       if (answers.childCount === 0 && !answers.isPregnant) return { status: "no" };
-      if (percent <= 100) return { status: "maybe", estimate: t("Monthly cash; amount set by your state"), reason: t("Your income is very low and you have a child. Each state sets its own (often low) limit, so it's worth applying.") };
+      if (percent <= 100) return { status: "maybe", estimate: t("Monthly cash; amount set by your state"), reason: t("Your income is very low and you have a child or are expecting one. Each state sets its own (often low) limit, so it's worth applying.") };
       return { status: "no" };
     }
   },
@@ -906,13 +941,22 @@ const PROGRAMS = [
     timing: "Often approved within days.",
     gives: "A monthly discount on phone or internet service.",
     documents: ["photoId","incomeProof"],
-    steps: ["Check eligibility through the National Verifier at the link below.",
+    steps: ["Apply through the link below. If you already get SNAP, Medicaid or SSI, use that as your proof.",
             "Choose a participating phone or internet company.",
             "Recertify once a year."],
     applyLink: "https://www.lifelinesupport.org",
+    // California runs its own program with a higher income limit and a separate application
+    californiaLink: "https://www.californialifeline.com",
+    californiaName: "California LifeLine",
     check(answers) {
       const percent = getPercentOfPovertyLine(answers);
-      if (percent <= 135) return { status: "likely", estimate: t("At least $9.25/month off"), monthlyValue: 9.25, reason: t("Your income is under Lifeline's limit of 135% of the poverty line. Getting SNAP, Medicaid or SSI also qualifies you.") };
+      if (answers.state === "CA") {
+        const monthlyLimit = getCaliforniaLifelineMonthlyLimit(answers.householdSize);
+        if (answers.monthlyIncome > monthlyLimit) return { status: "no" };
+        return { status: "likely", estimate: t("Up to {amount}/month off", { amount: formatDollars(CALIFORNIA_LIFELINE.monthlyDiscount) }), monthlyValue: CALIFORNIA_LIFELINE.monthlyDiscount,
+          reason: t("Your income is under California LifeLine's limit of {limit}/month for your household. Getting CalFresh, Medi-Cal or SSI also qualifies you.", { limit: formatDollars(monthlyLimit) }) };
+      }
+      if (percent <= 135) return { status: "likely", estimate: t("Up to $9.25/month off"), monthlyValue: 9.25, reason: t("Your income is under Lifeline's limit of 135% of the poverty line. Getting SNAP, Medicaid or SSI also qualifies you.") };
       return { status: "no" };
     }
   },
@@ -934,7 +978,7 @@ const PROGRAMS = [
       const ageNote = answers.childCount === 0 ? " " + t("Without children, you must be 25 to 64.") : "";
       // An estimate from one month's pay, so "maybe" (see the approximate-thresholds rule in CLAUDE.md)
       return { status: "maybe", estimate, monthlyValue: yearlyCredit / 12,
-        reason: t("Based on a full year at your current pay and the 2026 IRS table.") + ageNote };
+        reason: t("Based on a full year at your current pay and the 2026 IRS table.") + ageNote + " " + t("You, and your spouse if you file together, need a Social Security number that's valid for work.") };
     }
   },
 
@@ -957,7 +1001,7 @@ const PROGRAMS = [
         ? t("Up to {amount} a year, plus up to {youngChildCredit} for your young child, at tax time", amounts)
         : t("Up to {amount} a year, at tax time", amounts);
       return { status: "likely", estimate,
-        reason: t("Your yearly pay is under California's limit of {limit}. The exact amount depends on your pay; these are the 2025 maximums from the Franchise Tax Board.",
+        reason: t("Your yearly pay is under California's limit of {limit}. The exact amount depends on your pay; these are the 2026 maximums from the Franchise Tax Board.",
           { limit: formatDollars(CALIFORNIA_TAX_CREDITS.earnedIncomeLimit) }) };
     }
   }
@@ -1005,8 +1049,9 @@ function getUrgentActions(answers) {
 
   // Food: expedited SNAP only if SNAP itself could apply; otherwise point to free food
   const snapCouldApply = PROGRAMS.find(program => program.id === "snap").check(answers).status !== "no";
+  const expeditedDays = answers.state === "CA" ? 3 : 7;   // federal rule is 7 days; California requires 3
   if (snapCouldApply && (answers.noFoodNow || qualifiesForExpeditedSnap(answers))) {
-    actions.push(t("<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within 7 days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank."));
+    actions.push(t("<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within {days} days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank.", { days: expeditedDays }));
   } else if (answers.noFoodNow) {
     actions.push(t("<strong>Get food today.</strong> Call or text 211, or find a food bank or pantry near you (see \"Free help near you\" below)."));
   }
@@ -1083,13 +1128,13 @@ const NOTICE_TYPES = [
 const APPEAL_RULES = {
   snap: { name: "SNAP (food benefits)", californiaName: "CalFresh", requestWords: "a fair hearing",
     deadline: "You have up to 90 days from the date on the letter to ask for a fair hearing.",
-    keepBenefits: "To keep your benefits while you wait, ask before the date the change takes effect (usually within 10 days)." },
+    keepBenefits: "To keep your benefits while you wait, ask before the date the change takes effect (usually within 10 days). If you lose the hearing, you may have to pay the extra back." },
   medicaid: { name: "Medicaid", californiaName: "Medi-Cal", requestWords: "a fair hearing",
     deadline: "Most states give you 30 to 90 days; the letter tells you exactly how long. California gives 90 days.",
     keepBenefits: "To keep your coverage while you wait, ask before the date the change takes effect." },
   tanf: { name: "Cash aid (TANF)", californiaName: "CalWORKs", requestWords: "a fair hearing",
     deadline: "Each state sets the deadline, often 30 to 90 days; it's on the letter. California gives 90 days.",
-    keepBenefits: "To keep your aid while you wait, ask before the date the change takes effect." },
+    keepBenefits: "To keep your aid while you wait, ask before the date the change takes effect. If you lose the hearing, you may have to pay the extra back." },
   ssi: { name: "SSI", requestWords: "reconsideration",
     deadline: "You have 60 days from when you get the letter to ask for reconsideration (Social Security adds 5 days for mail).",
     keepBenefits: "If your payments are being cut or stopped, appeal within 10 days to keep getting them while you wait.",
@@ -1163,7 +1208,7 @@ const LOCAL_HELP = [
   { id: "weather", title: "Cooling and warming centers",      text: "During heat waves or cold snaps, 211 and your county list open centers. Libraries are often open as cooling spots too.", link: "https://www.211.org", linkText: "Ask 211 what's open" },
   { id: "clinic",  title: "Free or low-cost health care",     text: "Community health centers see everyone, with or without insurance, and charge based on income.", link: "https://findahealthcenter.hrsa.gov", linkText: "Find a health center" },
   { id: "mental",  title: "Mental health and substance use",  text: "Find treatment near you, or call or text 988 any time.",                       link: "https://findtreatment.gov", linkText: "Find treatment" },
-  { id: "housing", title: "Housing and rent help",            text: "HUD's locator lists housing agencies, counselors and shelters by area.",           link: "https://resources.hud.gov", linkText: "Open HUD's resource locator" },
+  { id: "housing", title: "Housing and rent help",            text: "Your local housing agency runs Section 8 and public housing waitlists. HUD lists them by state.", link: "https://www.hud.gov/contactus/public-housing-contacts", linkText: "Find your housing agency" },
   { id: "legal",   title: "Free legal help",                  text: "For evictions, benefit denials, debt and more.",                                  link: "https://www.lawhelp.org", linkText: "Find legal aid" }
 ];
 
@@ -1416,16 +1461,20 @@ function getHousingGuidance(noticeId, stateCode, receivedIsoDate, todayIsoDate) 
 }
 
 // ---------- Reading a photo: match the words to a kind of notice, and spot dates ----------
-// Patterns are checked in order, so the most specific come first.
+// Patterns are checked in order. Landlord notices often mention "unlawful detainer" as a warning,
+// and some are titled "30-day notice to vacate", so those words alone count as court papers or the
+// sheriff's notice only when no landlord notice matched first.
 const NOTICE_WORD_PATTERNS = [
-  ["sheriffNotice", /notice to vacate|writ of possession|aviso de desalojo/],
-  ["courtPapers",   /unlawful detainer|sum-130|summons|citaci[oó]n judicial|retenci[oó]n il[ií]cita/],
-  ["payOrQuit",     /pay rent or quit|pay or quit|pagar (la )?renta o desocupar/],
+  ["sheriffNotice", /writ of possession|sheriff.*notice to vacate|notice to vacate.*sheriff|aviso de desalojo(?! de \d)/],
+  ["courtPapers",   /sum-130|ud-100|summons|citaci[oó]n judicial/],
+  ["payOrQuit",     /pay (the )?rent or quit|pay or quit|pagar (la )?renta o desocupar/],
   ["performOrQuit", /perform|covenant|cure or quit|cumplir o desocupar/],
-  ["quitNoCure",    /(3|three)[- ]day notice to quit|aviso de 3 d[ií]as para desocupar/],
+  ["quitNoCure",    /(3|three)[- ]day notice to (quit|vacate)|aviso de 3 d[ií]as para desocupar/],
   ["ninetyDay",     /(90|ninety)[- ]day|90 d[ií]as/],
   ["sixtyDay",      /(60|sixty)[- ]day|60 d[ií]as/],
   ["thirtyDay",     /(30|thirty)[- ]day|30 d[ií]as/],
+  ["sheriffNotice", /notice to vacate/],
+  ["courtPapers",   /unlawful detainer|retenci[oó]n il[ií]cita/],
   ["lateRent",      /late (fee|rent|payment|charge)|past due|overdue|renta atrasada/],
   ["helpDenied",    /denied|denial|not eligible|ineligible|negad[ao]/]
 ];
@@ -1451,9 +1500,19 @@ function findDatesInText(text) {
    Written in respectful "usted" Spanish. The tests list anything missing.
    ===================================================================== */
 const SPANISH = {
+  // ----- Rule updates (December 24, 2026) -----
+  "Medi-Cal covers people 65 and older with income up to {limit}/month and savings up to {savingsLimit}. The savings limit drops to $21,000 on July 1, 2027.": "Medi-Cal cubre a personas de 65 años o más con ingresos de hasta {limit} al mes y ahorros de hasta {savingsLimit}. El límite de ahorros baja a $21,000 el 1 de julio de 2027.",
+  "Most people 65 and older get Medicare instead, and can't get these tax credits. If you can't get Medicare, you may still qualify.": "La mayoría de las personas de 65 años o más reciben Medicare y no pueden obtener estos créditos fiscales. Si no puede recibir Medicare, es posible que califique.",
+  "Up to {amount}/month off": "Hasta {amount} de descuento al mes",
+  "Your income is under California LifeLine's limit of {limit}/month for your household. Getting CalFresh, Medi-Cal or SSI also qualifies you.": "Su ingreso está por debajo del límite de California LifeLine de {limit} al mes para su hogar. Recibir CalFresh, Medi-Cal o SSI también le permite calificar.",
+  "You, and your spouse if you file together, need a Social Security number that's valid for work.": "Usted, y su cónyuge si declaran juntos, necesitan un número de Seguro Social válido para trabajar.",
+  "Not a U.S. citizen? SNAP now covers green card holders (adults often wait 5 years), Cuban and Haitian entrants, and people from Palau, Micronesia and the Marshall Islands. Refugees and asylees usually need a green card first. You can apply for only the family members who qualify, such as children who are citizens.": "¿No es ciudadano de EE. UU.? SNAP ahora cubre a residentes permanentes con tarjeta verde (los adultos suelen esperar 5 años), a entrantes cubanos y haitianos, y a personas de Palaos, Micronesia y las Islas Marshall. Los refugiados y asilados normalmente necesitan primero la tarjeta verde. Puede presentar la solicitud solo para los familiares que califican, como hijos que son ciudadanos.",
+  "Not a U.S. citizen? Since October 2026, full Medicaid is mostly limited to green card holders (adults often wait 5 years), Cuban and Haitian entrants, and people from Palau, Micronesia and the Marshall Islands. Many states still cover more children and pregnant people, and emergency care has separate rules. Ask legal aid or a health center about your state.": "¿No es ciudadano de EE. UU.? Desde octubre de 2026, Medicaid completo se limita en general a residentes permanentes con tarjeta verde (los adultos suelen esperar 5 años), a entrantes cubanos y haitianos, y a personas de Palaos, Micronesia y las Islas Marshall. Muchos estados todavía cubren a más niños y personas embarazadas, y la atención de emergencia tiene otras reglas. Pregunte sobre su estado a la ayuda legal o a un centro de salud.",
+  "Not a U.S. citizen? For 2027 coverage, tax credits are limited to green card holders, Cuban and Haitian entrants, and people from Palau, Micronesia and the Marshall Islands. Others living here lawfully can buy a plan at full price.": "¿No es ciudadano de EE. UU.? Para la cobertura de 2027, los créditos fiscales se limitan a residentes permanentes con tarjeta verde, a entrantes cubanos y haitianos, y a personas de Palaos, Micronesia y las Islas Marshall. Otras personas que viven aquí legalmente pueden comprar un plan a precio completo.",
+
   // ----- Work rules and SSI age (added December 2026) -----
   "Work rule: adults 18 to 64 without a child under 14 at home can get SNAP for only 3 months in 3 years, unless they work, volunteer or train at least 20 hours a week, or are pregnant or unable to work. Some areas are exempt; ask your county.": "Requisito de trabajo: los adultos de 18 a 64 años sin un hijo menor de 14 años en casa solo pueden recibir SNAP por 3 meses en 3 años, a menos que trabajen, hagan voluntariado o se capaciten al menos 20 horas por semana, o estén embarazadas o no puedan trabajar. Algunas zonas están exentas; pregunte en su condado.",
-  "New in 2027: most adults 19 to 64 in this group must show 80 hours a month of work, school, job training or volunteering (or earn at least $580 a month) to get and keep coverage. People who are pregnant, disabled, or caring for a child 13 or younger are exempt. Renewals also come every 6 months.": "Nuevo en 2027: la mayoría de los adultos de 19 a 64 años en este grupo deben demostrar 80 horas al mes de trabajo, estudios, capacitación laboral o voluntariado (o ganar al menos $580 al mes) para obtener y conservar la cobertura. Las personas embarazadas, con una discapacidad o que cuidan a un niño de 13 años o menos están exentas. Además, la renovación será cada 6 meses.",
+  "New in 2027 (already started in a few states): most adults 19 to 64 in this group must show 80 hours a month of work, school, job training or volunteering (or earn at least $580 a month) to get and keep coverage. People who are pregnant, disabled, or caring for a child 13 or younger are exempt. Renewals also come every 6 months.": "Nuevo en 2027 (ya empezó en algunos estados): la mayoría de los adultos de 19 a 64 años en este grupo deben demostrar 80 horas al mes de trabajo, estudios, capacitación laboral o voluntariado (o ganar al menos $580 al mes) para obtener y conservar la cobertura. Las personas embarazadas, con una discapacidad o que cuidan a un niño de 13 años o menos están exentas. Además, la renovación será cada 6 meses.",
 
   // ----- Program results: estimates and reasons -----
   "About {amount}/month": "Unos {amount} al mes",
@@ -1469,7 +1528,7 @@ const SPANISH = {
   "Your state has not expanded Medicaid for most adults, but parents with very low income and some others may still qualify.": "Su estado no ha ampliado Medicaid para la mayoría de los adultos, pero los padres con ingresos muy bajos y algunas otras personas aún podrían calificar.",
   "Lower premiums": "Primas más bajas",
   "Households between 100% and 400% of the poverty line can get premium tax credits.": "Los hogares entre el 100% y el 400% del nivel de pobreza pueden recibir créditos fiscales para las primas.",
-  "Below 100% of the poverty line, tax credits usually aren't available, but in states that haven't expanded Medicaid some people still qualify. Apply to see.": "Por debajo del 100% del nivel de pobreza normalmente no hay créditos fiscales, pero en los estados que no han ampliado Medicaid algunas personas sí califican. Presente una solicitud para saberlo.",
+  "Below 100% of the poverty line, tax credits usually aren't available. They're based on the income you expect for the whole year, so apply if you expect to earn more.": "Por debajo del 100% del nivel de pobreza normalmente no hay créditos fiscales. Se basan en los ingresos que espera tener en todo el año, así que presente la solicitud si espera ganar más.",
   "Monthly food package and formula": "Paquete mensual de alimentos y fórmula",
   "Your income is under WIC's limit of {limit}/month. (Pregnant people count each expected baby in household size.)": "Su ingreso está por debajo del límite de WIC de {limit} al mes. (Las personas embarazadas cuentan a cada bebé que esperan en el tamaño del hogar).",
   "If anyone gets SNAP, Medicaid or TANF, WIC treats you as income-eligible automatically.": "Si alguien en su hogar recibe SNAP, Medicaid o TANF, WIC considera automáticamente que cumple con el requisito de ingresos.",
@@ -1488,22 +1547,22 @@ const SPANISH = {
   "If that person is 65+, blind or disabled, your income and savings fit SSI's limits (savings under {savingsLimit}). SSI only counts the applicant's and spouse's money, so the amount may be higher.": "Si esa persona tiene 65 años o más, es ciega o tiene una discapacidad, sus ingresos y ahorros están dentro de los límites de SSI (ahorros de menos de {savingsLimit}). SSI solo cuenta el dinero de quien lo solicita y de su cónyuge, así que la cantidad podría ser mayor.",
   "SSI only counts the applicant's and spouse's savings, not everyone in the house, so you might still qualify.": "SSI solo cuenta los ahorros de quien lo solicita y de su cónyuge, no los de todos en la casa, así que aún podría calificar.",
   "Monthly cash; amount set by your state": "Dinero mensual; la cantidad la fija su estado",
-  "Your income is very low and you have a child. Each state sets its own (often low) limit, so it's worth applying.": "Su ingreso es muy bajo y tiene un hijo. Cada estado fija su propio límite (a menudo bajo), así que vale la pena presentar la solicitud.",
+  "Your income is very low and you have a child or are expecting one. Each state sets its own (often low) limit, so it's worth applying.": "Su ingreso es muy bajo y tiene un hijo o espera uno. Cada estado fija su propio límite (a menudo bajo), así que vale la pena presentar la solicitud.",
   "Emergency rent or shelter help": "Ayuda de emergencia con la renta o un refugio",
   "Local emergency programs exist for people facing eviction or homelessness. Long-term help usually has a waitlist.": "Hay programas locales de emergencia para personas que enfrentan un desalojo o se quedaron sin vivienda. La ayuda a largo plazo suele tener lista de espera.",
   "Rent around 30% of income, after a waitlist": "Renta de cerca del 30% de sus ingresos, después de una lista de espera",
   "Housing programs use local income limits (50% of your area's median income), which your income may meet.": "Los programas de vivienda usan límites de ingresos locales (50% del ingreso medio de su zona), y es posible que usted los cumpla.",
-  "At least $9.25/month off": "Al menos $9.25 de descuento al mes",
+  "Up to $9.25/month off": "Hasta $9.25 de descuento al mes",
   "Your income is under Lifeline's limit of 135% of the poverty line. Getting SNAP, Medicaid or SSI also qualifies you.": "Su ingreso está por debajo del límite de Lifeline, el 135% del nivel de pobreza. Recibir SNAP, Medicaid o SSI también le permite calificar.",
   "About {amount} a year, at tax time": "Unos {amount} al año, al declarar impuestos",
   "Without children, you must be 25 to 64.": "Sin hijos, debe tener entre 25 y 64 años.",
   "Based on a full year at your current pay and the 2026 IRS table.": "Calculado con un año completo de su sueldo actual y la tabla del IRS de 2026.",
   "Up to {amount} a year, plus up to {youngChildCredit} for your young child, at tax time": "Hasta {amount} al año, más hasta {youngChildCredit} por su hijo pequeño, al declarar impuestos",
   "Up to {amount} a year, at tax time": "Hasta {amount} al año, al declarar impuestos",
-  "Your yearly pay is under California's limit of {limit}. The exact amount depends on your pay; these are the 2025 maximums from the Franchise Tax Board.": "Su sueldo anual está por debajo del límite de California de {limit}. La cantidad exacta depende de su sueldo; estos son los máximos de 2025 de la Junta de Impuestos de California (Franchise Tax Board).",
+  "Your yearly pay is under California's limit of {limit}. The exact amount depends on your pay; these are the 2026 maximums from the Franchise Tax Board.": "Su sueldo anual está por debajo del límite de California de {limit}. La cantidad exacta depende de su sueldo; estos son los máximos de 2026 de la Junta de Impuestos de California (Franchise Tax Board).",
 
   // ----- "For today" urgent steps -----
-  "<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within 7 days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank.": "<strong>Pida SNAP acelerado (expedited).</strong> Con sus ingresos y gastos, podría recibir beneficios de comida en 7 días. Presente la solicitud hoy y diga que necesita servicio acelerado. Para comer esta noche, llame al 211 o busque un banco de comida.",
+  "<strong>Ask for expedited SNAP.</strong> With your income and costs you may get food benefits within {days} days. Apply today and say you need expedited service. For food tonight, call 211 or find a food bank.": "<strong>Pida SNAP acelerado (expedited).</strong> Con sus ingresos y gastos, podría recibir beneficios de comida en {days} días. Presente la solicitud hoy y diga que necesita servicio acelerado. Para comer esta noche, llame al 211 o busque un banco de comida.",
   "<strong>Call 211 for shelter tonight.</strong> Ask to be connected to your area's coordinated entry program; it's the front door to most housing help.": "<strong>Llame al 211 para un refugio esta noche.</strong> Pida que le conecten con el programa de entrada coordinada (coordinated entry) de su zona; es la puerta de entrada a la mayoría de la ayuda de vivienda.",
   "<strong>Get free legal help before your court date.</strong> Tenants with a lawyer are far more likely to stay housed. Find one at <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a>, and call 211 for emergency rent help. Don't skip the court date.": "<strong>Busque ayuda legal gratis antes de su cita en la corte.</strong> Los inquilinos con abogado tienen muchas más probabilidades de conservar su vivienda. Busque uno en <a href=\"https://www.lawhelp.org\" target=\"_blank\" rel=\"noopener\">lawhelp.org</a> y llame al 211 para ayuda de emergencia con la renta. No falte a su cita en la corte.",
   "<strong>Call your utility company today.</strong> Ask for a payment plan and say if anyone has a medical condition.": "<strong>Llame hoy a su compañía de servicios.</strong> Pida un plan de pagos y diga si alguien tiene una condición médica.",
@@ -1648,7 +1707,7 @@ const SPANISH = {
 
   // ----- Programs: names, timing, what they give, steps -----
   "SNAP (food benefits)": "SNAP (beneficios de comida)",
-  "Usually within 30 days; within 7 days if you're in crisis.": "Normalmente en 30 días; en 7 días si está en crisis.",
+  "Usually within 30 days. In an emergency, within 7 days (3 in California).": "Normalmente en 30 días. En una emergencia, en 7 días (3 en California).",
   "Monthly money on an EBT card for groceries.": "Dinero cada mes en una tarjeta EBT para comprar comida.",
   "Apply online or at your county office. You can submit with just your name, address and signature to lock in your start date.": "Presente la solicitud en línea o en la oficina de su condado. Puede enviarla solo con su nombre, dirección y firma para asegurar su fecha de inicio.",
   "Do a phone or in-person interview, usually within 2 weeks.": "Tenga una entrevista por teléfono o en persona, normalmente en 2 semanas.",
@@ -1666,7 +1725,7 @@ const SPANISH = {
   "Lower monthly premiums for a private health plan, based on your income.": "Primas mensuales más bajas para un plan médico privado, según sus ingresos.",
   "Go to HealthCare.gov (or your state's site) and enter your expected income for the year.": "Entre a CuidadoDeSalud.gov (o al sitio de su estado) y escriba los ingresos que espera tener en el año.",
   "Compare plans; the tax credit is applied to your premium right away.": "Compare planes; el crédito fiscal se aplica a su prima de inmediato.",
-  "Open enrollment for 2027 coverage runs through January 15, 2027 in most states. Losing a job or other coverage opens a 60-day special enrollment window.": "La inscripción abierta para la cobertura de 2027 dura hasta el 15 de enero de 2027 en la mayoría de los estados. Perder un trabajo u otra cobertura abre un periodo especial de inscripción de 60 días.",
+  "Open enrollment for 2027 coverage runs through January 31, 2027 in California and states that use HealthCare.gov. Some states end sooner, so check your state's site. Losing a job or other coverage opens a 60-day special enrollment window.": "La inscripción abierta para la cobertura de 2027 dura hasta el 31 de enero de 2027 en California y en los estados que usan CuidadoDeSalud.gov. Algunos estados terminan antes, así que revise el sitio de su estado. Perder un trabajo u otra cobertura abre un periodo especial de inscripción de 60 días.",
   "WIC (food for moms, babies and young kids)": "WIC (comida para mamás, bebés y niños pequeños)",
   "Appointment usually within 2 to 3 weeks; benefits often start that day.": "Cita normalmente en 2 a 3 semanas; los beneficios suelen empezar ese mismo día.",
   "Healthy foods, formula, breastfeeding support and nutrition help for pregnant people and children under 5.": "Alimentos saludables, fórmula, apoyo para la lactancia y consejos de nutrición para personas embarazadas y niños menores de 5 años.",
@@ -1711,7 +1770,7 @@ const SPANISH = {
   "Lifeline (discount on phone or internet)": "Lifeline (descuento en teléfono o internet)",
   "Often approved within days.": "Muchas veces se aprueba en pocos días.",
   "A monthly discount on phone or internet service.": "Un descuento mensual en su servicio de teléfono o internet.",
-  "Check eligibility through the National Verifier at the link below.": "Verifique si califica con el Verificador Nacional (National Verifier) en el enlace de abajo.",
+  "Apply through the link below. If you already get SNAP, Medicaid or SSI, use that as your proof.": "Presente la solicitud en el enlace de abajo. Si ya recibe SNAP, Medicaid o SSI, úselo como comprobante.",
   "Choose a participating phone or internet company.": "Elija una compañía de teléfono o internet que participe.",
   "Recertify once a year.": "Vuelva a certificar una vez al año.",
   "Earned Income Tax Credit (tax refund for workers)": "Crédito Tributario por Ingreso del Trabajo (EITC, reembolso de impuestos para trabajadores)",
@@ -1803,11 +1862,11 @@ const SPANISH = {
   "reconsideration": "una reconsideración",
   "an appeal": "una apelación",
   "You have up to 90 days from the date on the letter to ask for a fair hearing.": "Tiene hasta 90 días desde la fecha de la carta para pedir una audiencia imparcial.",
-  "To keep your benefits while you wait, ask before the date the change takes effect (usually within 10 days).": "Para conservar sus beneficios mientras espera, pídala antes de la fecha en que el cambio entra en vigor (normalmente en 10 días).",
+  "To keep your benefits while you wait, ask before the date the change takes effect (usually within 10 days). If you lose the hearing, you may have to pay the extra back.": "Para conservar sus beneficios mientras espera, pídala antes de la fecha en que el cambio entra en vigor (normalmente en 10 días). Si pierde la audiencia, es posible que tenga que devolver lo que recibió de más.",
   "Most states give you 30 to 90 days; the letter tells you exactly how long. California gives 90 days.": "La mayoría de los estados le dan de 30 a 90 días; la carta le dice exactamente cuánto tiempo tiene. California da 90 días.",
   "To keep your coverage while you wait, ask before the date the change takes effect.": "Para conservar su cobertura mientras espera, pídala antes de la fecha en que el cambio entra en vigor.",
   "Each state sets the deadline, often 30 to 90 days; it's on the letter. California gives 90 days.": "Cada estado fija la fecha límite, a menudo de 30 a 90 días; aparece en la carta. California da 90 días.",
-  "To keep your aid while you wait, ask before the date the change takes effect.": "Para conservar su ayuda mientras espera, pídala antes de la fecha en que el cambio entra en vigor.",
+  "To keep your aid while you wait, ask before the date the change takes effect. If you lose the hearing, you may have to pay the extra back.": "Para conservar su ayuda mientras espera, pídala antes de la fecha en que el cambio entra en vigor. Si pierde la audiencia, es posible que tenga que devolver lo que recibió de más.",
   "You have 60 days from when you get the letter to ask for reconsideration (Social Security adds 5 days for mail).": "Tiene 60 días desde que recibe la carta para pedir una reconsideración (el Seguro Social suma 5 días por el correo).",
   "If your payments are being cut or stopped, appeal within 10 days to keep getting them while you wait.": "Si le van a reducir o quitar los pagos, apele en 10 días para seguir recibiéndolos mientras espera.",
   "Deadlines are short, often 10 to 30 days; it's on the letter. California gives 30 days.": "Las fechas límite son cortas, a menudo de 10 a 30 días; aparece en la carta. California da 30 días.",
@@ -1835,8 +1894,8 @@ const SPANISH = {
   "Find treatment near you, or call or text 988 any time.": "Busque tratamiento cerca de usted, o llame o envíe un texto al 988 a cualquier hora.",
   "Find treatment": "Busque tratamiento",
   "Housing and rent help": "Ayuda con vivienda y renta",
-  "HUD's locator lists housing agencies, counselors and shelters by area.": "El localizador de HUD muestra agencias de vivienda, consejeros y refugios por zona.",
-  "Open HUD's resource locator": "Abra el localizador de recursos de HUD",
+  "Your local housing agency runs Section 8 and public housing waitlists. HUD lists them by state.": "La agencia de vivienda de su zona administra las listas de espera de la Sección 8 y de vivienda pública. HUD las muestra por estado.",
+  "Find your housing agency": "Busque su agencia de vivienda",
   "Free legal help": "Ayuda legal gratis",
   "For evictions, benefit denials, debt and more.": "Para desalojos, beneficios negados, deudas y más.",
   "Find legal aid": "Busque ayuda legal",
@@ -2000,7 +2059,8 @@ const LETTER_SCREEN = 7;
 const HOUSING_SCREEN = 8;
 const APPOINTMENT_SCREEN = 9;
 const LAST_SCREEN = APPOINTMENT_SCREEN;
-let screenBeforeHelper = 0;   // where "Back" on the letter or housing helper returns to
+let screenBeforeLetter = 0;    // where "Back" on the letter helper returns to
+let screenBeforeHousing = 0;   // where "Back" on the housing helper returns to (can be the letter helper)
 const form = document.getElementById("questionnaire");
 const screens = [...document.querySelectorAll(".screen")];
 let currentScreen = 0;
@@ -2133,6 +2193,7 @@ function renderProgramCard(program, result, answers, checkedDocs, position) {
       </summary>
       <div class="body">
         <p class="why">${result.reason}</p>
+        ${program.immigrationNote ? `<p>${t(program.immigrationNote)}</p>` : ""}
         <h4>${t("What it gives")}</h4>
         <p>${t(program.gives)}</p>
         <h4>${t("How to apply")}</h4>
@@ -2231,6 +2292,7 @@ document.getElementById("clearButton").addEventListener("click", () => {
   try { sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(DOCS_KEY); } catch (error) {}
   form.reset();
   form.state.value = "CA";
+  clearHelperScreens();
   showScreen(0);
 });
 
@@ -2243,6 +2305,12 @@ document.addEventListener("change", event => {
   saveCheckedDocs(checkedDocs);
   document.querySelectorAll(`[data-doc="${docKey}"]`).forEach(box => { box.checked = event.target.checked; });
 });
+
+// "Start over" also forgets anything typed or read on the letter and housing helpers
+function clearHelperScreens() {
+  for (const fieldId of ["noticeType", "noticeProgram", "housingNoticeType", "noticeReceivedDate"]) document.getElementById(fieldId).value = "";
+  for (const boxId of ["letterGuidance", "housingGuidance", "photoStatus", "photoFindings"]) document.getElementById(boxId).innerHTML = "";
+}
 
 // Copy button: copy the combined checklist as plain text
 document.addEventListener("click", async event => {
@@ -2374,11 +2442,11 @@ function updateAppealText() {
 // Open the letter helper from the welcome or results screen, and go back
 document.addEventListener("click", event => {
   if (!event.target.closest("[data-open-letter]")) return;
-  screenBeforeHelper = currentScreen;
+  screenBeforeLetter = currentScreen;
   letterStateSelect.value = form.state.value;
   showScreen(LETTER_SCREEN);
 });
-document.getElementById("letterBackButton").addEventListener("click", () => showScreen(screenBeforeHelper));
+document.getElementById("letterBackButton").addEventListener("click", () => showScreen(screenBeforeLetter));
 
 // Redraw when the letter type or program changes; update the request as they type
 document.getElementById("noticeType").addEventListener("change", renderLetterGuidance);
@@ -2471,10 +2539,10 @@ receivedDateInput.addEventListener("change", renderHousingGuidance);
 // Open the housing helper from any [data-open-housing] button, and go back
 document.addEventListener("click", event => {
   if (!event.target.closest("[data-open-housing]")) return;
-  screenBeforeHelper = currentScreen === HOUSING_SCREEN ? screenBeforeHelper : currentScreen;
+  if (currentScreen !== HOUSING_SCREEN) screenBeforeHousing = currentScreen;
   showScreen(HOUSING_SCREEN);
 });
-document.getElementById("housingBackButton").addEventListener("click", () => showScreen(screenBeforeHelper));
+document.getElementById("housingBackButton").addEventListener("click", () => showScreen(screenBeforeHousing));
 
 // Copy the checklist as plain text, or print it
 document.addEventListener("click", async event => {
